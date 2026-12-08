@@ -48,10 +48,11 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
     setHydrated(true);
   }, [scenario.id]);
 
+  // Target mode still reveals all ten players in sequence. The reserved
+  // Godfather slot is revealed naturally when that player's turn arrives.
   const revealOrder = useMemo(
-    () => Array.from({ length: 10 }, (_, index) => index)
-      .filter((index) => handoff?.reservedPlayerIndex !== index),
-    [handoff],
+    () => Array.from({ length: 10 }, (_, index) => index),
+    [],
   );
   const currentPlayerIndex = revealOrder[currentIndex];
   const currentAssignment = currentPlayerIndex === undefined ? undefined : assignments?.[currentPlayerIndex];
