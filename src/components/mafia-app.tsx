@@ -13,11 +13,11 @@ export default function MafiaApp() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="نقش‌یار">
-          <span className="brand-mark"><Shield size={19} strokeWidth={1.8} /></span>
+        <a className="brand" href="/" aria-label="RB Rubazi club">
+          <span className="brand-mark">RB</span>
           <span className="brand-copy">
-            <strong>نقش‌یار</strong>
-            <small>پخش نقش مافیا</small>
+            <strong>RB</strong>
+            <small>Rubazi club</small>
           </span>
         </a>
       </header>
@@ -29,7 +29,7 @@ export default function MafiaApp() {
         transition={{ duration: 0.42, ease: "easeOut" }}
       >
         <section className="home-heading">
-          <p className="eyebrow">NAGHSHYAR</p>
+          <p className="eyebrow">RUBAZI CLUB</p>
           <h1>انتخاب سناریو</h1>
           <p>سناریوی بازی را انتخاب کنید.</p>
         </section>
