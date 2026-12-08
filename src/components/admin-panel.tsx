@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft, Check, ChevronDown, ChevronUp, CirclePlus, ImagePlus, LayoutDashboard,
   LogOut, Save, Shield, Swords, Trash2, UploadCloud, Users, X,
 } from "lucide-react";
-import { AppContentConfig, RoleDefinition, ScenarioConfig, SCENARIOS, getRoleImageKey } from "@/lib/scenarios";
+import { getRoleImageKey, SCENARIOS, type AppContentConfig, type RoleDefinition, type ScenarioConfig } from "@/lib/scenarios";
 
 type Tab = "overview" | "scenarios" | "images";
 
@@ -209,7 +209,7 @@ export default function AdminPanel() {
     }
   }
 
-  async function login(event: React.FormEvent<HTMLFormElement>) {
+  async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setChecking(true);
