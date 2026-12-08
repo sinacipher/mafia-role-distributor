@@ -26,7 +26,7 @@ function sequenceCrypto(values: number[]): Crypto {
   } as Crypto;
 }
 
-test("catalogue contains only the five requested 10-player scenarios", () => {
+test("catalogue contains the five 10-player scenarios", () => {
   assert.deepEqual(SCENARIOS.map((scenario) => scenario.id), [
     "negotiator", "bazpors", "nomayandeh", "target", "classic",
   ]);
@@ -36,24 +36,39 @@ test("catalogue contains only the five requested 10-player scenarios", () => {
   }
 });
 
-test("Negotiator deck matches the requested exact composition", () => {
-  assert.deepEqual(counts(getScenario("negotiator")!.deck), {
-    "simple-mafia": 1, godfather: 1, negotiator: 1, detective: 1, doctor: 1,
-    sniper: 1, journalist: 1, armored: 1, "simple-citizen": 2,
+test("Negotiator uses the exact requested Persian role names and deck", () => {
+  const scenario = getScenario("negotiator")!;
+  assert.deepEqual(scenario.roles.map((item) => item.nameFa), [
+    "مذاکره‌کننده", "رئیس مافیا", "مافیا ساده", "خبرنگار", "تک‌تیرانداز",
+    "پزشک", "کارآگاه", "شهروند ساده", "زره‌پوش",
+  ]);
+  assert.deepEqual(counts(scenario.deck), {
+    negotiator: 1, godfather: 1, "simple-mafia": 1, journalist: 1, sniper: 1,
+    doctor: 1, detective: 1, "simple-citizen": 2, armored: 1,
   });
 });
 
-test("Bazpors deck matches the requested exact composition", () => {
-  assert.deepEqual(counts(getScenario("bazpors")!.deck), {
-    godfather: 1, nato: 1, shayad: 1, detective: 1, doctor: 1, hunter: 1,
-    bazpors: 1, roointan: 1, "simple-citizen": 2,
+test("Bazpors uses the exact requested Persian role names and deck", () => {
+  const scenario = getScenario("bazpors")!;
+  assert.deepEqual(scenario.roles.map((item) => item.nameFa), [
+    "کارآگاه", "پزشک", "محقق", "رویین‌تن", "بازپرس", "شهروند ساده",
+    "رئیس مافیا", "ناتو", "شیاد",
+  ]);
+  assert.deepEqual(counts(scenario.deck), {
+    godfather: 1, nato: 1, shayad: 1, detective: 1, doctor: 1,
+    researcher: 1, bazpors: 1, roointan: 1, "simple-citizen": 2,
   });
 });
 
-test("Representative deck matches the requested exact composition", () => {
-  assert.deepEqual(counts(getScenario("nomayandeh")!.deck), {
-    godfather: 1, hacker: 1, yaghi: 1, doctor: 1, lawyer: 1, bodyguard: 1,
-    minelayer: 1, guide: 1, "simple-citizen": 2,
+test("Representative uses the exact requested Persian role names and deck", () => {
+  const scenario = getScenario("nomayandeh")!;
+  assert.deepEqual(scenario.roles.map((item) => item.nameFa), [
+    "گادفادر", "هکر", "یاغی", "شهروند ساده", "راهنما",
+    "پزشک", "وکیل", "محافظ", "مین‌گذار",
+  ]);
+  assert.deepEqual(counts(scenario.deck), {
+    godfather: 1, hacker: 1, yaghi: 1, "simple-citizen": 2,
+    guide: 1, doctor: 1, lawyer: 1, bodyguard: 1, minelayer: 1,
   });
 });
 
@@ -77,9 +92,9 @@ test("Target distribution gives ten roles and can place Godfather in every playe
   }
 });
 
-test("the four playable decks contain exactly three Mafia and seven Citizen cards", () => {
+test("the four non-Target decks contain three Mafia and seven Citizen cards", () => {
   for (const scenario of SCENARIOS.filter((item) => item.id !== "target")) {
-    const rolesById = new Map(scenario.roles.map((role) => [role.id, role]));
+    const rolesById = new Map(scenario.roles.map((item) => [item.id, item]));
     const mafia = scenario.deck.filter((id) => rolesById.get(id)?.team === "mafia").length;
     const citizens = scenario.deck.filter((id) => rolesById.get(id)?.team === "citizen").length;
     assert.equal(mafia, 3, `${scenario.nameFa} Mafia count`);
@@ -87,7 +102,7 @@ test("the four playable decks contain exactly three Mafia and seven Citizen card
   }
 });
 
-test("Classic deck matches the requested exact composition", () => {
+test("Classic deck keeps its current composition", () => {
   assert.deepEqual(counts(getScenario("classic")!.deck), {
     godfather: 1, "simple-mafia": 1, terrorist: 1, doctor: 1, detective: 1, "simple-citizen": 5,
   });
@@ -113,7 +128,7 @@ test("normal distribution gives each player one role from the exact deck", () =>
   assert.equal(new Set(assignments.map((assignment) => assignment.playerId)).size, 10);
 });
 
-test("Target can reserve Godfather at every player position", () => {
+test("handoff can reserve Godfather at every player position in a supported scenario", () => {
   const scenario = getScenario("bazpors")!;
   for (let reservedPlayerIndex = 0; reservedPlayerIndex < 10; reservedPlayerIndex += 1) {
     const handoff = { scenarioId: "bazpors", reservedPlayerIndex, reservedRoleId: "godfather" as const };
@@ -122,14 +137,6 @@ test("Target can reserve Godfather at every player position", () => {
     assert.equal(assignments[reservedPlayerIndex]!.role.id, "godfather");
     assert.deepEqual(counts(assignments.map((assignment) => assignment.role.id)), counts(scenario.deck));
   }
-});
-
-test("Target deck places Godfather at the reserved slot and shuffles all other nine cards", () => {
-  const scenario = getScenario("bazpors")!;
-  const deck = buildGameDeck(scenario, globalThis.crypto, 6);
-  assert.equal(deck.length, 10);
-  assert.equal(deck[6], "godfather");
-  assert.deepEqual(counts(deck.filter((_, index) => index !== 6)), counts(scenario.deck.filter((id) => id !== "godfather")));
 });
 
 test("reserved Godfather rejects a scenario without that role", () => {
