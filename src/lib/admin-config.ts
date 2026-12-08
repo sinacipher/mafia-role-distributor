@@ -1,0 +1,139 @@
+import { del, list, put } from "@vercel/blob";
+import { SCENARIOS, type AppContentConfig, type ScenarioConfig } from "@/lib/scenarios";
+
+const CONFIG_PATH = "admin/site-config.json";
+
+export function defaultAppConfig(): AppContentConfig {
+  return {
+    scenarios: SCENARIOS.map((scenario) => ({
+      ...scenario,
+      enabled: scenario.enabled ?? true,
+      roles: scenario.roles.map((item) => ({ ...item })),
+      deck: [...scenario.deck],
+    })),
+    roleImages: {},
+  };
+}
+
+export function validateAppConfig(input: unknown): AppContentConfig {
+  if (!input || typeof input !== "object") throw new Error("ساختار تنظیمات معتبر نیست.");
+  const source = input as Partial<AppContentConfig>;
+  if (!Array.isArray(source.scenarios) || source.scenarios.length < 1 || source.scenarios.length > 30) {
+    throw new Error("تعداد سناریوها باید بین ۱ تا ۳۰ باشد.");
+  }
+
+  const scenarioIds = new Set<string>();
+  const scenarios: ScenarioConfig[] = source.scenarios.map((raw) => {
+    if (!raw || typeof raw !== "object") throw new Error("اطلاعات یک سناریو معتبر نیست.");
+    const scenario = raw as ScenarioConfig;
+    if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(scenario.id) || scenarioIds.has(scenario.id)) {
+      throw new Error("شناسهٔ سناریو باید انگلیسی، یکتا و بدون فاصله باشد.");
+    }
+    scenarioIds.add(scenario.id);
+    if (typeof scenario.nameFa !== "string" || !scenario.nameFa.trim() || scenario.nameFa.length > 60) {
+      throw new Error("نام فارسی سناریو معتبر نیست.");
+    }
+    if (typeof scenario.nameEn !== "string" || !scenario.nameEn.trim() || scenario.nameEn.length > 60) {
+      throw new Error("نام انگلیسی سناریو معتبر نیست.");
+    }
+    if (typeof scenario.description !== "string" || scenario.description.length > 180) {
+      throw new Error("توضیحات سناریو معتبر نیست.");
+    }
+    if (!Array.isArray(scenario.roles) || scenario.roles.length < 1 || scenario.roles.length > 40) {
+      throw new Error("هر سناریو باید حداقل یک نقش داشته باشد.");
+    }
+    if (!Array.isArray(scenario.deck) || scenario.deck.length !== 10) {
+      throw new Error("ترکیب هر سناریو باید دقیقاً ۱۰ کارت داشته باشد.");
+    }
+
+    const roleIds = new Set<string>();
+    const roles = scenario.roles.map((item) => {
+      if (!item || typeof item !== "object") throw new Error("تعریف یک نقش معتبر نیست.");
+      if (!/^[a-z0-9][a-z0-9-]{0,49}$/.test(item.id) || roleIds.has(item.id)) {
+        throw new Error("شناسهٔ نقش باید انگلیسی و در همان سناریو یکتا باشد.");
+      }
+      roleIds.add(item.id);
+      if (typeof item.nameFa !== "string" || !item.nameFa.trim() || item.nameFa.length > 60) {
+        throw new Error("نام نقش معتبر نیست.");
+      }
+      if (item.team !== "mafia" && item.team !== "citizen") {
+        throw new Error("تیم هر نقش باید مافیا یا شهروند باشد.");
+      }
+      return { id: item.id, nameFa: item.nameFa.trim(), team: item.team };
+    });
+
+    if (scenario.deck.some((id) => typeof id !== "string" || !roleIds.has(id))) {
+      throw new Error(`در سناریوی «${scenario.nameFa}» کارت تعریف‌نشده وجود دارد.`);
+    }
+    if (scenario.enabled !== undefined && typeof scenario.enabled !== "boolean") {
+      throw new Error("وضعیت نمایش سناریو معتبر نیست.");
+    }
+
+    if (scenario.id === "target") {
+      const byId = new Map(roles.map((item) => [item.id, item]));
+      const godfatherCount = scenario.deck.filter((id) => id === "godfather").length;
+      const citizenCount = scenario.deck.filter((id) => id === "simple-citizen").length;
+      if (godfatherCount !== 1 || citizenCount !== 9 ||
+          byId.get("godfather")?.team !== "mafia" ||
+          byId.get("simple-citizen")?.team !== "citizen") {
+        throw new Error("تارگت باید دقیقاً ۱ پدرخوانده و ۹ شهروند ساده داشته باشد.");
+      }
+    }
+
+    return {
+      id: scenario.id,
+      nameFa: scenario.nameFa.trim(),
+      nameEn: scenario.nameEn.trim(),
+      description: scenario.description.trim(),
+      roles,
+      deck: [...scenario.deck],
+      enabled: scenario.enabled ?? true,
+    };
+  });
+
+  if (!scenarioIds.has("target")) throw new Error("سناریوی اصلی تارگت نباید حذف شود.");
+
+  const roleImages: Record<string, string> = {};
+  if (source.roleImages && typeof source.roleImages === "object" && !Array.isArray(source.roleImages)) {
+    for (const [key, value] of Object.entries(source.roleImages)) {
+      if (typeof value !== "string" || !value.startsWith("https://")) continue;
+      roleImages[key] = value;
+    }
+  }
+
+  return { scenarios, roleImages };
+}
+
+export async function readAppConfig(): Promise<AppContentConfig> {
+  const fallback = defaultAppConfig();
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return fallback;
+
+  try {
+    const { blobs } = await list({ prefix: CONFIG_PATH, limit: 1 });
+    const blob = blobs.find((item) => item.pathname === CONFIG_PATH);
+    if (!blob) return fallback;
+    const response = await fetch(`${blob.url}?v=${Date.now()}`, { cache: "no-store" });
+    if (!response.ok) return fallback;
+    return validateAppConfig(await response.json());
+  } catch {
+    return fallback;
+  }
+}
+
+export async function writeAppConfig(input: unknown): Promise<AppContentConfig> {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) throw new Error("ذخیره‌سازی فایل هنوز فعال نشده است.");
+  const config = validateAppConfig(input);
+  await put(CONFIG_PATH, JSON.stringify(config), {
+    access: "public",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: "application/json; charset=utf-8",
+    cacheControlMaxAge: 60,
+  });
+  return config;
+}
+
+export async function deleteOldRoleImage(url: string | undefined): Promise<void> {
+  if (!url || !url.startsWith("https://")) return;
+  try { await del(url); } catch { /* A stale image URL should not block an admin save. */ }
+}
