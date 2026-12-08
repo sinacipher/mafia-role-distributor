@@ -120,6 +120,23 @@ test("secure shuffle preserves every card including duplicates", () => {
   assert.deepEqual(counts(secureShuffle(deck)), counts(deck));
 });
 
+test("a new deal cannot repeat the previous complete role arrangement", () => {
+  const scenario = getScenario("negotiator")!;
+  let randomWord = 0;
+  const changingCrypto = {
+    getRandomValues<T extends ArrayBufferView | null>(array: T): T {
+      if (!(array instanceof Uint32Array)) throw new Error("Expected Uint32Array");
+      array[0] = randomWord++;
+      return array;
+    },
+  } as Crypto;
+  const first = createAssignments(scenario, players, null, changingCrypto);
+  const previous = first.map((assignment) => assignment.role.id);
+  const second = createAssignments(scenario, players, null, changingCrypto, previous);
+  assert.notDeepEqual(second.map((assignment) => assignment.role.id), previous);
+  assert.deepEqual(counts(second.map((assignment) => assignment.role.id)), counts(scenario.deck));
+});
+
 test("normal distribution gives each player one role from the exact deck", () => {
   const scenario = getScenario("negotiator")!;
   const assignments = createAssignments(scenario, players);
