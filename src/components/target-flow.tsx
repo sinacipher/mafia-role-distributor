@@ -43,9 +43,9 @@ export default function TargetFlow() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <button className="brand" onClick={returnHome} aria-label="بازگشت به نقش‌یار">
-          <span className="brand-mark"><Shield size={19} strokeWidth={1.8} /></span>
-          <span className="brand-copy"><strong>نقش‌یار</strong><small>تارگت</small></span>
+        <button className="brand" onClick={returnHome} aria-label="بازگشت به RB Rubazi club">
+          <span className="brand-mark">RB</span>
+          <span className="brand-copy"><strong>RB</strong><small>Rubazi club · تارگت</small></span>
         </button>
         <button className="text-button" onClick={returnHome}>بازگشت</button>
       </header>
