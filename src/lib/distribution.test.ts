@@ -57,8 +57,24 @@ test("Representative deck matches the requested exact composition", () => {
   });
 });
 
-test("Target pool contains one Godfather and nine simple citizens", () => {
+test("Target pool contains exactly one Godfather and nine simple citizens", () => {
+  assert.equal(TARGET_DECK.length, 10);
   assert.deepEqual(counts(TARGET_DECK), { godfather: 1, "simple-citizen": 9 });
+});
+
+test("Target distribution gives ten roles and can place Godfather in every player position", () => {
+  const scenario = getScenario("target")!;
+  for (let godfatherPosition = 0; godfatherPosition < 10; godfatherPosition += 1) {
+    const shuffleValues = Array.from({ length: 9 }, (_, offset) => {
+      const index = 9 - offset;
+      return index === godfatherPosition ? 0 : index;
+    });
+    const assignments = createAssignments(scenario, players, null, sequenceCrypto(shuffleValues));
+    const roleIds = assignments.map((assignment) => assignment.role.id);
+    assert.equal(assignments.length, 10);
+    assert.deepEqual(counts(roleIds), { godfather: 1, "simple-citizen": 9 });
+    assert.equal(roleIds[godfatherPosition], "godfather");
+  }
 });
 
 test("the four playable decks contain exactly three Mafia and seven Citizen cards", () => {
