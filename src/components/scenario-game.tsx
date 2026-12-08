@@ -115,7 +115,7 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
     setCurrentIndex((index) => index + 1);
   }
 
-  function chooseTargetScenario(scenarioId: "bazpors" | "negotiator" | "nomayandeh") {
+  function chooseTargetScenario(scenarioId: "bazpors" | "negotiator" | "nomayandeh" | "takavar" | "hannibal") {
     if (currentPlayerIndex === undefined) return;
     const nextHandoff: TargetHandoff = {
       scenarioId,
@@ -210,6 +210,8 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
                 <button className="primary-button full-button" onClick={() => chooseTargetScenario("bazpors")}>بازپرس <ArrowRight size={17} /></button>
                 <button className="primary-button full-button" onClick={() => chooseTargetScenario("negotiator")}>مذاکره‌کننده <ArrowRight size={17} /></button>
                 <button className="primary-button full-button" onClick={() => chooseTargetScenario("nomayandeh")}>نماینده <ArrowRight size={17} /></button>
+                <button className="primary-button full-button" onClick={() => chooseTargetScenario("takavar")}>تکاور <ArrowRight size={17} /></button>
+                <button className="primary-button full-button" onClick={() => chooseTargetScenario("hannibal")}>هانیبال <ArrowRight size={17} /></button>
               </div>
             </motion.section>
           )}
