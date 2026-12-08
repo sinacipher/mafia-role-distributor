@@ -78,12 +78,27 @@ export async function POST(request: Request, { params }: RouteContext) {
       if (typeof key !== "string" || !(file instanceof File)) {
         return NextResponse.json({ error: "نقش یا فایل انتخاب نشده است." }, { status: 400 });
       }
-      if (file.type !== "image/png") {
-        return NextResponse.json({ error: "فقط فایل PNG پذیرفته می‌شود." }, { status: 400 });
-      }
       if (file.size < 1 || file.size > 4 * 1024 * 1024) {
-        return NextResponse.json({ error: "حجم تصویر باید کمتر از ۴ مگابایت باشد." }, { status: 400 });
+        return NextResponse.json({ error: "حجم تصویر باید حداکثر ۴ مگابایت باشد." }, { status: 400 });
       }
+
+      // Detect the real image format from its file signature; do not trust the client MIME type.
+      const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+      const isPng =
+        header.length >= 8 &&
+        header[0] === 0x89 && header[1] === 0x50 && header[2] === 0x4e && header[3] === 0x47 &&
+        header[4] === 0x0d && header[5] === 0x0a && header[6] === 0x1a && header[7] === 0x0a;
+      const isWebp =
+        header.length >= 12 &&
+        header[0] === 0x52 && header[1] === 0x49 && header[2] === 0x46 && header[3] === 0x46 &&
+        header[8] === 0x57 && header[9] === 0x45 && header[10] === 0x42 && header[11] === 0x50;
+
+      if (!isPng && !isWebp) {
+        return NextResponse.json({ error: "فقط فایل تصویری معتبر با فرمت PNG یا WEBP پذیرفته می‌شود." }, { status: 400 });
+      }
+
+      const imageExtension = isWebp ? "webp" : "png";
+      const imageContentType = isWebp ? "image/webp" : "image/png";
 
       const config = await readAppConfig();
       const validKeys = new Set(config.scenarios.flatMap((scenario) => scenario.roles.map(getRoleImageKey)));
@@ -91,10 +106,10 @@ export async function POST(request: Request, { params }: RouteContext) {
 
       const oldUrl = config.roleImages[key];
       const digest = createHash("sha256").update(key).digest("hex").slice(0, 20);
-      const blob = await put(`role-images/${digest}.png`, file, {
+      const blob = await put(`role-images/${digest}.${imageExtension}`, file, {
         access: "public",
         addRandomSuffix: true,
-        contentType: "image/png",
+        contentType: imageContentType,
         cacheControlMaxAge: 31536000,
       });
       try {
