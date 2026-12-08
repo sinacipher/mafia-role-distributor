@@ -11,11 +11,6 @@ export const metadata: Metadata = {
     icon: [{ url: "/icon.svg", type: "image/svg+xml", sizes: "any" }],
     shortcut: ["/fox-icon.svg"],
   },
-      { url: "/fox-icon.png", sizes: "192x192", type: "image/png" },
-    ],
-    shortcut: ["/fox-icon.png"],
-    apple: [{ url: "/fox-icon.png", sizes: "192x192", type: "image/png" }],
-  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
