@@ -1,0 +1,476 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  ArrowLeft, Check, ChevronDown, ChevronUp, CirclePlus, ImagePlus, LayoutDashboard,
+  LogOut, Save, Shield, Swords, Trash2, UploadCloud, Users, X,
+} from "lucide-react";
+import { AppContentConfig, RoleDefinition, ScenarioConfig, SCENARIOS, getRoleImageKey } from "@/lib/scenarios";
+
+type Tab = "overview" | "scenarios" | "images";
+
+type RoleChoice = {
+  key: string;
+  role: RoleDefinition;
+  scenarioNames: string[];
+};
+
+function deckCount(deck: string[], roleId: string): number {
+  return deck.filter((id) => id === roleId).length;
+}
+
+function replaceDeckCount(deck: string[], roleId: string, count: number): string[] {
+  const existing = deckCount(deck, roleId);
+  const next = deck.filter((id) => id !== roleId);
+  return [...next, ...Array.from({ length: Math.max(0, count) }, () => roleId)];
+}
+
+function initialConfig(): AppContentConfig {
+  return { scenarios: SCENARIOS, roleImages: {} };
+}
+
+export default function AdminPanel() {
+  const [config, setConfig] = useState<AppContentConfig>(initialConfig);
+  const [tab, setTab] = useState<Tab>("overview");
+  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
+  const [checking, setChecking] = useState(true);
+  const [password, setPassword] = useState("");
+  const [selectedScenarioId, setSelectedScenarioId] = useState("negotiator");
+  const [selectedRoleKey, setSelectedRoleKey] = useState("");
+  const [newRoleName, setNewRoleName] = useState("");
+  const [newRoleTeam, setNewRoleTeam] = useState<"mafia" | "citizen">("citizen");
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  async function loadAdminConfig(): Promise<boolean> {
+    setChecking(true);
+    try {
+      const response = await fetch("/api/admin/config", { cache: "no-store" });
+      if (response.status === 401) {
+        setAuthenticated(false);
+        return false;
+      }
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "دریافت اطلاعات مدیریت انجام نشد.");
+      setConfig(result.config as AppContentConfig);
+      setAuthenticated(true);
+      return true;
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "اتصال به پنل مدیریت برقرار نشد.");
+      setAuthenticated(false);
+      return false;
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  useEffect(() => {
+    void loadAdminConfig();
+  }, []);
+
+  const activeScenario = config.scenarios.find((scenario) => scenario.id === selectedScenarioId) ?? config.scenarios[0];
+
+  const roleChoices = useMemo<RoleChoice[]>(() => {
+    const choices = new Map<string, RoleChoice>();
+    for (const scenario of config.scenarios) {
+      for (const role of scenario.roles) {
+        const key = getRoleImageKey(role);
+        const existing = choices.get(key);
+        if (existing) {
+          if (!existing.scenarioNames.includes(scenario.nameFa)) existing.scenarioNames.push(scenario.nameFa);
+        } else {
+          choices.set(key, { key, role, scenarioNames: [scenario.nameFa] });
+        }
+      }
+    }
+    return [...choices.values()].sort((a, b) => a.role.nameFa.localeCompare(b.role.nameFa, "fa"));
+  }, [config.scenarios]);
+
+  const selectedRole = roleChoices.find((choice) => choice.key === selectedRoleKey) ?? roleChoices[0];
+  const uploadedImageCount = Object.keys(config.roleImages).filter((key) => Boolean(config.roleImages[key])).length;
+  const activeScenarioCount = config.scenarios.filter((scenario) => scenario.enabled !== false).length;
+  const deckTotal = activeScenario?.deck.length ?? 0;
+
+  function updateScenario(id: string, updater: (scenario: ScenarioConfig) => ScenarioConfig) {
+    setConfig((current) => ({
+      ...current,
+      scenarios: current.scenarios.map((scenario) => scenario.id === id ? updater(scenario) : scenario),
+    }));
+  }
+
+  function updateRole(roleId: string, patch: Partial<RoleDefinition>) {
+    if (!activeScenario) return;
+    updateScenario(activeScenario.id, (scenario) => ({
+      ...scenario,
+      roles: scenario.roles.map((role) => role.id === roleId ? { ...role, ...patch } : role),
+    }));
+  }
+
+  function updateDeckCount(roleId: string, count: number) {
+    if (!activeScenario) return;
+    const safeCount = Math.max(0, Math.min(10, Math.floor(count || 0)));
+    updateScenario(activeScenario.id, (scenario) => ({
+      ...scenario,
+      deck: replaceDeckCount(scenario.deck, roleId, safeCount),
+    }));
+  }
+
+  function addRole() {
+    if (!activeScenario || !newRoleName.trim()) return;
+    const id = `custom-${Date.now().toString(36)}`;
+    updateScenario(activeScenario.id, (scenario) => ({
+      ...scenario,
+      roles: [...scenario.roles, { id, nameFa: newRoleName.trim(), team: newRoleTeam }],
+      deck: scenario.deck.length < 10 ? [...scenario.deck, id] : scenario.deck,
+    }));
+    setNewRoleName("");
+    setNotice("نقش جدید به سناریو اضافه شد.");
+  }
+
+  function removeRole(roleId: string) {
+    if (!activeScenario) return;
+    updateScenario(activeScenario.id, (scenario) => ({
+      ...scenario,
+      roles: scenario.roles.filter((role) => role.id !== roleId),
+      deck: scenario.deck.filter((id) => id !== roleId),
+    }));
+  }
+
+  function addScenario() {
+    const id = `custom-${Date.now().toString(36)}`;
+    const roles: RoleDefinition[] = [
+      { id: "mafia-one", nameFa: "مافیا ۱", team: "mafia" },
+      { id: "mafia-two", nameFa: "مافیا ۲", team: "mafia" },
+      { id: "mafia-three", nameFa: "مافیا ۳", team: "mafia" },
+      ...Array.from({ length: 7 }, (_, index) => ({
+        id: `citizen-${index + 1}`,
+        nameFa: index === 6 ? "شهروند ساده" : `شهروند ${index + 1}`,
+        team: "citizen" as const,
+      })),
+    ];
+    const scenario: ScenarioConfig = {
+      id,
+      nameFa: "سناریوی جدید",
+      nameEn: "New scenario",
+      description: "۳ مافیا · ۷ شهروند",
+      roles,
+      deck: roles.map((role) => role.id),
+      enabled: true,
+    };
+    setConfig((current) => ({ ...current, scenarios: [...current.scenarios, scenario] }));
+    setSelectedScenarioId(id);
+    setTab("scenarios");
+    setNotice("سناریوی جدید ساخته شد. نام و ترکیب آن را تنظیم کنید.");
+  }
+
+  function removeScenario(id: string) {
+    if (id === "target") return;
+    setConfig((current) => ({
+      ...current,
+      scenarios: current.scenarios.filter((scenario) => scenario.id !== id),
+    }));
+    const next = config.scenarios.find((scenario) => scenario.id !== id);
+    if (next) setSelectedScenarioId(next.id);
+    setNotice("سناریو حذف شد. برای ثبت نهایی، تغییرات را ذخیره کنید.");
+  }
+
+  function moveScenario(id: string, direction: -1 | 1) {
+    setConfig((current) => {
+      const from = current.scenarios.findIndex((scenario) => scenario.id === id);
+      const to = from + direction;
+      if (from < 0 || to < 0 || to >= current.scenarios.length) return current;
+      const scenarios = [...current.scenarios];
+      [scenarios[from], scenarios[to]] = [scenarios[to]!, scenarios[from]!];
+      return { ...current, scenarios };
+    });
+  }
+
+  async function saveConfig() {
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/config", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ config }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "ذخیره تنظیمات انجام نشد.");
+      setConfig(result.config as AppContentConfig);
+      setNotice("تمام تغییرات با موفقیت ذخیره شد و در بازی اعمال می‌شود.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "ذخیره تنظیمات انجام نشد.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function login(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setChecking(true);
+    try {
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "ورود انجام نشد.");
+      setPassword("");
+      await loadAdminConfig();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "ورود انجام نشد.");
+      setAuthenticated(false);
+      setChecking(false);
+    }
+  }
+
+  async function logout() {
+    await fetch("/api/admin/logout", { method: "POST" });
+    setAuthenticated(false);
+    setConfig(initialConfig());
+    setTab("overview");
+  }
+
+  async function uploadImage(file: File) {
+    if (!selectedRole) return;
+    if (file.type !== "image/png") {
+      setError("فقط تصویر PNG پذیرفته می‌شود.");
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      setError("حجم تصویر باید حداکثر ۴ مگابایت باشد.");
+      return;
+    }
+    setUploading(true);
+    setError("");
+    setNotice("");
+    const form = new FormData();
+    form.set("key", selectedRole.key);
+    form.set("file", file);
+    try {
+      const response = await fetch("/api/admin/upload", { method: "POST", body: form });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "بارگذاری تصویر انجام نشد.");
+      setConfig(result.config as AppContentConfig);
+      setNotice(`تصویر «${selectedRole.role.nameFa}» بارگذاری و منتشر شد.`);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "بارگذاری تصویر انجام نشد.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function removeImage() {
+    if (!selectedRole) return;
+    setUploading(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch(`/api/admin/upload?key=${encodeURIComponent(selectedRole.key)}`, { method: "DELETE" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "حذف تصویر انجام نشد.");
+      setConfig(result.config as AppContentConfig);
+      setNotice("تصویر نقش حذف شد.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "حذف تصویر انجام نشد.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  if (checking) {
+    return <div className="admin-loading"><span className="admin-spinner" />در حال بررسی دسترسی مدیریت…</div>;
+  }
+
+  if (!authenticated) {
+    return (
+      <main className="admin-login-screen">
+        <motion.form className="admin-login-card" onSubmit={login} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+          <div className="admin-login-mark"><Shield size={25} /></div>
+          <p className="admin-kicker">RB · CONTROL CENTER</p>
+          <h1>ورود مدیر</h1>
+          <p className="admin-muted">دسترسی به مدیریت سناریوها، نقش‌ها و تصاویر فقط برای مدیر مجاز است.</p>
+          <label className="admin-field-label" htmlFor="admin-password">رمز عبور مدیریت</label>
+          <input id="admin-password" className="admin-input" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+          {error && <p className="admin-error">{error}</p>}
+          <button className="admin-primary-button" type="submit">ورود به پنل <ArrowLeft size={17} /></button>
+          <a className="admin-back-link" href="/">بازگشت به سایت</a>
+        </motion.form>
+      </main>
+    );
+  }
+
+  return (
+    <div className="admin-layout">
+      <aside className="admin-sidebar">
+        <a href="/" className="admin-brand">
+          <span className="admin-brand-mark">RB</span>
+          <span><strong>RB</strong><small>Rubazi club</small></span>
+        </a>
+        <div className="admin-sidebar-label">مدیریت مجموعه</div>
+        <nav className="admin-nav" aria-label="بخش‌های مدیریت">
+          <button className={tab === "overview" ? "active" : ""} onClick={() => setTab("overview")}><LayoutDashboard size={18} />نمای کلی</button>
+          <button className={tab === "scenarios" ? "active" : ""} onClick={() => setTab("scenarios")}><Swords size={18} />سناریوها و نقش‌ها</button>
+          <button className={tab === "images" ? "active" : ""} onClick={() => setTab("images")}><ImagePlus size={18} />کتابخانه تصاویر</button>
+        </nav>
+        <div className="admin-sidebar-foot">
+          <span className="admin-online-dot" />ذخیره‌سازی ابری فعال
+          <button onClick={logout}><LogOut size={16} />خروج از مدیریت</button>
+        </div>
+      </aside>
+
+      <main className="admin-main">
+        <header className="admin-header">
+          <div>
+            <p className="admin-kicker">RUBAZI CLUB / ADMIN</p>
+            <h1>{tab === "overview" ? "مرکز کنترل" : tab === "scenarios" ? "مدیریت سناریوها" : "کتابخانه تصاویر نقش‌ها"}</h1>
+          </div>
+          <div className="admin-header-actions">
+            <a className="admin-quiet-button" href="/">مشاهده سایت <ArrowLeft size={15} /></a>
+            <button className="admin-save-button" onClick={saveConfig} disabled={saving}><Save size={16} />{saving ? "در حال ذخیره…" : "ذخیره همه تغییرات"}</button>
+          </div>
+        </header>
+
+        <AnimatePresence mode="wait">
+          {tab === "overview" && (
+            <motion.section key="overview" className="admin-content" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+              <div className="admin-welcome">
+                <div><span className="admin-welcome-tag">CONTROL PANEL</span><h2>همه‌چیز تحت کنترل است.</h2><p>سناریوها، ترکیب نقش‌ها و تصاویر کارت‌ها را از یک محل مدیریت کنید.</p></div>
+                <div className="admin-welcome-icon"><Shield size={34} /></div>
+              </div>
+              <div className="admin-stat-grid">
+                <div className="admin-stat"><span>سناریوهای فعال</span><strong>{activeScenarioCount}</strong><small>از {config.scenarios.length} سناریو</small></div>
+                <div className="admin-stat"><span>نقش‌های تعریف‌شده</span><strong>{roleChoices.length}</strong><small>نقش‌های یکتا در کل مجموعه</small></div>
+                <div className="admin-stat"><span>تصاویر بارگذاری‌شده</span><strong>{uploadedImageCount}</strong><small>از {roleChoices.length} تصویر نقش</small></div>
+              </div>
+              <div className="admin-section-heading"><div><h2>سناریوهای مجموعه</h2><p>وضعیت و ترکیب فعلی هر سناریو</p></div><button className="admin-outline-button" onClick={() => setTab("scenarios")}>مدیریت سناریوها <ArrowLeft size={15} /></button></div>
+              <div className="admin-overview-list">
+                {config.scenarios.map((scenario) => (
+                  <button className="admin-overview-row" key={scenario.id} onClick={() => { setSelectedScenarioId(scenario.id); setTab("scenarios"); }}>
+                    <span className="admin-row-icon"><Swords size={18} /></span>
+                    <span className="admin-row-name"><strong>{scenario.nameFa}</strong><small>{scenario.nameEn}</small></span>
+                    <span className="admin-row-meta">{scenario.deck.length} کارت</span>
+                    <span className={scenario.enabled === false ? "admin-status off" : "admin-status"}>{scenario.enabled === false ? "غیرفعال" : "فعال"}</span>
+                    <ArrowLeft size={15} className="admin-row-arrow" />
+                  </button>
+                ))}
+              </div>
+            </motion.section>
+          )}
+
+          {tab === "scenarios" && (
+            <motion.section key="scenarios" className="admin-content" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+              <div className="admin-toolbar"><p>نام سناریو، نقش‌ها، تیم هر نقش و تعداد کارت‌های داخل دسته را تغییر دهید. هر دسته باید دقیقاً ۱۰ کارت داشته باشد.</p><button className="admin-primary-button compact" onClick={addScenario}><CirclePlus size={16} />سناریوی جدید</button></div>
+              <div className="admin-editor-layout">
+                <aside className="admin-scenario-list">
+                  <div className="admin-mini-heading">فهرست سناریوها</div>
+                  {config.scenarios.map((scenario, index) => (
+                    <div className={activeScenario?.id === scenario.id ? "admin-scenario-select selected" : "admin-scenario-select"} key={scenario.id}>
+                      <button className="admin-scenario-main" onClick={() => setSelectedScenarioId(scenario.id)}>
+                        <strong>{scenario.nameFa}</strong>
+                        <small>{scenario.deck.length} / ۱۰ کارت</small>
+                      </button>
+                      <span className="admin-sort-controls">
+                        <button aria-label="انتقال به بالا" onClick={() => moveScenario(scenario.id, -1)} disabled={index === 0}><ChevronUp size={14} /></button>
+                        <button aria-label="انتقال به پایین" onClick={() => moveScenario(scenario.id, 1)} disabled={index === config.scenarios.length - 1}><ChevronDown size={14} /></button>
+                      </span>
+                    </div>
+                  ))}
+                </aside>
+
+                {activeScenario ? (
+                  <section className="admin-editor">
+                    <div className="admin-editor-heading"><div><span className="admin-kicker">SCENARIO SETTINGS</span><h2>{activeScenario.nameFa}</h2></div><span className={deckTotal === 10 ? "admin-deck-count valid" : "admin-deck-count invalid"}>{deckTotal} / ۱۰ کارت</span></div>
+                    <div className="admin-form-grid">
+                      <label><span>نام فارسی</span><input className="admin-input" value={activeScenario.nameFa} onChange={(event) => updateScenario(activeScenario.id, (scenario) => ({ ...scenario, nameFa: event.target.value }))} /></label>
+                      <label><span>نام انگلیسی</span><input className="admin-input" value={activeScenario.nameEn} onChange={(event) => updateScenario(activeScenario.id, (scenario) => ({ ...scenario, nameEn: event.target.value }))} /></label>
+                      <label className="span-two"><span>توضیحات کوتاه</span><input className="admin-input" value={activeScenario.description} onChange={(event) => updateScenario(activeScenario.id, (scenario) => ({ ...scenario, description: event.target.value }))} /></label>
+                    </div>
+                    <label className="admin-toggle-line"><span><strong>نمایش در صفحه اصلی</strong><small>در صورت خاموش بودن، بازیکنان این سناریو را نمی‌بینند.</small></span><input type="checkbox" checked={activeScenario.enabled !== false} onChange={(event) => updateScenario(activeScenario.id, (scenario) => ({ ...scenario, enabled: event.target.checked }))} /></label>
+
+                    <div className="admin-section-heading role-heading"><div><h3>نقش‌های سناریو</h3><p>تعداد هر نقش در دستهٔ ۱۰ کارتی را تنظیم کنید.</p></div></div>
+                    <div className="admin-role-table">
+                      {activeScenario.roles.map((role) => {
+                        const count = deckCount(activeScenario.deck, role.id);
+                        return (
+                          <div className="admin-role-row" key={role.id}>
+                            <input className="admin-input role-name-input" aria-label="نام نقش" value={role.nameFa} onChange={(event) => updateRole(role.id, { nameFa: event.target.value })} />
+                            <select className="admin-select" aria-label="تیم نقش" value={role.team} onChange={(event) => updateRole(role.id, { team: event.target.value as "mafia" | "citizen" })}>
+                              <option value="mafia">مافیا</option><option value="citizen">شهروند</option>
+                            </select>
+                            <label className="admin-count-input"><span>کارت</span><input type="number" min="0" max="10" value={count} onChange={(event) => updateDeckCount(role.id, Number(event.target.value))} /></label>
+                            <button className="admin-icon-danger" aria-label="حذف نقش" onClick={() => removeRole(role.id)} disabled={activeScenario.id === "target"}><Trash2 size={16} /></button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="admin-add-role">
+                      <input className="admin-input" placeholder="نام نقش جدید" value={newRoleName} onChange={(event) => setNewRoleName(event.target.value)} />
+                      <select className="admin-select" value={newRoleTeam} onChange={(event) => setNewRoleTeam(event.target.value as "mafia" | "citizen")}><option value="mafia">مافیا</option><option value="citizen">شهروند</option></select>
+                      <button className="admin-outline-button" onClick={addRole} disabled={!newRoleName.trim()}><CirclePlus size={15} />افزودن نقش</button>
+                    </div>
+                    <div className="admin-deck-summary">
+                      <div><strong>ترکیب کارت‌ها</strong><span>کارت‌ها از روی تعداد کنار هر نقش ساخته می‌شوند.</span></div>
+                      <div className={deckTotal === 10 ? "admin-deck-total valid" : "admin-deck-total invalid"}>{deckTotal} از ۱۰</div>
+                    </div>
+                    {activeScenario.id === "target" && <p className="admin-locked-note">قانون تارگت قفل است: یک پدرخوانده و ۹ شهروند ساده، برای حفظ انتقال نقش به سناریوی بعدی.</p>}
+                    <div className="admin-editor-footer">
+                      <button className="admin-save-button" onClick={saveConfig} disabled={saving || deckTotal !== 10}><Save size={16} />ذخیره این تغییرات</button>
+                      {activeScenario.id !== "target" && <button className="admin-danger-button" onClick={() => removeScenario(activeScenario.id)}><Trash2 size={15} />حذف سناریو</button>}
+                    </div>
+                  </section>
+                ) : <div className="admin-empty">هیچ سناریویی انتخاب نشده است.</div>}
+              </div>
+            </motion.section>
+          )}
+
+          {tab === "images" && (
+            <motion.section key="images" className="admin-content" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+              <div className="admin-toolbar image-toolbar"><p>برای هر نقش یک تصویر PNG بارگذاری کنید. تصویر در فضای ابری ذخیره می‌شود و در کارت نقش بازیکنان نمایش داده خواهد شد.</p><span className="admin-image-counter">{uploadedImageCount} تصویر منتشرشده</span></div>
+              <div className="admin-image-workspace">
+                <div className="admin-image-list">
+                  <div className="admin-mini-heading">همه نقش‌ها · {roleChoices.length}</div>
+                  {roleChoices.map((choice) => (
+                    <button className={selectedRole?.key === choice.key ? "admin-image-role selected" : "admin-image-role"} key={choice.key} onClick={() => setSelectedRoleKey(choice.key)}>
+                      <span className="admin-image-thumb">{config.roleImages[choice.key] ? <img src={config.roleImages[choice.key]} alt="" /> : <ImagePlus size={17} />}</span>
+                      <span><strong>{choice.role.nameFa}</strong><small>{choice.scenarioNames.join("، ")}</small></span>
+                      {config.roleImages[choice.key] ? <Check size={15} className="admin-image-check" /> : <span className="admin-image-missing" />}
+                    </button>
+                  ))}
+                </div>
+                <div className="admin-image-detail">
+                  {selectedRole ? (
+                    <>
+                      <span className="admin-kicker">ROLE ARTWORK</span>
+                      <h2>{selectedRole.role.nameFa}</h2>
+                      <p className="admin-muted">{selectedRole.scenarioNames.join(" · ")}</p>
+                      <div className="admin-image-preview">
+                        {config.roleImages[selectedRole.key] ? <img src={config.roleImages[selectedRole.key]} alt={selectedRole.role.nameFa} /> : <div className="admin-image-placeholder"><ImagePlus size={36} /><span>تصویری بارگذاری نشده</span></div>}
+                      </div>
+                      <div className="admin-upload-actions">
+                        <label className="admin-primary-button upload-label">
+                          <UploadCloud size={17} />{uploading ? "در حال بارگذاری…" : "انتخاب تصویر PNG"}
+                          <input type="file" accept="image/png,.png" disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadImage(file); event.currentTarget.value = ""; }} />
+                        </label>
+                        {config.roleImages[selectedRole.key] && <button className="admin-danger-button" onClick={removeImage} disabled={uploading}><Trash2 size={15} />حذف تصویر</button>}
+                      </div>
+                      <div className="admin-image-spec"><strong>استاندارد فایل</strong><span>PNG · ۱۰۲۴ × ۱۰۲۴ پیکسل · حداکثر ۴ مگابایت · نسبت ۱:۱</span></div>
+                    </>
+                  ) : <div className="admin-empty">نقشی برای مدیریت تصویر وجود ندارد.</div>}
+                </div>
+              </div>
+            </motion.section>
+          )}
+        </AnimatePresence>
+
+        {(notice || error) && <div className={error ? "admin-toast error" : "admin-toast"}><span>{error || notice}</span><button aria-label="بستن پیام" onClick={() => { setNotice(""); setError(""); }}><X size={15} /></button></div>}
+      </main>
+    </div>
+  );
+}
