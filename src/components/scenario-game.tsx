@@ -162,8 +162,7 @@ export default function ScenarioGame({
     <div className="app-shell">
       <header className="topbar">
         <button className="brand" onClick={returnHome} aria-label="بازگشت به RB Rubazi club">
-          <span className="brand-mark">RB</span>
-          <span className="brand-copy"><strong>RB</strong><small>Rubazi club · {scenario.nameFa}</small></span>
+          <img className="brand-full-logo" src="/brand-full.svg" alt="روبازی کلاب" />
         </button>
         <button className="text-button" onClick={returnHome}>بازگشت</button>
       </header>

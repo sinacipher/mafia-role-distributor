@@ -292,7 +292,7 @@ export default function AdminPanel() {
     return (
       <main className="admin-login-screen">
         <motion.form className="admin-login-card" onSubmit={login} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="admin-login-mark"><Shield size={25} /></div>
+          <img className="admin-login-logo" src="/brand-full.svg" alt="روبازی کلاب" />
           <p className="admin-kicker">RB · CONTROL CENTER</p>
           <h1>ورود مدیر</h1>
           <p className="admin-muted">دسترسی به مدیریت سناریوها، نقش‌ها و تصاویر فقط برای مدیر مجاز است.</p>
@@ -310,8 +310,7 @@ export default function AdminPanel() {
     <div className="admin-layout">
       <aside className="admin-sidebar">
         <a href="/" className="admin-brand">
-          <span className="admin-brand-mark">RB</span>
-          <span><strong>RB</strong><small>Rubazi club</small></span>
+          <img className="admin-brand-logo" src="/brand-full.svg" alt="روبازی کلاب" />
         </a>
         <div className="admin-sidebar-label">مدیریت مجموعه</div>
         <nav className="admin-nav" aria-label="بخش‌های مدیریت">

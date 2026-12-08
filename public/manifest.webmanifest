@@ -1,0 +1,20 @@
+{
+  "name": "روبازی کلاب | Rubazi Club",
+  "short_name": "روبازی",
+  "description": "پخش محرمانهٔ نقش‌های سناریوهای مافیا",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d1015",
+  "theme_color": "#0d1015",
+  "icons": [
+    {
+      "src": "/fox-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

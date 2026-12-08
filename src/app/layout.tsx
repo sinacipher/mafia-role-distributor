@@ -3,9 +3,18 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "RB | Rubazi club",
-  description: "RB Rubazi club — پخش محرمانهٔ نقش‌های سناریوهای مافیا",
-  icons: { icon: "/icon.svg" },
+  title: "روبازی کلاب | Rubazi Club",
+  description: "روبازی کلاب — پخش محرمانهٔ نقش‌های سناریوهای مافیا",
+  applicationName: "روبازی کلاب",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/fox-icon.png", sizes: "192x192", type: "image/png" },
+    ],
+    shortcut: ["/fox-icon.png"],
+    apple: [{ url: "/fox-icon.png", sizes: "192x192", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

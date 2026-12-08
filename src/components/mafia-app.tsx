@@ -28,13 +28,7 @@ export default function MafiaApp() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="RB Rubazi club">
-          <span className="brand-mark">RB</span>
-          <span className="brand-copy">
-            <strong>RB</strong>
-            <small>Rubazi club</small>
-          </span>
-        </a>
+        <a className="brand" href="/" aria-label="روبازی کلاب"><img className="brand-full-logo" src="/brand-full.svg" alt="روبازی کلاب" /></a>
       </header>
 
       <motion.main
