@@ -4,10 +4,12 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Shield } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { createAssignments, type Assignment, type Player } from "@/lib/distribution";
+import { createAssignments, secureShuffle, type Assignment, type Player } from "@/lib/distribution";
 import { TARGET_HANDOFF_KEY, type ScenarioConfig, type TargetHandoff } from "@/lib/scenarios";
 
-type Screen = "start" | "reveal" | "done";
+type Screen = "start" | "reveal" | "choose-scenario" | "done";
+
+const LAST_DEAL_PREFIX = "naghshyar.last-deal.v1.";
 
 const DEFAULT_PLAYERS: Player[] = Array.from({ length: 10 }, (_, index) => ({
   id: `player-${index + 1}`,
@@ -31,6 +33,7 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
   const [screen, setScreen] = useState<Screen>("start");
   const [assignments, setAssignments] = useState<Assignment[] | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [revealOrder, setRevealOrder] = useState<number[]>([]);
   const [roleVisible, setRoleVisible] = useState(false);
   const [error, setError] = useState("");
 
@@ -55,10 +58,6 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
 
   // Target mode still reveals all ten players in sequence. The reserved
   // Godfather slot is revealed naturally when that player's turn arrives.
-  const revealOrder = useMemo(
-    () => Array.from({ length: 10 }, (_, index) => index),
-    [],
-  );
   const currentPlayerIndex = revealOrder[currentIndex];
   const currentAssignment = currentPlayerIndex === undefined ? undefined : assignments?.[currentPlayerIndex];
   const totalToReveal = revealOrder.length;
@@ -72,8 +71,29 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
 
   function startGame() {
     try {
-      const nextAssignments = createAssignments(scenario, DEFAULT_PLAYERS, scenario.id === "target" ? null : handoff);
+      let previousRoleOrder: string[] | undefined;
+      const previousRaw = window.sessionStorage.getItem(LAST_DEAL_PREFIX + scenario.id);
+      if (previousRaw) {
+        try {
+          const parsed: unknown = JSON.parse(previousRaw);
+          if (Array.isArray(parsed) && parsed.every((roleId) => typeof roleId === "string")) previousRoleOrder = parsed;
+        } catch {
+          window.sessionStorage.removeItem(LAST_DEAL_PREFIX + scenario.id);
+        }
+      }
+      const nextAssignments = createAssignments(
+        scenario,
+        DEFAULT_PLAYERS,
+        scenario.id === "target" ? null : handoff,
+        globalThis.crypto,
+        previousRoleOrder,
+      );
+      window.sessionStorage.setItem(
+        LAST_DEAL_PREFIX + scenario.id,
+        JSON.stringify(nextAssignments.map((assignment) => assignment.role.id)),
+      );
       setAssignments(nextAssignments);
+      setRevealOrder(secureShuffle(Array.from({ length: 10 }, (_, index) => index)));
       setCurrentIndex(0);
       setRoleVisible(false);
       setError("");
@@ -85,11 +105,26 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
 
   function hideAndContinue() {
     setRoleVisible(false);
+    if (scenario.id === "target" && currentAssignment?.role.id === "godfather") {
+      setScreen("choose-scenario");
+      return;
+    }
     if (currentIndex === totalToReveal - 1) {
       setScreen("done");
       return;
     }
     setCurrentIndex((index) => index + 1);
+  }
+
+  function chooseTargetScenario(scenarioId: "bazpors" | "negotiator" | "nomayandeh") {
+    if (currentPlayerIndex === undefined) return;
+    const nextHandoff: TargetHandoff = {
+      scenarioId,
+      reservedPlayerIndex: currentPlayerIndex,
+      reservedRoleId: "godfather",
+    };
+    window.sessionStorage.setItem(TARGET_HANDOFF_KEY, JSON.stringify(nextHandoff));
+    router.push("/scenario/" + scenarioId);
   }
 
   function restart() {
@@ -160,9 +195,23 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
                 <button className="primary-button full-button reveal-action" onClick={() => setRoleVisible(true)}>نمایش نقش <Eye size={16} /></button>
               ) : (
                 <button className="secondary-button full-button reveal-action" onClick={hideAndContinue}>
-                  <EyeOff size={16} /> {currentIndex === totalToReveal - 1 ? "پنهان کردن و پایان" : "پنهان کردن و نفر بعد"}
+                  <EyeOff size={16} /> {scenario.id === "target" && currentAssignment.role.id === "godfather" ? "پنهان کردن و انتخاب سناریو" : currentIndex === totalToReveal - 1 ? "پنهان کردن و پایان" : "پنهان کردن و نفر بعد"}
                 </button>
               )}
+            </motion.section>
+          )}
+
+          {screen === "choose-scenario" && (
+            <motion.section key="choose-scenario" className="flow-panel done-panel" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+              <span className="done-mark"><Shield size={24} /></span>
+              <p className="eyebrow">TARGET · NEXT SCENARIO</p>
+              <h1>سناریوی بازی را انتخاب کنید</h1>
+              <p className="handoff-note">پدرخوانده برای بازیکن {currentPlayerIndex === undefined ? "" : currentPlayerIndex + 1} مشخص شد و در سناریوی بعدی نیز همین بازیکن پدرخوانده خواهد بود.</p>
+              <div className="scenario-choice-list">
+                <button className="primary-button full-button" onClick={() => chooseTargetScenario("bazpors")}>بازپرس <ArrowRight size={17} /></button>
+                <button className="primary-button full-button" onClick={() => chooseTargetScenario("negotiator")}>مذاکره‌کننده <ArrowRight size={17} /></button>
+                <button className="primary-button full-button" onClick={() => chooseTargetScenario("nomayandeh")}>نماینده <ArrowRight size={17} /></button>
+              </div>
             </motion.section>
           )}
 
