@@ -5,6 +5,6 @@ import { getScenario } from "@/lib/scenarios";
 export default async function ScenarioPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const scenario = getScenario(slug);
-  if (!scenario || scenario.id === "target") notFound();
+  if (!scenario) notFound();
   return <ScenarioGame scenario={scenario} />;
 }
