@@ -100,6 +100,7 @@ export function createAssignments(
   players: Player[],
   handoff?: TargetHandoff | null,
   cryptoProvider: Crypto = globalThis.crypto,
+  previousRoleOrder?: readonly string[],
 ): Assignment[] {
   validatePlayers(players);
   validateScenario(scenario);
@@ -115,7 +116,17 @@ export function createAssignments(
   }
 
   const rolesById = new Map(scenario.roles.map((role) => [role.id, role]));
-  const gameDeck = buildGameDeck(scenario, cryptoProvider, handoff?.reservedPlayerIndex);
+  let gameDeck = buildGameDeck(scenario, cryptoProvider, handoff?.reservedPlayerIndex);
+  if (previousRoleOrder?.length === gameDeck.length) {
+    let attempts = 0;
+    while (gameDeck.every((roleId, index) => roleId === previousRoleOrder[index]) && attempts < 256) {
+      gameDeck = buildGameDeck(scenario, cryptoProvider, handoff?.reservedPlayerIndex);
+      attempts += 1;
+    }
+    if (gameDeck.every((roleId, index) => roleId === previousRoleOrder[index])) {
+      throw new Error("توزیع جدید با توزیع قبلی تفاوت ندارد؛ دوباره تلاش کنید.");
+    }
+  }
 
   return gameDeck.map((roleId, index) => {
     const role = rolesById.get(roleId);
