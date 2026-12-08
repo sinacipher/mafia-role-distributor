@@ -43,7 +43,7 @@ export default function MafiaApp() {
                 key={scenario.id}
                 type="button"
                 className={`scenario-card ${target ? "scenario-card-target" : ""}`}
-                onClick={() => router.push(target ? "/target" : `/scenario/${scenario.id}`)}
+                onClick={() => router.push(`/scenario/${scenario.id}`)}
                 whileHover={{ y: -3 }}
                 whileTap={{ scale: 0.985 }}
                 transition={{ duration: 0.16 }}
