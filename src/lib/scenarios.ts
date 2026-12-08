@@ -13,9 +13,19 @@ export interface ScenarioConfig {
   description: string;
   roles: RoleDefinition[];
   deck: string[];
+  enabled?: boolean;
+}
+
+export interface AppContentConfig {
+  scenarios: ScenarioConfig[];
+  roleImages: Record<string, string>;
 }
 
 const role = (id: string, nameFa: string, team: Team): RoleDefinition => ({ id, nameFa, team });
+
+export function getRoleImageKey(item: Pick<RoleDefinition, "id" | "nameFa">): string {
+  return `${item.id}::${item.nameFa}`;
+}
 
 export const TARGET_HANDOFF_KEY = "naghshyar.target-handoff.v2";
 
