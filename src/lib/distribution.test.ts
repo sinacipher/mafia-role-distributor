@@ -28,7 +28,7 @@ function sequenceCrypto(values: number[]): Crypto {
 
 test("catalogue contains the five 10-player scenarios", () => {
   assert.deepEqual(SCENARIOS.map((scenario) => scenario.id), [
-    "negotiator", "bazpors", "nomayandeh", "target", "classic",
+    "negotiator", "bazpors", "nomayandeh", "takavar", "hannibal", "target", "classic",
   ]);
   for (const scenario of SCENARIOS) {
     assert.equal(scenario.deck.length, 10, `${scenario.nameFa} has ten cards`);
@@ -70,6 +70,38 @@ test("Representative uses the exact requested Persian role names and deck", () =
     godfather: 1, hacker: 1, yaghi: 1, "simple-citizen": 2,
     guide: 1, doctor: 1, lawyer: 1, bodyguard: 1, minelayer: 1,
   });
+});
+
+test("Takavar uses the exact requested Persian role names and deck", () => {
+  const scenario = getScenario("takavar")!;
+  assert.deepEqual(scenario.roles.map((item) => item.nameFa), [
+    "گروگان گیر", "گادفادر", "ناتو", "تفنگدار", "نگهبان",
+    "پزشک", "کارآگاه", "تکاور", "شهروند ساده",
+  ]);
+  assert.deepEqual(counts(scenario.deck), {
+    "hostage-taker": 1, godfather: 1, nato: 1, rifleman: 1, guard: 1,
+    doctor: 1, detective: 1, commando: 1, "simple-citizen": 2,
+  });
+});
+
+test("Hannibal uses the exact requested Persian role names and deck", () => {
+  const scenario = getScenario("hannibal")!;
+  assert.deepEqual(scenario.roles.map((item) => item.nameFa), [
+    "هانیبال", "مافیای سایه", "طرفدار", "کارآگاه", "انتقام جو",
+    "قهرمان", "پزشک", "معمار", "شهروند ساده",
+  ]);
+  assert.deepEqual(counts(scenario.deck), {
+    godfather: 1, "shadow-mafia": 1, fan: 1, detective: 1, avenger: 1,
+    hero: 1, doctor: 1, architect: 1, "simple-citizen": 2,
+  });
+});
+
+test("Target handoff reserves the same player as Hannibal in the Hannibal scenario", () => {
+  const scenario = getScenario("hannibal")!;
+  const handoff = { scenarioId: "hannibal", reservedPlayerIndex: 6, reservedRoleId: "godfather" as const };
+  const assignments = createAssignments(scenario, players, handoff);
+  assert.equal(assignments[6]!.role.nameFa, "هانیبال");
+  assert.deepEqual(counts(assignments.map((item) => item.role.id)), counts(scenario.deck));
 });
 
 test("Target pool contains exactly one Godfather and nine simple citizens", () => {
