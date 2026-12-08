@@ -7,7 +7,7 @@ import { useState } from "react";
 import { secureRandomInt } from "@/lib/distribution";
 import { PLAYABLE_SCENARIOS, TARGET_HANDOFF_KEY, type TargetHandoff } from "@/lib/scenarios";
 
-type Stage = "ready" | "reveal" | "choose";
+type Stage = "ready" | "choose";
 
 export default function TargetFlow() {
   const router = useRouter();
@@ -19,7 +19,7 @@ export default function TargetFlow() {
     try {
       setError("");
       setGodfatherPlayerIndex(secureRandomInt(10));
-      setStage("reveal");
+      setStage("choose");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "توزیع نقش انجام نشد.");
     }
@@ -58,18 +58,6 @@ export default function TargetFlow() {
               <h1>تارگت</h1>
               <button className="primary-button full-button target-main-action" onClick={startDistribution}>پخش نقش‌ها <ArrowRight size={17} /></button>
               {error && <p className="inline-error">{error}</p>}
-            </motion.section>
-          )}
-
-          {stage === "reveal" && godfatherPlayerIndex !== null && (
-            <motion.section key="reveal" className="flow-panel reveal-panel" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, y: -10 }}>
-              <span className="privacy-pill"><span /> فقط برای بازیکن {godfatherPlayerIndex + 1}</span>
-              <motion.div className="role-card role-card-godfather" initial={{ rotateY: 85, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ duration: 0.62, ease: [0.2, 0.7, 0.2, 1] }}>
-                <span className="role-card-emblem"><Crown size={34} strokeWidth={1.4} /></span>
-                <strong>پدرخوانده</strong>
-                <span className="team-pill mafia-pill">مافیا</span>
-              </motion.div>
-              <button className="primary-button full-button" onClick={() => setStage("choose")}>پنهان کردن و ادامه <ArrowRight size={16} /></button>
             </motion.section>
           )}
 
