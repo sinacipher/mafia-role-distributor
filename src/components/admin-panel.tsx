@@ -239,8 +239,8 @@ export default function AdminPanel() {
 
   async function uploadImage(file: File) {
     if (!selectedRole) return;
-    if (file.type !== "image/png") {
-      setError("فقط تصویر PNG پذیرفته می‌شود.");
+    if (file.type !== "image/png" && file.type !== "image/webp" && !/\.(png|webp)$/i.test(file.name)) {
+      setError("فقط تصویر PNG یا WEBP پذیرفته می‌شود.");
       return;
     }
     if (file.size > 4 * 1024 * 1024) {
@@ -431,7 +431,7 @@ export default function AdminPanel() {
 
           {tab === "images" && (
             <motion.section key="images" className="admin-content" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
-              <div className="admin-toolbar image-toolbar"><p>برای هر نقش یک تصویر PNG بارگذاری کنید. تصویر در فضای ابری ذخیره می‌شود و در کارت نقش بازیکنان نمایش داده خواهد شد.</p><span className="admin-image-counter">{uploadedImageCount} تصویر منتشرشده</span></div>
+              <div className="admin-toolbar image-toolbar"><p>برای هر نقش یک تصویر PNG یا WEBP بارگذاری کنید. تصویر در فضای ابری ذخیره می‌شود و در کارت نقش بازیکنان نمایش داده خواهد شد.</p><span className="admin-image-counter">{uploadedImageCount} تصویر منتشرشده</span></div>
               <div className="admin-image-workspace">
                 <div className="admin-image-list">
                   <div className="admin-mini-heading">همه نقش‌ها · {roleChoices.length}</div>
@@ -454,12 +454,12 @@ export default function AdminPanel() {
                       </div>
                       <div className="admin-upload-actions">
                         <label className="admin-primary-button upload-label">
-                          <UploadCloud size={17} />{uploading ? "در حال بارگذاری…" : "انتخاب تصویر PNG"}
-                          <input type="file" accept="image/png,.png" disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadImage(file); event.currentTarget.value = ""; }} />
+                          <UploadCloud size={17} />{uploading ? "در حال بارگذاری…" : "انتخاب تصویر PNG / WEBP"}
+                          <input type="file" accept="image/png,.png,image/webp,.webp" disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadImage(file); event.currentTarget.value = ""; }} />
                         </label>
                         {config.roleImages[selectedRole.key] && <button className="admin-danger-button" onClick={removeImage} disabled={uploading}><Trash2 size={15} />حذف تصویر</button>}
                       </div>
-                      <div className="admin-image-spec"><strong>استاندارد فایل</strong><span>PNG · ۱۰۲۴ × ۱۰۲۴ پیکسل · حداکثر ۴ مگابایت · نسبت ۱:۱</span></div>
+                      <div className="admin-image-spec"><strong>استاندارد فایل</strong><span>PNG یا WEBP · ۱۰۲۴ × ۱۰۲۴ پیکسل · حداکثر ۴ مگابایت · نسبت ۱:۱</span></div>
                     </>
                   ) : <div className="admin-empty">نقشی برای مدیریت تصویر وجود ندارد.</div>}
                 </div>
