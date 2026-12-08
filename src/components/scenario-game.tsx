@@ -1,0 +1,175 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Shield } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { createAssignments, type Assignment, type Player } from "@/lib/distribution";
+import { TARGET_HANDOFF_KEY, type ScenarioConfig, type TargetHandoff } from "@/lib/scenarios";
+
+type Screen = "start" | "reveal" | "done";
+
+const DEFAULT_PLAYERS: Player[] = Array.from({ length: 10 }, (_, index) => ({
+  id: `player-${index + 1}`,
+  name: `بازیکن ${index + 1}`,
+}));
+
+function isTargetHandoff(value: unknown, scenarioId: string): value is TargetHandoff {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Partial<TargetHandoff>;
+  return item.scenarioId === scenarioId &&
+    item.reservedRoleId === "godfather" &&
+    Number.isInteger(item.reservedPlayerIndex) &&
+    (item.reservedPlayerIndex ?? -1) >= 0 &&
+    (item.reservedPlayerIndex ?? 10) <= 9;
+}
+
+export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig }) {
+  const router = useRouter();
+  const [hydrated, setHydrated] = useState(false);
+  const [handoff, setHandoff] = useState<TargetHandoff | null>(null);
+  const [screen, setScreen] = useState<Screen>("start");
+  const [assignments, setAssignments] = useState<Assignment[] | null>(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [roleVisible, setRoleVisible] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(TARGET_HANDOFF_KEY);
+      if (raw) {
+        const parsed: unknown = JSON.parse(raw);
+        if (isTargetHandoff(parsed, scenario.id)) setHandoff(parsed);
+        else window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
+      }
+    } catch {
+      window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
+    }
+    setHydrated(true);
+  }, [scenario.id]);
+
+  const revealOrder = useMemo(
+    () => Array.from({ length: 10 }, (_, index) => index)
+      .filter((index) => handoff?.reservedPlayerIndex !== index),
+    [handoff],
+  );
+  const currentPlayerIndex = revealOrder[currentIndex];
+  const currentAssignment = currentPlayerIndex === undefined ? undefined : assignments?.[currentPlayerIndex];
+  const totalToReveal = revealOrder.length;
+  const completedCount = Math.min(totalToReveal, currentIndex + (roleVisible ? 1 : 0));
+  const progress = (completedCount / totalToReveal) * 100;
+
+  function returnHome() {
+    window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
+    router.push("/");
+  }
+
+  function startGame() {
+    try {
+      const nextAssignments = createAssignments(scenario, DEFAULT_PLAYERS, handoff);
+      setAssignments(nextAssignments);
+      setCurrentIndex(0);
+      setRoleVisible(false);
+      setError("");
+      setScreen("reveal");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "توزیع نقش انجام نشد.");
+    }
+  }
+
+  function hideAndContinue() {
+    setRoleVisible(false);
+    if (currentIndex === totalToReveal - 1) {
+      setScreen("done");
+      return;
+    }
+    setCurrentIndex((index) => index + 1);
+  }
+
+  function restart() {
+    if (handoff) {
+      window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
+      router.push("/target");
+      return;
+    }
+    setAssignments(null);
+    setCurrentIndex(0);
+    setRoleVisible(false);
+    setError("");
+    setScreen("start");
+  }
+
+  if (!hydrated) {
+    return <div className="app-shell"><div className="loading-state">در حال آماده‌سازی…</div></div>;
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <button className="brand" onClick={returnHome} aria-label="بازگشت به نقش‌یار">
+          <span className="brand-mark"><Shield size={19} strokeWidth={1.8} /></span>
+          <span className="brand-copy"><strong>نقش‌یار</strong><small>{scenario.nameFa}</small></span>
+        </button>
+        <button className="text-button" onClick={returnHome}>بازگشت</button>
+      </header>
+
+      <main className="game-main">
+        <AnimatePresence mode="wait">
+          {screen === "start" && (
+            <motion.section key="start" className="game-start-panel" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+              <p className="eyebrow">{scenario.nameEn.toUpperCase()}</p>
+              <h1>{scenario.nameFa}</h1>
+              {handoff && <div className="handoff-note"><LockKeyhole size={16} /><span>پدرخوانده برای بازیکن {handoff.reservedPlayerIndex + 1} نمایش داده شده است.</span></div>}
+              {error && <p className="inline-error">{error}</p>}
+              <button className="primary-button full-button start-distribution-button" onClick={startGame}>پخش نقش‌ها <ArrowRight size={17} /></button>
+            </motion.section>
+          )}
+
+          {screen === "reveal" && currentAssignment && currentPlayerIndex !== undefined && (
+            <motion.section key={`reveal-${currentPlayerIndex}`} className="reveal-section" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+              <div className="progress-header"><span>پخش نقش‌ها</span><strong>{completedCount} / {totalToReveal}</strong></div>
+              <div className="progress-track"><motion.div className="progress-fill" animate={{ width: `${progress}%` }} transition={{ duration: 0.3 }} /></div>
+              <div className="current-player">
+                <span>نوبت</span>
+                <h2>بازیکن {currentPlayerIndex + 1}</h2>
+              </div>
+              <AnimatePresence mode="wait">
+                {roleVisible ? (
+                  <motion.div key="role" className="role-card" initial={{ opacity: 0, rotateY: 90, scale: 0.95 }} animate={{ opacity: 1, rotateY: 0, scale: 1 }} exit={{ opacity: 0, rotateY: -85 }} transition={{ duration: 0.48 }}>
+                    <span className="role-card-emblem"><Eye size={30} strokeWidth={1.5} /></span>
+                    <span className={`team-pill ${currentAssignment.role.team === "mafia" ? "mafia-pill" : "citizen-pill"}`}>
+                      {currentAssignment.role.team === "mafia" ? "مافیا" : "شهروند"}
+                    </span>
+                    <strong>{currentAssignment.role.nameFa}</strong>
+                  </motion.div>
+                ) : (
+                  <motion.div key="hidden" className="hidden-role-card" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                    <span className="hidden-card-icon"><LockKeyhole size={30} strokeWidth={1.5} /></span>
+                    <strong>نقش آماده است</strong>
+                    <span>بازیکن {currentPlayerIndex + 1} نمایش را انتخاب کند.</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              {!roleVisible ? (
+                <button className="primary-button full-button reveal-action" onClick={() => setRoleVisible(true)}>نمایش نقش <Eye size={16} /></button>
+              ) : (
+                <button className="secondary-button full-button reveal-action" onClick={hideAndContinue}>
+                  <EyeOff size={16} /> {currentIndex === totalToReveal - 1 ? "پنهان کردن و پایان" : "پنهان کردن و نفر بعد"}
+                </button>
+              )}
+            </motion.section>
+          )}
+
+          {screen === "done" && (
+            <motion.section key="done" className="flow-panel done-panel" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}>
+              <span className="done-mark"><Shield size={24} /></span>
+              <h1>پخش نقش‌ها تمام شد</h1>
+              <button className="primary-button full-button" onClick={returnHome}>بازگشت به سناریوها <ArrowRight size={16} /></button>
+              <button className="secondary-button full-button" onClick={restart}>{handoff ? "شروع دوباره تارگت" : "پخش دوباره"}</button>
+            </motion.section>
+          )}
+        </AnimatePresence>
+      </main>
+    </div>
+  );
+}
