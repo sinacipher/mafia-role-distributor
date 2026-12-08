@@ -1,16 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Crown, Fingerprint, Shield, Users } from "lucide-react";
+import { ArrowRight, Fingerprint } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { TARGET_HANDOFF_KEY } from "@/lib/scenarios";
 
-type Stage = "ready";
-
 export default function TargetFlow() {
   const router = useRouter();
-  const [stage, setStage] = useState<Stage>("ready");
   const [error, setError] = useState("");
 
   function startDistribution() {
@@ -39,7 +36,7 @@ export default function TargetFlow() {
 
       <main className="flow-main">
         <AnimatePresence mode="wait">
-          {stage === "ready" && (
+          {true && (
             <motion.section key="ready" className="flow-panel target-ready" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
               <span className="stage-mark"><Fingerprint size={22} /></span>
               <h1>تارگت</h1>
@@ -47,8 +44,6 @@ export default function TargetFlow() {
               {error && <p className="inline-error">{error}</p>}
             </motion.section>
           )}
-
-
         </AnimatePresence>
       </main>
     </div>
