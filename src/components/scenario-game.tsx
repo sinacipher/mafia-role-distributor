@@ -5,7 +5,7 @@ import { ArrowRight, Eye, EyeOff, LockKeyhole, Shield } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createAssignments, secureShuffle, type Assignment, type Player } from "@/lib/distribution";
-import { TARGET_HANDOFF_KEY, type ScenarioConfig, type TargetHandoff } from "@/lib/scenarios";
+import { getRoleImageKey, TARGET_HANDOFF_KEY, type ScenarioConfig, type TargetHandoff } from "@/lib/scenarios";
 
 type Screen = "start" | "reveal" | "choose-scenario" | "done";
 
@@ -26,7 +26,15 @@ function isTargetHandoff(value: unknown, scenarioId: string): value is TargetHan
     (item.reservedPlayerIndex ?? 10) <= 9;
 }
 
-export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig }) {
+export default function ScenarioGame({
+  scenario,
+  scenarios,
+  roleImages,
+}: {
+  scenario: ScenarioConfig;
+  scenarios: ScenarioConfig[];
+  roleImages: Record<string, string>;
+}) {
   const router = useRouter();
   const [hydrated, setHydrated] = useState(false);
   const [handoff, setHandoff] = useState<TargetHandoff | null>(null);
@@ -36,6 +44,12 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
   const [revealOrder, setRevealOrder] = useState<number[]>([]);
   const [roleVisible, setRoleVisible] = useState(false);
   const [error, setError] = useState("");
+
+  const targetOptions = scenarios.filter((item) =>
+    item.id !== "target" &&
+    item.enabled !== false &&
+    item.deck.includes("godfather")
+  );
 
   useEffect(() => {
     try {
@@ -56,12 +70,12 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
     setHydrated(true);
   }, [scenario.id]);
 
-  // Each game gets an independent cryptographic reveal order.
   const currentPlayerIndex = revealOrder[currentIndex];
   const currentAssignment = currentPlayerIndex === undefined ? undefined : assignments?.[currentPlayerIndex];
   const totalToReveal = revealOrder.length;
   const completedCount = Math.min(totalToReveal, currentIndex + (roleVisible ? 1 : 0));
   const progress = (completedCount / totalToReveal) * 100;
+  const currentRoleImage = currentAssignment ? roleImages[getRoleImageKey(currentAssignment.role)] : undefined;
 
   function returnHome() {
     window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
@@ -115,7 +129,7 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
     setCurrentIndex((index) => index + 1);
   }
 
-  function chooseTargetScenario(scenarioId: "bazpors" | "negotiator" | "nomayandeh" | "takavar" | "hannibal") {
+  function chooseTargetScenario(scenarioId: string) {
     if (currentPlayerIndex === undefined) return;
     const nextHandoff: TargetHandoff = {
       scenarioId,
@@ -129,7 +143,7 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
   function restart() {
     if (handoff) {
       window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
-      router.push("/target");
+      router.push("/scenario/target");
       return;
     }
     setAssignments(null);
@@ -176,7 +190,11 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
               <AnimatePresence mode="wait">
                 {roleVisible ? (
                   <motion.div key="role" className="role-card" initial={{ opacity: 0, rotateY: 90, scale: 0.95 }} animate={{ opacity: 1, rotateY: 0, scale: 1 }} exit={{ opacity: 0, rotateY: -85 }} transition={{ duration: 0.48 }}>
-                    <span className="role-card-emblem"><Eye size={30} strokeWidth={1.5} /></span>
+                    {currentRoleImage ? (
+                      <img className="role-portrait" src={currentRoleImage} alt={currentAssignment.role.nameFa} />
+                    ) : (
+                      <span className="role-card-emblem"><Eye size={30} strokeWidth={1.5} /></span>
+                    )}
                     <span className={`team-pill ${currentAssignment.role.team === "mafia" ? "mafia-pill" : "citizen-pill"}`}>
                       {currentAssignment.role.team === "mafia" ? "مافیا" : "شهروند"}
                     </span>
@@ -205,13 +223,14 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
               <span className="done-mark"><Shield size={24} /></span>
               <p className="eyebrow">TARGET · NEXT SCENARIO</p>
               <h1>سناریوی بازی را انتخاب کنید</h1>
-              <p className="handoff-note">پدرخوانده برای بازیکن {currentPlayerIndex === undefined ? "" : currentPlayerIndex + 1} مشخص شد و در سناریوی بعدی نیز همین بازیکن پدرخوانده خواهد بود.</p>
+              <p className="handoff-note">پدرخوانده برای بازیکن {currentPlayerIndex === undefined ? "" : currentPlayerIndex + 1} مشخص شد و در سناریوی بعدی نیز همین بازیکن نقش رهبر مافیا را خواهد داشت.</p>
               <div className="scenario-choice-list">
-                <button className="primary-button full-button" onClick={() => chooseTargetScenario("bazpors")}>بازپرس <ArrowRight size={17} /></button>
-                <button className="primary-button full-button" onClick={() => chooseTargetScenario("negotiator")}>مذاکره‌کننده <ArrowRight size={17} /></button>
-                <button className="primary-button full-button" onClick={() => chooseTargetScenario("nomayandeh")}>نماینده <ArrowRight size={17} /></button>
-                <button className="primary-button full-button" onClick={() => chooseTargetScenario("takavar")}>تکاور <ArrowRight size={17} /></button>
-                <button className="primary-button full-button" onClick={() => chooseTargetScenario("hannibal")}>هانیبال <ArrowRight size={17} /></button>
+                {targetOptions.map((option) => (
+                  <button className="primary-button full-button" key={option.id} onClick={() => chooseTargetScenario(option.id)}>
+                    {option.nameFa} <ArrowRight size={17} />
+                  </button>
+                ))}
+                {targetOptions.length === 0 && <p className="inline-error">سناریوی فعالی با نقش گادفادر برای انتقال وجود ندارد.</p>}
               </div>
             </motion.section>
           )}
