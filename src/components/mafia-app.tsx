@@ -1,14 +1,29 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpLeft, Crown, Crosshair, Fingerprint, Shield } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { SCENARIOS } from "@/lib/scenarios";
+import { SCENARIOS, type ScenarioConfig } from "@/lib/scenarios";
 
 const marks = [Fingerprint, Shield, Crosshair, Crown, Shield];
 
 export default function MafiaApp() {
   const router = useRouter();
+  const [scenarios, setScenarios] = useState<ScenarioConfig[]>(SCENARIOS);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/site-config", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((result) => {
+        if (active && Array.isArray(result?.scenarios)) setScenarios(result.scenarios);
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+
+  const visibleScenarios = scenarios.filter((scenario) => scenario.enabled !== false);
 
   return (
     <div className="app-shell">
@@ -35,7 +50,7 @@ export default function MafiaApp() {
         </section>
 
         <section className="scenario-grid" aria-label="سناریوها">
-          {SCENARIOS.map((scenario, index) => {
+          {visibleScenarios.map((scenario, index) => {
             const Mark = marks[index] ?? Shield;
             const target = scenario.id === "target";
             return (
