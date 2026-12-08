@@ -36,11 +36,16 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
 
   useEffect(() => {
     try {
-      const raw = window.sessionStorage.getItem(TARGET_HANDOFF_KEY);
-      if (raw) {
+      if (scenario.id === "target") {
+        window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
+        setHandoff(null);
+      } else {
+        const raw = window.sessionStorage.getItem(TARGET_HANDOFF_KEY);
+        if (raw) {
         const parsed: unknown = JSON.parse(raw);
         if (isTargetHandoff(parsed, scenario.id)) setHandoff(parsed);
-        else window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
+          else window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
+        }
       }
     } catch {
       window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
@@ -67,7 +72,7 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
 
   function startGame() {
     try {
-      const nextAssignments = createAssignments(scenario, DEFAULT_PLAYERS, handoff);
+      const nextAssignments = createAssignments(scenario, DEFAULT_PLAYERS, scenario.id === "target" ? null : handoff);
       setAssignments(nextAssignments);
       setCurrentIndex(0);
       setRoleVisible(false);
