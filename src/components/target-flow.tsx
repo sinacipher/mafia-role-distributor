@@ -4,36 +4,23 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Crown, Fingerprint, Shield, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { secureRandomInt } from "@/lib/distribution";
-import { PLAYABLE_SCENARIOS, TARGET_HANDOFF_KEY, type TargetHandoff } from "@/lib/scenarios";
+import { TARGET_HANDOFF_KEY } from "@/lib/scenarios";
 
-type Stage = "ready" | "choose";
+type Stage = "ready";
 
 export default function TargetFlow() {
   const router = useRouter();
   const [stage, setStage] = useState<Stage>("ready");
-  const [godfatherPlayerIndex, setGodfatherPlayerIndex] = useState<number | null>(null);
   const [error, setError] = useState("");
 
   function startDistribution() {
     try {
       setError("");
-      setGodfatherPlayerIndex(secureRandomInt(10));
-      setStage("choose");
+      window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
+      router.push("/scenario/target");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "توزیع نقش انجام نشد.");
     }
-  }
-
-  function selectScenario(scenarioId: string) {
-    if (godfatherPlayerIndex === null) return;
-    const handoff: TargetHandoff = {
-      scenarioId,
-      reservedPlayerIndex: godfatherPlayerIndex,
-      reservedRoleId: "godfather",
-    };
-    window.sessionStorage.setItem(TARGET_HANDOFF_KEY, JSON.stringify(handoff));
-    router.push(`/scenario/${scenarioId}`);
   }
 
   function returnHome() {
@@ -61,21 +48,7 @@ export default function TargetFlow() {
             </motion.section>
           )}
 
-          {stage === "choose" && (
-            <motion.section key="choose" className="choose-panel" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-              <span className="stage-mark"><Crown size={21} /></span>
-              <h1>انتخاب سناریو</h1>
-              <div className="target-choice-grid">
-                {PLAYABLE_SCENARIOS.filter((scenario) => ["negotiator", "bazpors", "nomayandeh"].includes(scenario.id)).map((scenario) => (
-                  <button key={scenario.id} className="target-choice" onClick={() => selectScenario(scenario.id)}>
-                    <span className="target-choice-icon"><Users size={18} /></span>
-                    <strong>{scenario.nameFa}</strong>
-                    <span className="target-choice-link">انتخاب <ArrowRight size={14} /></span>
-                  </button>
-                ))}
-              </div>
-            </motion.section>
-          )}
+
         </AnimatePresence>
       </main>
     </div>
