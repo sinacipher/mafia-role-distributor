@@ -1,10 +1,13 @@
 import { notFound } from "next/navigation";
 import ScenarioGame from "@/components/scenario-game";
-import { getScenario } from "@/lib/scenarios";
+import { readAppConfig } from "@/lib/admin-config";
+
+export const dynamic = "force-dynamic";
 
 export default async function ScenarioPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const scenario = getScenario(slug);
+  const config = await readAppConfig();
+  const scenario = config.scenarios.find((item) => item.id === slug && item.enabled !== false);
   if (!scenario) notFound();
-  return <ScenarioGame scenario={scenario} />;
+  return <ScenarioGame scenario={scenario} scenarios={config.scenarios} roleImages={config.roleImages} />;
 }
