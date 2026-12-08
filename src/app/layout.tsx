@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "نقش‌یار | پخش نقش مافیا",
-  description: "توزیع محرمانه نقش‌های پنج سناریوی مافیا برای ۱۰ بازیکن",
+  title: "RB | Rubazi club",
+  description: "RB Rubazi club — پخش محرمانهٔ نقش‌های سناریوهای مافیا",
   icons: { icon: "/icon.svg" },
 };
 
