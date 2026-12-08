@@ -98,7 +98,7 @@ export const SCENARIOS: ScenarioConfig[] = [
     id: "target",
     nameFa: "تارگت",
     nameEn: "Target",
-    description: "پدرخوانده ابتدا مشخص می‌شود؛ سپس سناریو انتخاب می‌شود.",
+    description: "۱۰ بازیکن · ۹ شهروند ساده · ۱ پدرخوانده با جایگاه کاملاً تصادفی",
     roles: [
       role("godfather", "پدرخوانده", "mafia"),
       role("simple-citizen", "شهروند ساده", "citizen"),
