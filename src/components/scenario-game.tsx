@@ -45,8 +45,8 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
       } else {
         const raw = window.sessionStorage.getItem(TARGET_HANDOFF_KEY);
         if (raw) {
-        const parsed: unknown = JSON.parse(raw);
-        if (isTargetHandoff(parsed, scenario.id)) setHandoff(parsed);
+          const parsed: unknown = JSON.parse(raw);
+          if (isTargetHandoff(parsed, scenario.id)) setHandoff(parsed);
           else window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
         }
       }
@@ -56,8 +56,7 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
     setHydrated(true);
   }, [scenario.id]);
 
-  // Target mode still reveals all ten players in sequence. The reserved
-  // Godfather slot is revealed naturally when that player's turn arrives.
+  // Each game gets an independent cryptographic reveal order.
   const currentPlayerIndex = revealOrder[currentIndex];
   const currentAssignment = currentPlayerIndex === undefined ? undefined : assignments?.[currentPlayerIndex];
   const totalToReveal = revealOrder.length;
@@ -72,13 +71,13 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
   function startGame() {
     try {
       let previousRoleOrder: string[] | undefined;
-      const previousRaw = window.sessionStorage.getItem(LAST_DEAL_PREFIX + scenario.id);
+      const previousRaw = window.localStorage.getItem(LAST_DEAL_PREFIX + scenario.id);
       if (previousRaw) {
         try {
           const parsed: unknown = JSON.parse(previousRaw);
           if (Array.isArray(parsed) && parsed.every((roleId) => typeof roleId === "string")) previousRoleOrder = parsed;
         } catch {
-          window.sessionStorage.removeItem(LAST_DEAL_PREFIX + scenario.id);
+          window.localStorage.removeItem(LAST_DEAL_PREFIX + scenario.id);
         }
       }
       const nextAssignments = createAssignments(
@@ -88,7 +87,7 @@ export default function ScenarioGame({ scenario }: { scenario: ScenarioConfig })
         globalThis.crypto,
         previousRoleOrder,
       );
-      window.sessionStorage.setItem(
+      window.localStorage.setItem(
         LAST_DEAL_PREFIX + scenario.id,
         JSON.stringify(nextAssignments.map((assignment) => assignment.role.id)),
       );
