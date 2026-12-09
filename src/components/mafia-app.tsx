@@ -31,7 +31,7 @@ export default function MafiaApp({
             alt="روبازی کلاب"
             width={440}
             height={248}
-            sizes="(max-width: 600px) 220px, (max-width: 1200px) 900px, 1344px"
+            sizes="(max-width: 600px) min(264px, 69.6vw), 270px"
             quality={60}
             loading="eager"
             fetchPriority="auto"
@@ -64,8 +64,8 @@ export default function MafiaApp({
                     src={scenarioImages[scenario.id]}
                     alt=""
                     fill
-                    sizes="(max-width: 600px) calc(100vw - 42px), (max-width: 900px) 50vw, 33vw"
-                    quality={58}
+                    sizes="(max-width: 600px) min(520px, calc(100vw - 28px)), (max-width: 900px) calc(50vw - 29px), 350px"
+                    quality={50}
                     loading={index === 0 ? "eager" : "lazy"}
                     fetchPriority={index === 0 ? "high" : "auto"}
                   />
