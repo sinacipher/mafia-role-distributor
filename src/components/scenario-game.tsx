@@ -321,7 +321,7 @@ export default function ScenarioGame({
       </motion.header>
 
       <main className="game-main">
-        <AnimatePresence mode="sync">
+        <AnimatePresence mode="popLayout">
           {screen === "start" && (
             <motion.section
               key="start"
