@@ -39,7 +39,7 @@ export default function AdminPanel() {
   const [selectedScenarioId, setSelectedScenarioId] = useState("negotiator");
   const [selectedRoleKey, setSelectedRoleKey] = useState("");
   const [newRoleName, setNewRoleName] = useState("");
-  const [newRoleTeam, setNewRoleTeam] = useState<"mafia" | "citizen">("citizen");
+  const [newRoleTeam, setNewRoleTeam] = useState<"mafia" | "citizen" | "independent">("citizen");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState("");
@@ -93,6 +93,7 @@ export default function AdminPanel() {
   const uploadedImageCount = Object.keys(config.roleImages).filter((key) => Boolean(config.roleImages[key])).length;
   const activeScenarioCount = config.scenarios.filter((scenario) => scenario.enabled !== false).length;
   const deckTotal = activeScenario?.deck.length ?? 0;
+  const deckValid = deckTotal >= 10 && deckTotal <= 20;
 
   function updateScenario(id: string, updater: (scenario: ScenarioConfig) => ScenarioConfig) {
     setConfig((current) => ({
@@ -111,7 +112,7 @@ export default function AdminPanel() {
 
   function updateDeckCount(roleId: string, count: number) {
     if (!activeScenario) return;
-    const safeCount = Math.max(0, Math.min(10, Math.floor(count || 0)));
+    const safeCount = Math.max(0, Math.min(20, Math.floor(count || 0)));
     updateScenario(activeScenario.id, (scenario) => ({
       ...scenario,
       deck: replaceDeckCount(scenario.deck, roleId, safeCount),
@@ -124,7 +125,7 @@ export default function AdminPanel() {
     updateScenario(activeScenario.id, (scenario) => ({
       ...scenario,
       roles: [...scenario.roles, { id, nameFa: newRoleName.trim(), team: newRoleTeam }],
-      deck: scenario.deck.length < 10 ? [...scenario.deck, id] : scenario.deck,
+      deck: scenario.deck.length < 20 ? [...scenario.deck, id] : scenario.deck,
     }));
     setNewRoleName("");
     setNotice("نقش جدید به سناریو اضافه شد.");
@@ -365,7 +366,7 @@ export default function AdminPanel() {
 
           {tab === "scenarios" && (
             <motion.section key="scenarios" className="admin-content" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
-              <div className="admin-toolbar"><p>نام سناریو، نقش‌ها، تیم هر نقش و تعداد کارت‌های داخل دسته را تغییر دهید. هر دسته باید دقیقاً ۱۰ کارت داشته باشد.</p><button className="admin-primary-button compact" onClick={addScenario}><CirclePlus size={16} />سناریوی جدید</button></div>
+              <div className="admin-toolbar"><p>نام سناریو، نقش‌ها، تیم هر نقش و تعداد کارت‌های داخل دسته را تغییر دهید. هر دسته باید بین ۱۰ تا ۲۰ کارت داشته باشد.</p><button className="admin-primary-button compact" onClick={addScenario}><CirclePlus size={16} />سناریوی جدید</button></div>
               <div className="admin-editor-layout">
                 <aside className="admin-scenario-list">
                   <div className="admin-mini-heading">فهرست سناریوها</div>
@@ -373,7 +374,7 @@ export default function AdminPanel() {
                     <div className={activeScenario?.id === scenario.id ? "admin-scenario-select selected" : "admin-scenario-select"} key={scenario.id}>
                       <button className="admin-scenario-main" onClick={() => setSelectedScenarioId(scenario.id)}>
                         <strong>{scenario.nameFa}</strong>
-                        <small>{scenario.deck.length} / ۱۰ کارت</small>
+                        <small>{scenario.deck.length} کارت</small>
                       </button>
                       <span className="admin-sort-controls">
                         <button aria-label="انتقال به بالا" onClick={() => moveScenario(scenario.id, -1)} disabled={index === 0}><ChevronUp size={14} /></button>
@@ -385,7 +386,7 @@ export default function AdminPanel() {
 
                 {activeScenario ? (
                   <section className="admin-editor">
-                    <div className="admin-editor-heading"><div><span className="admin-kicker">SCENARIO SETTINGS</span><h2>{activeScenario.nameFa}</h2></div><span className={deckTotal === 10 ? "admin-deck-count valid" : "admin-deck-count invalid"}>{deckTotal} / ۱۰ کارت</span></div>
+                    <div className="admin-editor-heading"><div><span className="admin-kicker">SCENARIO SETTINGS</span><h2>{activeScenario.nameFa}</h2></div><span className={deckValid ? "admin-deck-count valid" : "admin-deck-count invalid"}>{deckTotal} کارت</span></div>
                     <div className="admin-form-grid">
                       <label><span>نام فارسی</span><input className="admin-input" value={activeScenario.nameFa} onChange={(event) => updateScenario(activeScenario.id, (scenario) => ({ ...scenario, nameFa: event.target.value }))} /></label>
                       <label><span>نام انگلیسی</span><input className="admin-input" value={activeScenario.nameEn} onChange={(event) => updateScenario(activeScenario.id, (scenario) => ({ ...scenario, nameEn: event.target.value }))} /></label>
@@ -393,17 +394,17 @@ export default function AdminPanel() {
                     </div>
                     <label className="admin-toggle-line"><span><strong>نمایش در صفحه اصلی</strong><small>در صورت خاموش بودن، بازیکنان این سناریو را نمی‌بینند.</small></span><input type="checkbox" checked={activeScenario.enabled !== false} onChange={(event) => updateScenario(activeScenario.id, (scenario) => ({ ...scenario, enabled: event.target.checked }))} /></label>
 
-                    <div className="admin-section-heading role-heading"><div><h3>نقش‌های سناریو</h3><p>تعداد هر نقش در دستهٔ ۱۰ کارتی را تنظیم کنید.</p></div></div>
+                    <div className="admin-section-heading role-heading"><div><h3>نقش‌های سناریو</h3><p>تعداد هر نقش را تنظیم کنید. ترکیب نهایی باید بین ۱۰ تا ۲۰ کارت باشد.</p></div></div>
                     <div className="admin-role-table">
                       {activeScenario.roles.map((role) => {
                         const count = deckCount(activeScenario.deck, role.id);
                         return (
                           <div className="admin-role-row" key={role.id}>
                             <input className="admin-input role-name-input" aria-label="نام نقش" value={role.nameFa} onChange={(event) => updateRole(role.id, { nameFa: event.target.value })} />
-                            <select className="admin-select" aria-label="تیم نقش" value={role.team} onChange={(event) => updateRole(role.id, { team: event.target.value as "mafia" | "citizen" })}>
-                              <option value="mafia">مافیا</option><option value="citizen">شهروند</option>
+                            <select className="admin-select" aria-label="تیم نقش" value={role.team} onChange={(event) => updateRole(role.id, { team: event.target.value as "mafia" | "citizen" | "independent" })}>
+                              <option value="mafia">مافیا</option><option value="citizen">شهروند</option><option value="independent">مستقل</option>
                             </select>
-                            <label className="admin-count-input"><span>کارت</span><input type="number" min="0" max="10" value={count} onChange={(event) => updateDeckCount(role.id, Number(event.target.value))} /></label>
+                            <label className="admin-count-input"><span>کارت</span><input type="number" min="0" max="20" value={count} onChange={(event) => updateDeckCount(role.id, Number(event.target.value))} /></label>
                             <button className="admin-icon-danger" aria-label="حذف نقش" onClick={() => removeRole(role.id)} disabled={activeScenario.id === "target"}><Trash2 size={16} /></button>
                           </div>
                         );
@@ -411,16 +412,16 @@ export default function AdminPanel() {
                     </div>
                     <div className="admin-add-role">
                       <input className="admin-input" placeholder="نام نقش جدید" value={newRoleName} onChange={(event) => setNewRoleName(event.target.value)} />
-                      <select className="admin-select" value={newRoleTeam} onChange={(event) => setNewRoleTeam(event.target.value as "mafia" | "citizen")}><option value="mafia">مافیا</option><option value="citizen">شهروند</option></select>
+                      <select className="admin-select" value={newRoleTeam} onChange={(event) => setNewRoleTeam(event.target.value as "mafia" | "citizen" | "independent")}><option value="mafia">مافیا</option><option value="citizen">شهروند</option><option value="independent">مستقل</option></select>
                       <button className="admin-outline-button" onClick={addRole} disabled={!newRoleName.trim()}><CirclePlus size={15} />افزودن نقش</button>
                     </div>
                     <div className="admin-deck-summary">
                       <div><strong>ترکیب کارت‌ها</strong><span>کارت‌ها از روی تعداد کنار هر نقش ساخته می‌شوند.</span></div>
-                      <div className={deckTotal === 10 ? "admin-deck-total valid" : "admin-deck-total invalid"}>{deckTotal} از ۱۰</div>
+                      <div className={deckValid ? "admin-deck-total valid" : "admin-deck-total invalid"}>{deckTotal} کارت · بازهٔ مجاز ۱۰ تا ۲۰</div>
                     </div>
                     {activeScenario.id === "target" && <p className="admin-locked-note">قانون تارگت قفل است: یک پدرخوانده و ۹ شهروند ساده، برای حفظ انتقال نقش به سناریوی بعدی.</p>}
                     <div className="admin-editor-footer">
-                      <button className="admin-save-button" onClick={saveConfig} disabled={saving || deckTotal !== 10}><Save size={16} />ذخیره این تغییرات</button>
+                      <button className="admin-save-button" onClick={saveConfig} disabled={saving || !deckValid}><Save size={16} />ذخیره این تغییرات</button>
                       {activeScenario.id !== "target" && <button className="admin-danger-button" onClick={() => removeScenario(activeScenario.id)}><Trash2 size={15} />حذف سناریو</button>}
                     </div>
                   </section>
