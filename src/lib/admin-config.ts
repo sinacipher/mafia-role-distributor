@@ -12,6 +12,7 @@ export function defaultAppConfig(): AppContentConfig {
       deck: [...scenario.deck],
     })),
     roleImages: {},
+    scenarioImages: {},
   };
 }
 
@@ -101,6 +102,15 @@ export function validateAppConfig(input: unknown): AppContentConfig {
     }
   }
 
+  const scenarioImages: Record<string, string> = {};
+  if (source.scenarioImages && typeof source.scenarioImages === "object" && !Array.isArray(source.scenarioImages)) {
+    for (const [scenarioId, value] of Object.entries(source.scenarioImages)) {
+      if (scenarioIds.has(scenarioId) && typeof value === "string" && value.startsWith("https://")) {
+        scenarioImages[scenarioId] = value;
+      }
+    }
+  }
+
   const hiddenRoleBackgroundImage =
     typeof source.hiddenRoleBackgroundImage === "string" && source.hiddenRoleBackgroundImage.startsWith("https://")
       ? source.hiddenRoleBackgroundImage
@@ -109,12 +119,18 @@ export function validateAppConfig(input: unknown): AppContentConfig {
     typeof source.siteBannerImage === "string" && source.siteBannerImage.startsWith("https://")
       ? source.siteBannerImage
       : undefined;
+  const siteBackgroundImage =
+    typeof source.siteBackgroundImage === "string" && source.siteBackgroundImage.startsWith("https://")
+      ? source.siteBackgroundImage
+      : undefined;
 
   return {
     scenarios,
     roleImages,
+    scenarioImages,
     ...(hiddenRoleBackgroundImage ? { hiddenRoleBackgroundImage } : {}),
     ...(siteBannerImage ? { siteBannerImage } : {}),
+    ...(siteBackgroundImage ? { siteBackgroundImage } : {}),
   };
 }
 
