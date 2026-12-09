@@ -464,8 +464,9 @@ export default function ScenarioGame({
                 </motion.div>
               )}
 
-              <div className="pick-card-grid">
-                {cardOrder.map((assignmentIndex, cardIndex) => {
+              {!roleVisible && (
+                <div className="pick-card-grid">
+                  {cardOrder.map((assignmentIndex, cardIndex) => {
                   const isPicked = pickedCardIndexes.includes(cardIndex);
                   const isActive = activeCardIndex === cardIndex && roleVisible;
                   return (
@@ -496,8 +497,9 @@ export default function ScenarioGame({
                       )}
                     </motion.button>
                   );
-                })}
-              </div>
+                  })}
+                </div>
+              )}
             </motion.section>
           )}
 
