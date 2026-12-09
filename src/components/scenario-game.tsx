@@ -11,10 +11,12 @@ type Screen = "start" | "reveal" | "choose-scenario" | "done";
 
 const LAST_DEAL_PREFIX = "naghshyar.last-deal.v1.";
 
-const DEFAULT_PLAYERS: Player[] = Array.from({ length: 10 }, (_, index) => ({
-  id: `player-${index + 1}`,
-  name: `بازیکن ${index + 1}`,
-}));
+function createDefaultPlayers(count: number): Player[] {
+  return Array.from({ length: count }, (_, index) => ({
+    id: `player-${index + 1}`,
+    name: `بازیکن ${index + 1}`,
+  }));
+}
 
 function isTargetHandoff(value: unknown, scenarioId: string): value is TargetHandoff {
   if (!value || typeof value !== "object") return false;
@@ -97,7 +99,7 @@ export default function ScenarioGame({
       }
       const nextAssignments = createAssignments(
         scenario,
-        DEFAULT_PLAYERS,
+        createDefaultPlayers(scenario.deck.length),
         scenario.id === "target" ? null : handoff,
         globalThis.crypto,
         previousRoleOrder,
@@ -107,7 +109,7 @@ export default function ScenarioGame({
         JSON.stringify(nextAssignments.map((assignment) => assignment.role.id)),
       );
       setAssignments(nextAssignments);
-      setRevealOrder(secureShuffle(Array.from({ length: 10 }, (_, index) => index)));
+      setRevealOrder(secureShuffle(Array.from({ length: nextAssignments.length }, (_, index) => index)));
       setCurrentIndex(0);
       setRoleVisible(false);
       setError("");
@@ -199,8 +201,8 @@ export default function ScenarioGame({
                     </div>
                     <div className="revealed-role-details">
                       <strong>{currentAssignment.role.nameFa}</strong>
-                      <span className={`team-pill ${currentAssignment.role.team === "mafia" ? "mafia-pill" : "citizen-pill"}`}>
-                        {currentAssignment.role.team === "mafia" ? "مافیا" : "شهروند"}
+                      <span className={`team-pill ${currentAssignment.role.team === "mafia" ? "mafia-pill" : currentAssignment.role.team === "independent" ? "independent-pill" : "citizen-pill"}`}>
+                        {currentAssignment.role.team === "mafia" ? "مافیا" : currentAssignment.role.team === "independent" ? "مستقل" : "شهروند"}
                       </span>
                     </div>
                   </motion.div>
