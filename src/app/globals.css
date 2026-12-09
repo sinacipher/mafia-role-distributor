@@ -3838,4 +3838,5 @@ body {
 .app-shell a.scenario-card {
   text-decoration: none;
   cursor: pointer;
+  touch-action: manipulation;
 }

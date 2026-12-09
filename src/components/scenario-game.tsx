@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
+import { shouldSkipImageOptimization } from "@/lib/image-optimization";
 import { ArrowRight, ClipboardList, Eye, EyeOff, LockKeyhole, Shield, Shuffle, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -278,6 +279,7 @@ export default function ScenarioGame({
             width={440}
             height={248}
             sizes="(max-width: 600px) 220px, (max-width: 1200px) 900px, 1344px"
+            unoptimized={shouldSkipImageOptimization(siteBannerImage || "/brand-full.svg")}
             quality={60}
             loading="eager"
             fetchPriority="auto"
@@ -425,6 +427,7 @@ export default function ScenarioGame({
                             alt={currentAssignment.role.nameFa}
                             fill
                             sizes="(max-width: 600px) 90vw, 420px"
+                            unoptimized={shouldSkipImageOptimization(currentRoleImage)}
                             quality={68}
                             loading="eager"
                             fetchPriority="high"
@@ -448,6 +451,7 @@ export default function ScenarioGame({
                         alt=""
                         fill
                         sizes="(max-width: 600px) 90vw, 420px"
+                        unoptimized={shouldSkipImageOptimization(hiddenRoleBackgroundImage || "/fox-icon.svg?v=3")}
                         quality={55}
                         loading="eager"
                       />
@@ -513,6 +517,7 @@ export default function ScenarioGame({
                             alt={currentAssignment.role.nameFa}
                             fill
                             sizes="(max-width: 600px) 90vw, 420px"
+                            unoptimized={shouldSkipImageOptimization(currentRoleImage)}
                             quality={68}
                             loading="eager"
                             fetchPriority="high"
@@ -576,6 +581,7 @@ export default function ScenarioGame({
                             alt=""
                             fill
                             sizes="(max-width: 600px) 24vw, (max-width: 900px) 22vw, 180px"
+                            unoptimized={shouldSkipImageOptimization(hiddenRoleBackgroundImage || "/fox-icon.svg?v=3")}
                             quality={52}
                             loading="eager"
                           />

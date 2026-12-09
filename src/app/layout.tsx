@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
+import { shouldSkipImageOptimization } from "@/lib/image-optimization";
 import { readAppConfig } from "@/lib/admin-config";
 import "./globals.css";
 
@@ -30,6 +31,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               alt=""
               fill
               sizes="100vw"
+              unoptimized={shouldSkipImageOptimization(config.siteBackgroundImage)}
               quality={48}
             />
           </div>

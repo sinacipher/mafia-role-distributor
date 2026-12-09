@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { shouldSkipImageOptimization } from "@/lib/image-optimization";
 import Link from "next/link";
 import { ArrowUpLeft, Crown, Crosshair, Fingerprint, Shield } from "lucide-react";
 import type { ScenarioConfig } from "@/lib/scenarios";
@@ -31,7 +32,8 @@ export default function MafiaApp({
             alt="روبازی کلاب"
             width={440}
             height={248}
-            sizes="(max-width: 600px) 220px, (max-width: 1200px) 900px, 1344px"
+            sizes="(max-width: 600px) 220px, 440px"
+            unoptimized={shouldSkipImageOptimization(siteBannerImage || "/brand-full.svg")}
             quality={60}
             loading="eager"
             fetchPriority="auto"
@@ -65,7 +67,8 @@ export default function MafiaApp({
                     src={scenarioImages[scenario.id]}
                     alt=""
                     fill
-                    sizes="(max-width: 600px) calc(100vw - 42px), (max-width: 900px) 50vw, 33vw"
+                    sizes="(max-width: 1122px) calc((100vw - 60px) / 3), 350px"
+                    unoptimized={shouldSkipImageOptimization(scenarioImages[scenario.id])}
                     quality={58}
                     loading={index === 0 ? "eager" : "lazy"}
                     fetchPriority={index === 0 ? "high" : "auto"}
