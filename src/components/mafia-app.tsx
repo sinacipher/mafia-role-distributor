@@ -1,8 +1,6 @@
-"use client";
-
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpLeft, Crown, Crosshair, Fingerprint, Shield } from "lucide-react";
-import { useRouter } from "next/navigation";
 import type { ScenarioConfig } from "@/lib/scenarios";
 
 const marks = [Fingerprint, Shield, Crosshair, Crown, Shield];
@@ -16,7 +14,6 @@ export default function MafiaApp({
   initialScenarios: ScenarioConfig[];
   initialScenarioImages: Record<string, string>;
 }) {
-  const router = useRouter();
   const scenarios = initialScenarios;
   const scenarioImages = initialScenarioImages;
   const siteBannerImage = initialSiteBannerImage;
@@ -54,14 +51,13 @@ export default function MafiaApp({
             const Mark = marks[index] ?? Shield;
             const target = scenario.id === "target";
             return (
-              <button
+              <Link
                 key={scenario.id}
-                type="button"
+                href={`/scenario/${scenario.id}`}
+                prefetch={false}
                 className={`scenario-card ${target ? "scenario-card-target" : ""}`}
-                onClick={() => router.push(`/scenario/${scenario.id}`)}
                 style={{ animationDelay: `${Math.min(index * 14, 140)}ms` }}
                 aria-label={`انتخاب سناریوی ${scenario.nameFa}`}
-                onMouseEnter={() => router.prefetch(`/scenario/${scenario.id}`)}
               >
                 {scenarioImages[scenario.id] && (
                   <Image
@@ -82,7 +78,7 @@ export default function MafiaApp({
                 <strong>{scenario.nameFa}</strong>
                 <span className="scenario-name-en">{scenario.nameEn}</span>
                 <span className="scenario-card-foot">انتخاب سناریو</span>
-              </button>
+              </Link>
             );
           })}
         </section>
