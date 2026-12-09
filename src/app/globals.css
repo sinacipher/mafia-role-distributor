@@ -1095,3 +1095,107 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-light); ou
     font-size: 9px;
   }
 }
+
+/* Larger, balanced scenario-game header: RTL keeps the banner on the right and Back on the left. */
+.app-shell .topbar {
+  min-height: 150px;
+}
+.app-shell .topbar .brand {
+  margin-inline-start: auto;
+  flex: 0 1 auto;
+}
+.app-shell .topbar .brand-full-logo {
+  width: min(340px, 38vw);
+  max-height: 112px;
+}
+.app-shell .topbar > .text-button:not(.shuffle-again-button) {
+  min-height: 56px;
+  padding-inline: 19px;
+  color: #fffaf6;
+  border: 1px solid rgba(255, 244, 237, .18);
+  background: rgba(255,255,255,.045);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: .1px;
+  box-shadow: 0 7px 22px rgba(0,0,0,.18);
+}
+.app-shell .topbar > .text-button:not(.shuffle-again-button):hover {
+  color: var(--gold-light);
+  border-color: var(--border-strong);
+  background: rgba(230,111,50,.08);
+}
+
+/* Make the full player-choice deck larger while keeping every card in one grid. */
+.game-main { width: min(960px, 100%); }
+.pick-deck-section { width: min(900px, 100%); }
+.pick-card-grid {
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 17px;
+  margin-top: 23px;
+}
+.pick-role-card {
+  border-radius: 18px;
+  box-shadow: 0 15px 34px rgba(0,0,0,.28);
+}
+.pick-role-card > span { font-size: 12px; bottom: 12px; }
+
+/* Artwork previews in Admin > Brand and appearance. */
+.admin-branding-wide { grid-column: 1 / -1; }
+.admin-scenario-image-select { display: grid; gap: 8px; margin: 0 0 14px; color: #aeb6c1; font-size: 10px; }
+.admin-scenario-image-select .admin-select { width: 100%; }
+.admin-branding-scenario-preview {
+  aspect-ratio: 1.9 / 1;
+  min-height: 170px;
+  background: linear-gradient(145deg,#171b22,#0c0e12);
+}
+.admin-branding-scenario-preview .admin-branding-preview-copy { min-height: 82px; }
+.admin-branding-background-preview {
+  min-height: 220px;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(145deg,#171b22,#0c0e12);
+}
+.admin-background-preview-label {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  display: grid;
+  gap: 5px;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0,0,0,.75);
+}
+.admin-background-preview-label strong { font-size: 20px; font-weight: 900; }
+.admin-background-preview-label span { color: #ddd; font-size: 10px; }
+
+/* Mobile header and card grid. */
+@media (max-width: 600px) {
+  .app-shell .topbar { min-height: 132px; }
+  .app-shell .topbar .brand-full-logo {
+    width: min(286px, 70vw);
+    max-height: 98px;
+  }
+  .app-shell .topbar > .text-button:not(.shuffle-again-button) {
+    min-height: 49px;
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+  .app-shell .topbar.topbar-with-shuffle .brand-full-logo {
+    width: min(180px, 43vw);
+    max-height: 76px;
+  }
+  .app-shell .topbar.topbar-with-shuffle .shuffle-again-button {
+    min-height: 45px;
+    padding-inline: 8px;
+    font-size: 9px;
+  }
+  .game-main { width: 100%; }
+  .pick-deck-section { width: 100%; }
+  .pick-card-grid {
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 10px;
+    margin-top: 19px;
+  }
+  .pick-role-card { border-radius: 13px; }
+  .pick-role-card > span { bottom: 8px; font-size: 10px; }
+  .admin-branding-wide { grid-column: auto; }
+  .admin-branding-background-preview { min-height: 170px; }
+}
