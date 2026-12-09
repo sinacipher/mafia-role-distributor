@@ -120,15 +120,30 @@ export async function readAppConfig(): Promise<AppContentConfig> {
         (scenario.id === "mythic" || scenario.id === "dentist") &&
         !storedConfig.scenarios.some((stored) => stored.id === scenario.id),
     );
-    const normalizedScenarios = storedConfig.scenarios.map((scenario) =>
-      scenario.id === "dentist" && scenario.nameFa !== "دنتیست"
-        ? { ...scenario, nameFa: "دنتیست" }
-        : scenario,
-    );
-    const dentistNeedsRename = normalizedScenarios.some(
+    const normalizedScenarios = storedConfig.scenarios.map((scenario) => {
+      let normalized = scenario;
+      if (normalized.id === "dentist" && normalized.nameFa !== "دنتیست") {
+        normalized = { ...normalized, nameFa: "دنتیست" };
+      }
+      if (normalized.id === "bazpors") {
+        const sourceBazpors = SCENARIOS.find((item) => item.id === "bazpors");
+        const missingRoles = sourceBazpors?.roles.filter(
+          (role) => (role.id === "simple-mafia" || role.id === "sniper") &&
+            !normalized.roles.some((savedRole) => savedRole.id === role.id),
+        ) ?? [];
+        if (missingRoles.length > 0) {
+          normalized = { ...normalized, roles: [...normalized.roles, ...missingRoles] };
+        }
+        if (normalized.description === "۳ مافیا · ۷ شهروند") {
+          normalized = { ...normalized, description: "۱۰، ۱۲ یا ۱۳ بازیکن" };
+        }
+      }
+      return normalized;
+    });
+    const catalogueNeedsMigration = normalizedScenarios.some(
       (scenario, index) => scenario !== storedConfig.scenarios[index],
     );
-    if (additions.length === 0 && !dentistNeedsRename) return storedConfig;
+    if (additions.length === 0 && !catalogueNeedsMigration) return storedConfig;
 
     const migratedConfig: AppContentConfig = {
       ...storedConfig,
