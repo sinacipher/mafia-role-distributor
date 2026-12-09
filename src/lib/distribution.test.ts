@@ -110,8 +110,9 @@ test("Mythic has the exact 12-card role composition", () => {
   });
 });
 
-test("Dentist has the exact 12-card role composition including one independent", () => {
+test("Dentist has the exact title and 12-card role composition including one independent", () => {
   const scenario = getScenario("dentist")!;
+  assert.equal(scenario.nameFa, "دنتیست");
   assert.deepEqual(scenario.roles.map((item) => [item.nameFa, item.team]), [
     ["گادفادر", "mafia"], ["چرچیل", "mafia"], ["دکستر", "mafia"],
     ["کارآگاه", "citizen"], ["اسنایپر", "citizen"], ["پزشک", "citizen"],
