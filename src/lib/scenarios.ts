@@ -156,7 +156,7 @@ export const SCENARIOS: ScenarioConfig[] = [
     nameEn: "Mythic",
     description: "۴ مافیا · ۸ شهروند",
     roles: [
-      role("concert", "کانسرت", "mafia"),
+      role("concert", "کانسورت", "mafia"),
       role("ninja", "نینجا", "mafia"),
       role("godfather", "گادفادر", "mafia"),
       role("terrorist", "تروریست", "mafia"),
