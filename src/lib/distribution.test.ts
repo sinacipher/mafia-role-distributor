@@ -28,10 +28,11 @@ function sequenceCrypto(values: number[]): Crypto {
 
 test("catalogue contains the five 10-player scenarios", () => {
   assert.deepEqual(SCENARIOS.map((scenario) => scenario.id), [
-    "negotiator", "bazpors", "nomayandeh", "takavar", "hannibal", "target", "classic",
+    "negotiator", "bazpors", "nomayandeh", "takavar", "hannibal",
+    "mythic", "dentist", "target", "classic",
   ]);
   for (const scenario of SCENARIOS) {
-    assert.equal(scenario.deck.length, 10, `${scenario.nameFa} has ten cards`);
+    assert.ok([10, 12].includes(scenario.deck.length), `${scenario.nameFa} has a supported player count`);
     validateScenario(scenario);
   }
 });
@@ -96,6 +97,58 @@ test("Hannibal uses the exact requested Persian role names and deck", () => {
   });
 });
 
+test("Mythic has the exact 12-card role composition", () => {
+  const scenario = getScenario("mythic")!;
+  assert.deepEqual(scenario.roles.map((item) => item.nameFa), [
+    "کانسرت", "نینجا", "گادفادر", "تروریست", "بادیگارد",
+    "دیتکتیو", "دکتر", "اسنایپر", "شهروند ساده",
+  ]);
+  assert.equal(scenario.deck.length, 12);
+  assert.deepEqual(counts(scenario.deck), {
+    concert: 1, ninja: 1, godfather: 1, terrorist: 1,
+    bodyguard: 1, detective: 1, doctor: 1, sniper: 1, "simple-citizen": 4,
+  });
+});
+
+test("Dentist has the exact 12-card role composition including one independent", () => {
+  const scenario = getScenario("dentist")!;
+  assert.deepEqual(scenario.roles.map((item) => [item.nameFa, item.team]), [
+    ["گادفادر", "mafia"], ["چرچیل", "mafia"], ["دکستر", "mafia"],
+    ["کارآگاه", "citizen"], ["اسنایپر", "citizen"], ["پزشک", "citizen"],
+    ["شهروند ساده", "citizen"], ["محافظ", "citizen"], ["تفنگ‌دار", "citizen"],
+    ["دنتیست", "independent"],
+  ]);
+  assert.equal(scenario.deck.length, 12);
+  assert.deepEqual(counts(scenario.deck), {
+    godfather: 1, churchill: 1, dexter: 1, detective: 1, sniper: 1,
+    doctor: 1, "simple-citizen": 3, protector: 1, rifleman: 1, dentist: 1,
+  });
+});
+
+test("12-player scenarios distribute every card and preserve a Target Godfather handoff", () => {
+  const players12 = Array.from({ length: 12 }, (_, index) => ({
+    id: `player-${index + 1}`,
+    name: `بازیکن ${index + 1}`,
+  }));
+
+  for (const scenarioId of ["mythic", "dentist"]) {
+    const scenario = getScenario(scenarioId)!;
+    const assignments = createAssignments(scenario, players12);
+    assert.equal(assignments.length, 12);
+    assert.deepEqual(counts(assignments.map((item) => item.role.id)), counts(scenario.deck));
+  }
+
+  const dentist = getScenario("dentist")!;
+  const handoff = {
+    scenarioId: "dentist",
+    reservedPlayerIndex: 7,
+    reservedRoleId: "godfather" as const,
+  };
+  const handedOff = createAssignments(dentist, players12, handoff);
+  assert.equal(handedOff[7]!.role.id, "godfather");
+  assert.deepEqual(counts(handedOff.map((item) => item.role.id)), counts(dentist.deck));
+});
+
 test("Target handoff reserves the same player as Hannibal in the Hannibal scenario", () => {
   const scenario = getScenario("hannibal")!;
   const handoff = { scenarioId: "hannibal", reservedPlayerIndex: 6, reservedRoleId: "godfather" as const };
@@ -124,13 +177,26 @@ test("Target distribution gives ten roles and can place Godfather in every playe
   }
 });
 
-test("the four non-Target decks contain three Mafia and seven Citizen cards", () => {
+test("scenario decks preserve each scenario's specified team totals", () => {
   for (const scenario of SCENARIOS.filter((item) => item.id !== "target")) {
     const rolesById = new Map(scenario.roles.map((item) => [item.id, item]));
     const mafia = scenario.deck.filter((id) => rolesById.get(id)?.team === "mafia").length;
     const citizens = scenario.deck.filter((id) => rolesById.get(id)?.team === "citizen").length;
-    assert.equal(mafia, 3, `${scenario.nameFa} Mafia count`);
-    assert.equal(citizens, 7, `${scenario.nameFa} Citizen count`);
+    const independent = scenario.deck.filter((id) => rolesById.get(id)?.team === "independent").length;
+
+    if (scenario.id === "mythic") {
+      assert.equal(mafia, 4);
+      assert.equal(citizens, 8);
+      assert.equal(independent, 0);
+    } else if (scenario.id === "dentist") {
+      assert.equal(mafia, 3);
+      assert.equal(citizens, 8);
+      assert.equal(independent, 1);
+    } else {
+      assert.equal(mafia, 3, `${scenario.nameFa} Mafia count`);
+      assert.equal(citizens, 7, `${scenario.nameFa} Citizen count`);
+      assert.equal(independent, 0);
+    }
   }
 });
 
@@ -202,9 +268,16 @@ test("validation rejects incomplete decks and unknown roles", () => {
   assert.throws(() => validateScenario({ ...scenario, deck: [...scenario.deck.slice(0, 9), "missing"] }));
 });
 
-test("assignment rejects non-ten-player or duplicate-player-ID rosters", () => {
+test("assignment rejects a roster with the wrong size or duplicate player IDs", () => {
   const scenario = getScenario("classic")!;
   assert.throws(() => createAssignments(scenario, players.slice(0, 9)));
   const duplicateIds = players.map((player, index) => index === 9 ? { ...player, id: players[0]!.id } : player);
   assert.throws(() => createAssignments(scenario, duplicateIds));
+
+  const mythic = getScenario("mythic")!;
+  const players12 = Array.from({ length: 12 }, (_, index) => ({
+    id: `player-${index + 1}`,
+    name: `بازیکن ${index + 1}`,
+  }));
+  assert.throws(() => createAssignments(mythic, players12.slice(0, 10)));
 });
