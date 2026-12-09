@@ -73,7 +73,7 @@ export function validateAppConfig(input: unknown): AppContentConfig {
       const byId = new Map(roles.map((item) => [item.id, item]));
       const godfatherCount = scenario.deck.filter((id) => id === "godfather").length;
       const citizenCount = scenario.deck.filter((id) => id === "simple-citizen").length;
-      if (godfatherCount !== 1 || citizenCount !== 9 ||
+      if (scenario.deck.length !== 10 || godfatherCount !== 1 || citizenCount !== 9 ||
           byId.get("godfather")?.team !== "mafia" ||
           byId.get("simple-citizen")?.team !== "citizen") {
         throw new Error("تارگت باید دقیقاً ۱ پدرخوانده و ۹ شهروند ساده داشته باشد.");
