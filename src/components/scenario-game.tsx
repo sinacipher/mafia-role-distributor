@@ -413,6 +413,7 @@ export default function ScenarioGame({
             <motion.section key="sequential-reveal" className="reveal-section" initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: .12 }}>
               <div className="progress-header"><span>پخش نقش‌ها</span><strong>{completedCount} / {totalToReveal}</strong></div>
               <div className="progress-track"><motion.div className="progress-fill" animate={{ width: `${progress}%` }} transition={{ duration: 0.3 }} /></div>
+              <div className="sequential-card-stage">
               <AnimatePresence initial={false} mode="sync">
                 {roleVisible ? (
                   <motion.button
@@ -459,6 +460,7 @@ export default function ScenarioGame({
                   </motion.button>
                 )}
               </AnimatePresence>
+              </div>
               {!roleVisible ? (
                 <button className="primary-button full-button reveal-action" onClick={() => setRoleVisible(true)}>نمایش نقش <Eye size={16} /></button>
               ) : (
@@ -470,12 +472,9 @@ export default function ScenarioGame({
           )}
 
           {screen === "reveal" && distributionMode === "player-choice" && assignments && (
-            <motion.section
+            <section
               key="player-choice"
               className="reveal-section pick-deck-section"
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
             >
               <div className="progress-header">
                 <span>انتخاب کارت توسط بازیکنان</span>
@@ -534,16 +533,10 @@ export default function ScenarioGame({
                   const isPicked = pickedCardIndexes.includes(cardIndex);
                   const isActive = activeCardIndex === cardIndex && roleVisible;
                   return (
-                    <motion.button
+                    <button
                       key={`pick-card-${cardIndex}`}
                       type="button"
                       className={`pick-role-card ${isPicked ? "picked" : isActive ? "active" : ""}`}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: isPicked ? .5 : 1, y: 0, filter: isPicked ? "grayscale(.75)" : "blur(0px)" }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{ delay: Math.min(cardIndex * .012, .12), duration: .24, ease: [.22, 1, .36, 1] }}
-                      whileHover={isPicked ? undefined : { y: -6, scale: 1.025 }}
-                      whileTap={isPicked ? undefined : { scale: .96 }}
                       onClick={() => chooseRoleCard(cardIndex)}
                       disabled={isPicked || activeCardIndex !== null || imagesLoading}
                       aria-label={isPicked
@@ -565,12 +558,12 @@ export default function ScenarioGame({
                           <span>انتخاب کارت</span>
                         </>
                       )}
-                    </motion.button>
+                    </button>
                   );
                   })}
                 </div>
               )}
-            </motion.section>
+            </section>
           )}
 
           {screen === "choose-scenario" && (
