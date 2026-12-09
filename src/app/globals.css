@@ -3428,3 +3428,186 @@ body {
     height: min(300px, 34dvh, calc(100vw - 42px));
   }
 }
+
+
+/* One persistent sequential card: its frame never unmounts or changes dimensions. */
+.app-shell .reveal-section:not(.pick-deck-section) .sequential-card-stage {
+  width: min(380px, 48dvh, 100%);
+  height: min(380px, 48dvh, calc(100vw - 40px));
+  flex: 0 0 auto;
+  aspect-ratio: 1 / 1;
+  contain: layout paint;
+}
+.app-shell .sequential-card-stage > .sequential-role-card {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  aspect-ratio: auto;
+  border: 1px solid rgba(230,111,50,.38);
+  border-radius: 27px;
+  background: #101317;
+  box-shadow: 0 22px 58px rgba(0,0,0,.4);
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+  backface-visibility: visible;
+  will-change: auto;
+}
+.app-shell .sequential-card-stage > .sequential-role-card.is-hidden {
+  background: #101317;
+}
+.app-shell .sequential-card-stage > .sequential-role-card.is-revealed {
+  background: #101317;
+}
+.app-shell .sequential-card-stage > .sequential-role-card .hidden-role-portrait,
+.app-shell .sequential-card-stage > .sequential-role-card .role-portrait {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  transform: none;
+  border-radius: inherit;
+}
+.app-shell .sequential-card-stage > .sequential-role-card .reveal-role-image-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: none;
+}
+.app-shell .sequential-card-stage > .sequential-role-card .hidden-role-copy {
+  z-index: 2;
+  padding: 30px 18px 18px;
+}
+.app-shell .sequential-card-stage > .sequential-role-card .revealed-role-details {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  min-height: 104px;
+  margin: 0;
+  padding: 34px 14px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  border-radius: 0 0 26px 26px;
+  background: linear-gradient(180deg, transparent 0%, rgba(7,8,10,.76) 42%, rgba(7,8,10,.97) 100%);
+}
+.app-shell .sequential-card-stage > .sequential-role-card .revealed-role-details > strong {
+  font-size: clamp(25px, 3.8dvh, 36px);
+  line-height: 1.2;
+}
+
+/* Enlarge the revealed role portrait box while preserving the same fixed frame. */
+.app-shell .pick-role-reveal > .revealed-role {
+  width: min(380px, 50dvh, 100%);
+}
+@media (max-width: 600px) {
+  .app-shell .reveal-section:not(.pick-deck-section) .sequential-card-stage {
+    width: min(350px, 43dvh, calc(100vw - 42px));
+    height: min(350px, 43dvh, calc(100vw - 42px));
+  }
+  .app-shell .sequential-card-stage > .sequential-role-card {
+    border-radius: 22px;
+  }
+  .app-shell .sequential-card-stage > .sequential-role-card .revealed-role-details {
+    min-height: 84px;
+    padding: 26px 11px 12px;
+    border-radius: 0 0 21px 21px;
+  }
+  .app-shell .sequential-card-stage > .sequential-role-card .revealed-role-details > strong {
+    font-size: clamp(22px, 3.8dvh, 30px);
+  }
+  .app-shell .pick-role-reveal > .revealed-role {
+    width: min(330px, 42dvh, calc(100vw - 42px));
+  }
+}
+
+/* Matching dimensions for Back and Shuffle Again in the scenario header. */
+.app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button),
+.app-shell .topbar.topbar-with-back > .shuffle-again-button:not(.role-summary-button) {
+  box-sizing: border-box;
+  width: 170px;
+  height: 66px;
+  min-width: 170px;
+  min-height: 66px;
+  flex: 0 0 170px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 17px;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+}
+.app-shell .topbar.topbar-with-back > .shuffle-again-button:not(.role-summary-button) {
+  left: max(204px, calc((100vw - 1080px) / 2 + 180px));
+}
+@media (max-width: 600px) {
+  .app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button),
+  .app-shell .topbar.topbar-with-back > .shuffle-again-button:not(.role-summary-button) {
+    box-sizing: border-box;
+    width: clamp(112px, 34vw, 136px);
+    height: 58px;
+    min-width: clamp(112px, 34vw, 136px);
+    min-height: 58px;
+    flex: 0 0 clamp(112px, 34vw, 136px);
+    padding: 0 8px;
+    gap: 6px;
+    font-size: 10px;
+    border-radius: 15px;
+  }
+  .app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button) {
+    left: 8px;
+    right: auto;
+  }
+  .app-shell .topbar.topbar-with-back > .shuffle-again-button:not(.role-summary-button) {
+    left: calc(8px + clamp(112px, 34vw, 136px) + 8px);
+    right: auto;
+  }
+  .app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button) svg,
+  .app-shell .topbar.topbar-with-back > .shuffle-again-button:not(.role-summary-button) svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (max-width: 380px) {
+  .app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button),
+  .app-shell .topbar.topbar-with-back > .shuffle-again-button:not(.role-summary-button) {
+    width: 112px;
+    min-width: 112px;
+    flex-basis: 112px;
+    font-size: 9px;
+  }
+  .app-shell .topbar.topbar-with-back > .shuffle-again-button:not(.role-summary-button) {
+    left: 128px;
+  }
+}
+@media (max-height: 680px) and (max-width: 600px) {
+  .app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button),
+  .app-shell .topbar.topbar-with-back > .shuffle-again-button:not(.role-summary-button) {
+    height: 54px;
+    min-height: 54px;
+  }
+}
