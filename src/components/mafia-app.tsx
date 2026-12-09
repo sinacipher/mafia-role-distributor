@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpLeft, Crown, Crosshair, Fingerprint, Shield } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -22,22 +22,7 @@ export default function MafiaApp({
   const [scenarioImages, setScenarioImages] = useState<Record<string, string>>(initialScenarioImages);
   const [siteBannerImage, setSiteBannerImage] = useState<string | null>(initialSiteBannerImage);
 
-  useEffect(() => {
-    for (const scenario of initialScenarios) {
-      if (scenario.enabled !== false) router.prefetch(`/scenario/${scenario.id}`);
-    }
-    router.prefetch("/target");
-    let active = true;
-    fetch("/api/site-config", { cache: "no-store" })
-      .then((response) => response.ok ? response.json() : null)
-      .then((result) => {
-        if (active && Array.isArray(result?.scenarios)) setScenarios(result.scenarios);
-        if (active && typeof result?.siteBannerImage === "string") setSiteBannerImage(result.siteBannerImage);
-        if (active && result?.scenarioImages && typeof result.scenarioImages === "object") setScenarioImages(result.scenarioImages);
-      })
-      .catch(() => undefined);
-    return () => { active = false; };
-  }, []);
+
 
   const visibleScenarios = scenarios.filter((scenario) => scenario.enabled !== false);
 
@@ -85,12 +70,17 @@ export default function MafiaApp({
                   layout: { duration: .2, ease: [.22, 1, .36, 1] },
                 }}
                 aria-label={`انتخاب سناریوی ${scenario.nameFa}`}
-                style={scenarioImages[scenario.id] ? {
-                  backgroundImage: `linear-gradient(145deg, rgba(9,10,12,.87), rgba(9,10,12,.77)), url("${scenarioImages[scenario.id]}")`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                } : undefined}
+                onMouseEnter={() => router.prefetch(`/scenario/${scenario.id}`)}
               >
+                {scenarioImages[scenario.id] && (
+                  <img
+                    className="scenario-card-image"
+                    src={scenarioImages[scenario.id]}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
                 <span className="scenario-card-top">
                   <span className="scenario-icon"><Mark size={19} strokeWidth={1.7} /></span>
                   <ArrowUpLeft size={17} className="scenario-arrow" />
