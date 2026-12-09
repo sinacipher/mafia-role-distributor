@@ -95,19 +95,30 @@ export async function POST(request: Request, { params }: RouteContext) {
       }
       const imageExtension = isWebp ? "webp" : "png";
       const imageContentType = isWebp ? "image/webp" : "image/png";
-      const isBrandingKey = key === "hiddenRoleBackgroundImage" || key === "siteBannerImage";
+      const isBrandingKey =
+        key === "hiddenRoleBackgroundImage" ||
+        key === "siteBannerImage" ||
+        key === "siteBackgroundImage";
+      const isScenarioImageKey = key.startsWith("scenarioImage:");
+      const scenarioImageId = isScenarioImageKey ? key.slice("scenarioImage:".length) : "";
       const config = await readAppConfig();
+      const validScenarioImage = isScenarioImageKey &&
+        config.scenarios.some((scenario) => scenario.id === scenarioImageId);
       const validRoleKeys = new Set(config.scenarios.flatMap((scenario) => scenario.roles.map(getRoleImageKey)));
-      if (!isBrandingKey && !validRoleKeys.has(key)) {
+      if (!isBrandingKey && !validScenarioImage && !validRoleKeys.has(key)) {
         return NextResponse.json({ error: "بخش انتخاب‌شده معتبر نیست." }, { status: 400 });
       }
       const oldUrl = isBrandingKey
-        ? config[key as "hiddenRoleBackgroundImage" | "siteBannerImage"]
-        : config.roleImages[key];
+        ? config[key as "hiddenRoleBackgroundImage" | "siteBannerImage" | "siteBackgroundImage"]
+        : validScenarioImage
+          ? config.scenarioImages[scenarioImageId]
+          : config.roleImages[key];
       const digest = createHash("sha256").update(key).digest("hex").slice(0, 20);
       const blobPath = isBrandingKey
-        ? `branding/${key === "hiddenRoleBackgroundImage" ? "hidden-role-background" : "site-banner"}.${imageExtension}`
-        : `role-images/${digest}.${imageExtension}`;
+        ? `branding/${key === "hiddenRoleBackgroundImage" ? "hidden-role-background" : key === "siteBannerImage" ? "site-banner" : "site-background"}.${imageExtension}`
+        : validScenarioImage
+          ? `scenario-cards/${digest}.${imageExtension}`
+          : `role-images/${digest}.${imageExtension}`;
       const blob = await put(blobPath, file, {
         access: "public",
         addRandomSuffix: true,
@@ -117,6 +128,8 @@ export async function POST(request: Request, { params }: RouteContext) {
       try {
         if (key === "hiddenRoleBackgroundImage") config.hiddenRoleBackgroundImage = blob.url;
         else if (key === "siteBannerImage") config.siteBannerImage = blob.url;
+        else if (key === "siteBackgroundImage") config.siteBackgroundImage = blob.url;
+        else if (validScenarioImage) config.scenarioImages[scenarioImageId] = blob.url;
         else config.roleImages[key] = blob.url;
         const saved = await writeAppConfig(config);
         await deleteOldRoleImage(oldUrl);
@@ -139,16 +152,27 @@ export async function DELETE(request: Request, { params }: RouteContext) {
   const key = new URL(request.url).searchParams.get("key");
   if (!key) return NextResponse.json({ error: "بخش موردنظر انتخاب نشده است." }, { status: 400 });
   const config = await readAppConfig();
-  const isBrandingKey = key === "hiddenRoleBackgroundImage" || key === "siteBannerImage";
+  const isBrandingKey =
+    key === "hiddenRoleBackgroundImage" ||
+    key === "siteBannerImage" ||
+    key === "siteBackgroundImage";
+  const isScenarioImageKey = key.startsWith("scenarioImage:");
+  const scenarioImageId = isScenarioImageKey ? key.slice("scenarioImage:".length) : "";
+  const validScenarioImage = isScenarioImageKey &&
+    config.scenarios.some((scenario) => scenario.id === scenarioImageId);
   const validRoleKeys = new Set(config.scenarios.flatMap((scenario) => scenario.roles.map(getRoleImageKey)));
-  if (!isBrandingKey && !validRoleKeys.has(key)) {
+  if (!isBrandingKey && !validScenarioImage && !validRoleKeys.has(key)) {
     return NextResponse.json({ error: "بخش انتخاب‌شده معتبر نیست." }, { status: 400 });
   }
   const oldUrl = isBrandingKey
-    ? config[key as "hiddenRoleBackgroundImage" | "siteBannerImage"]
-    : config.roleImages[key];
+    ? config[key as "hiddenRoleBackgroundImage" | "siteBannerImage" | "siteBackgroundImage"]
+    : validScenarioImage
+      ? config.scenarioImages[scenarioImageId]
+      : config.roleImages[key];
   if (key === "hiddenRoleBackgroundImage") delete config.hiddenRoleBackgroundImage;
   else if (key === "siteBannerImage") delete config.siteBannerImage;
+  else if (key === "siteBackgroundImage") delete config.siteBackgroundImage;
+  else if (validScenarioImage) delete config.scenarioImages[scenarioImageId];
   else delete config.roleImages[key];
   try {
     const saved = await writeAppConfig(config);
