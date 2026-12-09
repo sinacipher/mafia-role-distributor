@@ -423,7 +423,7 @@ export default function ScenarioGame({
               </div>
               <p className="pick-deck-hint">
                 {roleVisible
-                  ? `بازیکن ${(activePickerIndex ?? 0) + 1} نقش خود را مشاهده کند؛ سپس کارت قفل می‌شود.`
+                  ? "برای بازگشت به مجموعه کارت‌ها، روی تصویر نقش یا دکمه زیر بزنید."
                   : `بازیکن ${pickedCardIndexes.length + 1} از میان کارت‌های باقی‌مانده یک کارت را انتخاب کند.`}
               </p>
 
