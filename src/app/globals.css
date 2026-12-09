@@ -2035,6 +2035,7 @@ body {
   flex: 0 0 auto;
 }
 .app-shell > .game-main {
+  position: relative;
   min-height: 0;
   flex: 1 1 auto;
   display: flex;
