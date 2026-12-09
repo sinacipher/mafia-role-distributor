@@ -533,14 +533,11 @@ export default function ScenarioGame({
                       className={`pick-role-card ${isPicked ? "picked" : isActive ? "active" : ""}`}
                       initial={deckHasEntered ? false : {
                         opacity: 0,
-                        x: ((cardIndex % 4) - 1.5) * 9,
-                        y: -34 - (cardIndex % 3) * 6,
-                        rotate: cardIndex % 2 === 0 ? -4 : 4,
-                        scale: 0.9,
+                        y: -48,
                       }}
-                      animate={{ opacity: 1, x: 0, y: 0, rotate: 0, scale: 1 }}
+                      animate={{ opacity: 1, y: 0 }}
                       transition={{
-                        duration: 0.42,
+                        duration: 0.46,
                         ease: [0.22, 1, 0.36, 1],
                         delay: deckHasEntered ? 0 : cardIndex * 0.065,
                       }}
