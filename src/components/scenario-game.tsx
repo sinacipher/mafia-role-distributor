@@ -125,16 +125,16 @@ export default function ScenarioGame({
     : Math.min(totalToReveal, currentIndex + (roleVisible ? 1 : 0));
   const progress = totalToReveal > 0 ? (completedCount / totalToReveal) * 100 : 0;
   const currentRoleImage = currentAssignment ? roleImages[getRoleImageKey(currentAssignment.role)] : undefined;
-  const roleSummary = assignments
-    ? Array.from(assignments.reduce((counts, assignment, playerIndex) => {
-        const existing = counts.get(assignment.role.id);
-        if (existing) {
-          existing.playerNumbers.push(playerIndex + 1);
-        } else {
-          counts.set(assignment.role.id, { role: assignment.role, playerNumbers: [playerIndex + 1] });
-        }
-        return counts;
-      }, new Map<string, { role: Assignment["role"]; playerNumbers: number[] }>()).values())
+  // Preserve the actual opening order: player-choice follows card-pick order,
+  // while sequential mode follows the randomized reveal queue.
+  const openedRoleSequence: Assignment[] = assignments
+    ? (distributionMode === "player-choice"
+        ? pickedCardIndexes.map((cardIndex) => {
+            const assignmentIndex = cardOrder[cardIndex];
+            return assignmentIndex === undefined ? undefined : assignments[assignmentIndex];
+          })
+        : revealOrder.map((assignmentIndex) => assignments[assignmentIndex])
+      ).filter((assignment): assignment is Assignment => Boolean(assignment))
     : [];
 
   function returnHome() {
@@ -661,8 +661,8 @@ export default function ScenarioGame({
               <div className="role-summary-heading">
                 <div>
                   <p className="eyebrow">DEAL SUMMARY</p>
-                  <h2 id="role-summary-title">خلاصه نقش‌های پخش‌شده</h2>
-                  <p>تعداد هر نقش در ترکیب نهایی این دست</p>
+                  <h2 id="role-summary-title">ترتیب نمایش نقش‌ها</h2>
+                  <p>شماره هر بازیکن بر اساس نوبتی است که نقش او باز شده است.</p>
                 </div>
                 <button
                   type="button"
@@ -675,30 +675,22 @@ export default function ScenarioGame({
               </div>
 
               <div className="role-summary-list">
-                {roleSummary.map(({ role, count }) => (
-                  <div className="role-summary-row" key={role.id}>
+                {openedRoleSequence.map((assignment, index) => (
+                  <div className="role-summary-row" key={`${assignment.playerId}-${index}`}>
+                    <span className="role-summary-order">
+                      <strong>{index + 1}</strong>
+                      <small>شماره</small>
+                    </span>
                     <div className="role-summary-name">
-                      <strong>{role.nameFa}</strong>
-                      <span className={`team-pill ${role.team === "mafia" ? "mafia-pill" : role.team === "independent" ? "independent-pill" : "citizen-pill"}`}>
-                        {role.team === "mafia" ? "مافیا" : role.team === "independent" ? "مستقل" : "شهروند"}
+                      <strong>{assignment.role.nameFa}</strong>
+                      <span className={`team-pill ${assignment.role.team === "mafia" ? "mafia-pill" : assignment.role.team === "independent" ? "independent-pill" : "citizen-pill"}`}>
+                        {assignment.role.team === "mafia" ? "مافیا" : assignment.role.team === "independent" ? "مستقل" : "شهروند"}
                       </span>
                     </div>
-                    <div className="role-summary-position-list" aria-label={`شماره بازیکنان: ${playerNumbers.join("، ")}`}>
-                      <small>شماره</small>
-                      {playerNumbers.map((number) => <span key={number}>{number}</span>)}
-                    </div>
-                    <span className="role-summary-count">
-                      <strong>{playerNumbers.length}</strong>
-                      <small>کارت</small>
-                    </span>
                   </div>
                 ))}
               </div>
 
-              <div className="role-summary-total">
-                <span>مجموع کارت‌ها</span>
-                <strong>{assignments.length}</strong>
-              </div>
               <button
                 type="button"
                 className="secondary-button full-button"
