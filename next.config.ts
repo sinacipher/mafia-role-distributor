@@ -11,7 +11,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: {
-    formats: ["image/avif", "image/webp"],
+    // WebP is substantially cheaper to transform than AVIF while remaining
+    // broadly supported. Uploaded Blob URLs are immutable, so cache variants.
+    formats: ["image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     qualities: [48, 52, 55, 58, 60, 68, 75],
     remotePatterns: [
       { protocol: "https", hostname: "**.public.blob.vercel-storage.com", pathname: "/**" },
