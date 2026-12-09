@@ -50,6 +50,8 @@ export default function ScenarioGame({
   const targetOptions = scenarios.filter((item) =>
     item.id !== "target" &&
     item.id !== "classic" &&
+    item.id !== "mythic" &&
+    item.id !== "dentist" &&
     item.enabled !== false &&
     item.deck.includes("godfather")
   );
