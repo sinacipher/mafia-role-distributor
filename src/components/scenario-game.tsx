@@ -432,8 +432,8 @@ export default function ScenarioGame({
                             src={currentRoleImage}
                             alt={currentAssignment.role.nameFa}
                             fill
-                            sizes="(max-width: 600px) 90vw, 420px"
-                            quality={60}
+                            sizes="330px"
+                            quality={42}
                             loading="eager"
                             fetchPriority="high"
                           />
@@ -456,7 +456,7 @@ export default function ScenarioGame({
                         alt=""
                         fill
                         sizes="(max-width: 600px) 90vw, 420px"
-                        quality={55}
+                        quality={45}
                         loading="eager"
                       />
                       <div className="hidden-role-copy">
@@ -548,7 +548,7 @@ export default function ScenarioGame({
                             src={hiddenRoleBackgroundImage || "/fox-icon.svg?v=3"}
                             alt=""
                             fill
-                            sizes="(max-width: 600px) 16vw, 125px"
+                            sizes="(max-width: 600px) 88px, (max-width: 900px) 180px, 210px"
                             quality={52}
                             loading="eager"
                           />
