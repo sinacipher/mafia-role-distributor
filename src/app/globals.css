@@ -975,3 +975,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-light); ou
 .admin-branding-card .admin-upload-actions { flex-wrap: wrap; }
 .brand-full-logo { width: min(270px, 54vw); max-height: 88px; object-fit: contain; }
 @media (max-width: 800px) { .admin-branding-grid { grid-template-columns: 1fr; } .admin-branding-heading { min-height: 0; } }
+
+@media (max-width: 600px) {
+  .app-shell .topbar .brand-full-logo {
+    width: min(220px, 58vw);
+    max-height: 74px;
+  }
+}
