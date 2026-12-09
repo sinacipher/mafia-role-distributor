@@ -548,7 +548,7 @@ export default function ScenarioGame({
                             src={hiddenRoleBackgroundImage || "/fox-icon.svg?v=3"}
                             alt=""
                             fill
-                            sizes="(max-width: 600px) 88px, (max-width: 900px) 180px, 210px"
+                            sizes="(max-width: 600px) 128px, (max-width: 900px) 180px, 210px"
                             quality={42}
                             loading="eager"
                           />
