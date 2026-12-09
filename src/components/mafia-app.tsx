@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { shouldSkipImageOptimization } from "@/lib/image-optimization";
+import Link from "next/link";
 import { ArrowUpLeft, Crown, Crosshair, Fingerprint, Shield } from "lucide-react";
-import { type ScenarioConfig } from "@/lib/scenarios";
+import type { ScenarioConfig } from "@/lib/scenarios";
 
 const marks = [Fingerprint, Shield, Crosshair, Crown, Shield];
 
@@ -17,7 +18,6 @@ export default function MafiaApp({
   const scenarios = initialScenarios;
   const scenarioImages = initialScenarioImages;
   const siteBannerImage = initialSiteBannerImage;
-
 
 
   const visibleScenarios = scenarios.filter((scenario) => scenario.enabled !== false);
@@ -53,9 +53,10 @@ export default function MafiaApp({
             const Mark = marks[index] ?? Shield;
             const target = scenario.id === "target";
             return (
-              <a
+              <Link
                 key={scenario.id}
                 href={`/scenario/${scenario.id}`}
+                prefetch={false}
                 className={`scenario-card ${target ? "scenario-card-target" : ""}`}
                 style={{ animationDelay: `${Math.min(index * 14, 140)}ms` }}
                 aria-label={`انتخاب سناریوی ${scenario.nameFa}`}
@@ -80,7 +81,7 @@ export default function MafiaApp({
                 <strong>{scenario.nameFa}</strong>
                 <span className="scenario-name-en">{scenario.nameEn}</span>
                 <span className="scenario-card-foot">انتخاب سناریو</span>
-              </a>
+              </Link>
             );
           })}
         </section>

@@ -1,6 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import Image from "next/image";
+import { shouldSkipImageOptimization } from "@/lib/image-optimization";
 import { ArrowRight, ClipboardList, Eye, EyeOff, LockKeyhole, Shield, Shuffle, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -270,7 +272,18 @@ export default function ScenarioGame({
         transition={{ type: "spring", stiffness: 125, damping: 22, mass: .9 }}
       >
         <button className="brand" onClick={returnHome} aria-label="بازگشت به RB Rubazi club">
-          <img className="brand-full-logo" src={siteBannerImage || "/brand-full.svg"} alt="روبازی کلاب" fetchPriority="high" decoding="async" />
+          <Image
+            className="brand-full-logo"
+            src={siteBannerImage || "/brand-full.svg"}
+            alt="روبازی کلاب"
+            width={440}
+            height={248}
+            sizes="(max-width: 600px) 220px, (max-width: 1200px) 900px, 1344px"
+            unoptimized={shouldSkipImageOptimization(siteBannerImage || "/brand-full.svg")}
+            quality={60}
+            loading="eager"
+            fetchPriority="auto"
+          />
         </button>
         {screen === "reveal" && assignments && (
           <button
@@ -408,7 +421,17 @@ export default function ScenarioGame({
                     <>
                       <div className="reveal-role-image-frame">
                         {currentRoleImage ? (
-                          <img className="role-portrait" src={currentRoleImage} alt={currentAssignment.role.nameFa} fetchPriority="high" decoding="async" />
+                          <Image
+                            className="role-portrait"
+                            src={currentRoleImage}
+                            alt={currentAssignment.role.nameFa}
+                            fill
+                            sizes="(max-width: 600px) 90vw, 420px"
+                            unoptimized={shouldSkipImageOptimization(currentRoleImage)}
+                            quality={68}
+                            loading="eager"
+                            fetchPriority="high"
+                          />
                         ) : (
                           <span className="role-card-emblem"><Eye size={30} strokeWidth={1.5} /></span>
                         )}
@@ -422,7 +445,16 @@ export default function ScenarioGame({
                     </>
                   ) : (
                     <>
-                      <img className="hidden-role-portrait" src={hiddenRoleBackgroundImage || "/fox-icon.svg?v=3"} alt="پس‌زمینه کارت نقش" fetchPriority="high" decoding="async" />
+                      <Image
+                        className="hidden-role-portrait"
+                        src={hiddenRoleBackgroundImage || "/fox-icon.svg?v=3"}
+                        alt=""
+                        fill
+                        sizes="(max-width: 600px) 90vw, 420px"
+                        unoptimized={shouldSkipImageOptimization(hiddenRoleBackgroundImage || "/fox-icon.svg?v=3")}
+                        quality={55}
+                        loading="eager"
+                      />
                       <div className="hidden-role-copy">
                         <strong>نقش آماده است</strong>
                         <span>بازیکن {currentPlayerIndex + 1} نمایش را انتخاب کند.</span>
@@ -479,7 +511,17 @@ export default function ScenarioGame({
                   >
                     <div className="reveal-role-image-frame">
                       {currentRoleImage ? (
-                        <img className="role-portrait" src={currentRoleImage} alt={currentAssignment.role.nameFa} fetchPriority="high" decoding="async" />
+                        <Image
+                            className="role-portrait"
+                            src={currentRoleImage}
+                            alt={currentAssignment.role.nameFa}
+                            fill
+                            sizes="(max-width: 600px) 90vw, 420px"
+                            unoptimized={shouldSkipImageOptimization(currentRoleImage)}
+                            quality={68}
+                            loading="eager"
+                            fetchPriority="high"
+                          />
                       ) : (
                         <span className="role-card-emblem"><Eye size={30} strokeWidth={1.5} /></span>
                       )}
@@ -534,11 +576,14 @@ export default function ScenarioGame({
                         <span className="pick-card-status">{isPicked ? "انتخاب شد" : "در حال نمایش"}</span>
                       ) : (
                         <>
-                          <img
+                          <Image
                             src={hiddenRoleBackgroundImage || "/fox-icon.svg?v=3"}
                             alt=""
+                            fill
+                            sizes="(max-width: 600px) 24vw, (max-width: 900px) 22vw, 180px"
+                            unoptimized={shouldSkipImageOptimization(hiddenRoleBackgroundImage || "/fox-icon.svg?v=3")}
+                            quality={52}
                             loading="eager"
-                            decoding="async"
                           />
                           <span>انتخاب کارت</span>
                         </>

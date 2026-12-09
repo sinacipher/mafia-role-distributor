@@ -3759,10 +3759,84 @@ body {
   }
 }
 
-/* Keep the optimized background behind content and card artwork inside its card. */
-body { isolation: isolate; }
-.site-background-layer { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-.site-background-layer img { object-fit: cover; }
-.site-background-layer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(145deg, rgba(8,8,8,.84), rgba(8,8,8,.76)); }
-.scenario-card { text-decoration: none; touch-action: manipulation; }
-.scenario-card > .scenario-card-image { position: absolute; z-index: 0; }
+
+/* Optimized admin-provided background image, kept behind the application. */
+body {
+  position: relative;
+  isolation: isolate;
+}
+.site-background-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.site-background-layer img {
+  object-fit: cover;
+  object-position: center;
+}
+.site-background-layer::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(145deg, rgba(8,8,8,.84), rgba(8,8,8,.76));
+}
+
+/* Keep the original subtle homepage entrance and card interactions without a motion JS runtime. */
+@keyframes home-header-enter {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes home-content-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scenario-card-enter {
+  from { opacity: 0; transform: translateY(14px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.app-shell .topbar.topbar-home {
+  animation: home-header-enter .32s cubic-bezier(.22,1,.36,1) both;
+}
+.app-shell .home-main {
+  animation: home-content-enter .36s .04s cubic-bezier(.22,1,.36,1) both;
+}
+.app-shell .scenario-card {
+  animation: scenario-card-enter .34s cubic-bezier(.22,1,.36,1) both;
+  transition: transform .18s cubic-bezier(.22,1,.36,1), border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.app-shell .scenario-card:hover {
+  transform: translateY(-5px) scale(1.012);
+}
+.app-shell .scenario-card:active {
+  transform: scale(.975);
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .topbar.topbar-home,
+  .app-shell .home-main,
+  .app-shell .scenario-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* The scenario image is the artwork layer; the dark overlay and labels stay above it. */
+.app-shell .scenario-card > .scenario-card-image {
+  position: absolute;
+  z-index: 0;
+}
+.app-shell .scenario-card::before {
+  z-index: 1;
+}
+.app-shell .scenario-card > :not(.scenario-card-image) {
+  position: relative;
+  z-index: 3;
+}
+
+/* Scenario cards are navigational links after the homepage became server-rendered. */
+.app-shell a.scenario-card {
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
