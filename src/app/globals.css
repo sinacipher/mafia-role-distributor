@@ -108,6 +108,24 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-light); ou
 .player-count-option span { color: var(--muted); font-size: 9px; line-height: 1.7; }
 .handoff-note { margin: 22px 0 0; padding: 12px 14px; display: flex; align-items: center; justify-content: center; gap: 9px; color: #ffc59f; border: 1px solid rgba(230, 111, 50, .16); border-radius: 13px; background: rgba(230, 111, 50, .055); font-size: 11px; }
 .reveal-section { width: min(460px, 100%); margin: 0 auto; padding: 3px 0 8px; }
+.role-card-tap-target {
+  display: block;
+  width: 100%;
+  margin-inline: auto;
+  padding: 0;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  text-align: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.role-card-tap-target:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 6px;
+  border-radius: 28px;
+}
 .progress-header { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
 .progress-header strong { color: var(--gold-light); font-size: 12px; }
 .progress-track { height: 5px; margin-top: 11px; overflow: hidden; border-radius: 8px; background: rgba(255, 255, 255, .08); }
