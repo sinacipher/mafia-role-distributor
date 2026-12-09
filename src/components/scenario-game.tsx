@@ -189,16 +189,20 @@ export default function ScenarioGame({
               </div>
               <AnimatePresence mode="wait">
                 {roleVisible ? (
-                  <motion.div key="role" className="role-card" initial={{ opacity: 0, rotateY: 90, scale: 0.95 }} animate={{ opacity: 1, rotateY: 0, scale: 1 }} exit={{ opacity: 0, rotateY: -85 }} transition={{ duration: 0.48 }}>
-                    {currentRoleImage ? (
-                      <img className="role-portrait" src={currentRoleImage} alt={currentAssignment.role.nameFa} />
-                    ) : (
-                      <span className="role-card-emblem"><Eye size={30} strokeWidth={1.5} /></span>
-                    )}
-                    <span className={`team-pill ${currentAssignment.role.team === "mafia" ? "mafia-pill" : "citizen-pill"}`}>
-                      {currentAssignment.role.team === "mafia" ? "مافیا" : "شهروند"}
-                    </span>
-                    <strong>{currentAssignment.role.nameFa}</strong>
+                  <motion.div key="role" className="revealed-role" initial={{ opacity: 0, rotateY: 90, scale: 0.95 }} animate={{ opacity: 1, rotateY: 0, scale: 1 }} exit={{ opacity: 0, rotateY: -85 }} transition={{ duration: 0.48 }}>
+                    <div className="reveal-role-image-frame">
+                      {currentRoleImage ? (
+                        <img className="role-portrait" src={currentRoleImage} alt={currentAssignment.role.nameFa} />
+                      ) : (
+                        <span className="role-card-emblem"><Eye size={30} strokeWidth={1.5} /></span>
+                      )}
+                    </div>
+                    <div className="revealed-role-details">
+                      <strong>{currentAssignment.role.nameFa}</strong>
+                      <span className={`team-pill ${currentAssignment.role.team === "mafia" ? "mafia-pill" : "citizen-pill"}`}>
+                        {currentAssignment.role.team === "mafia" ? "مافیا" : "شهروند"}
+                      </span>
+                    </div>
                   </motion.div>
                 ) : (
                   <motion.div key="hidden" className="hidden-role-card" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
