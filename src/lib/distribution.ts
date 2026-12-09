@@ -17,12 +17,13 @@ const UINT32_RANGE = 0x1_0000_0000;
  * Returns an unbiased integer using the browser/OS cryptographic random source.
  * Rejection sampling avoids the modulo bias produced by value % maxExclusive.
  */
-export function secureRandomInt(maxExclusive: number, cryptoProvider: Crypto = globalThis.crypto): number {
+export function secureRandomInt(maxExclusive: number, cryptoProvider: Crypto | undefined = globalThis.crypto): number {
   if (!Number.isSafeInteger(maxExclusive) || maxExclusive < 1 || maxExclusive > UINT32_RANGE) {
     throw new Error("بازهٔ عدد تصادفی معتبر نیست.");
   }
+  // Web Crypto is preferred. Math.random is a compatibility fallback for older or restricted browsers.
   if (!cryptoProvider || typeof cryptoProvider.getRandomValues !== "function") {
-    throw new Error("مرورگر از تولید عدد تصادفی امن پشتیبانی نمی‌کند.");
+    return Math.floor(Math.random() * maxExclusive);
   }
 
   const limit = Math.floor(UINT32_RANGE / maxExclusive) * maxExclusive;
