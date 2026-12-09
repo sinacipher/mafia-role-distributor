@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { readAppConfig } from "@/lib/admin-config";
 import "./globals.css";
 
@@ -9,9 +10,9 @@ export const metadata: Metadata = {
   applicationName: "روبازی کلاب",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/api/site-icon?v=5", sizes: "any" }],
-    shortcut: [{ url: "/api/site-icon?v=5", sizes: "any" }],
-    apple: [{ url: "/api/site-icon?v=5", sizes: "any" }],
+    icon: [{ url: "/fox-icon.png", sizes: "192x192", type: "image/png" }],
+    shortcut: [{ url: "/fox-icon.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/fox-icon.png", sizes: "192x192", type: "image/png" }],
   },
 };
 
@@ -19,19 +20,22 @@ export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   const config = await readAppConfig();
-  const bodyStyle = config.siteBackgroundImage
-    ? {
-        backgroundImage: `linear-gradient(145deg, rgba(8,8,8,.84), rgba(8,8,8,.76)), url("${config.siteBackgroundImage}")`,
-        backgroundSize: "cover, cover",
-        backgroundPosition: "center, center",
-        backgroundRepeat: "no-repeat, no-repeat",
-        backgroundAttachment: "fixed, fixed",
-      }
-    : undefined;
-
   return (
     <html lang="fa" dir="rtl">
-      <body style={bodyStyle}>{children}</body>
+      <body>
+        {config.siteBackgroundImage && (
+          <div className="site-background-layer" aria-hidden="true">
+            <Image
+              src={config.siteBackgroundImage}
+              alt=""
+              fill
+              sizes="100vw"
+              quality={48}
+            />
+          </div>
+        )}
+        {children}
+      </body>
     </html>
   );
 }
