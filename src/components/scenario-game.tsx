@@ -118,14 +118,29 @@ export default function ScenarioGame({
     : Math.min(totalToReveal, currentIndex + (roleVisible ? 1 : 0));
   const progress = totalToReveal > 0 ? (completedCount / totalToReveal) * 100 : 0;
   const currentRoleImage = currentAssignment ? roleImages[getRoleImageKey(currentAssignment.role)] : undefined;
-  // Warm every assigned role image in the browser cache before players reveal them.
-  const roleImagePreloadSources = assignments
-    ? Array.from(new Set(
-        assignments
-          .map((assignment) => roleImages[getRoleImageKey(assignment.role)])
-          .filter((image): image is string => Boolean(image)),
-      ))
+  // Warm only the next likely role images. Loading the entire deck at once
+  // competes with the currently displayed image and slows first paint.
+  const roleImageWarmupAssignments = assignments
+    ? (distributionMode === "player-choice"
+        ? (roleVisible && activeCardIndex !== null
+            ? cardOrder
+                .filter((_, index) => index !== activeCardIndex && !pickedCardIndexes.includes(index))
+                .slice(0, 2)
+                .map((cardIndex) => assignments[cardOrder[cardIndex]!])
+            : cardOrder.slice(0, 3).map((cardIndex) => assignments[cardIndex]))
+        : revealOrder
+            .slice(
+              currentIndex + (roleVisible ? 1 : 0),
+              currentIndex + (roleVisible ? 1 : 0) + 2,
+            )
+            .map((assignmentIndex) => assignments[assignmentIndex]))
     : [];
+  const roleImagePreloadSources = Array.from(new Set(
+    roleImageWarmupAssignments
+      .filter((assignment): assignment is Assignment => Boolean(assignment))
+      .map((assignment) => roleImages[getRoleImageKey(assignment.role)])
+      .filter((image): image is string => Boolean(image)),
+  ));
   // Preserve the actual opening order: player-choice follows card-pick order,
   // while sequential mode follows the randomized reveal queue.
   const openedRoleSequence: Assignment[] = assignments
@@ -324,7 +339,7 @@ export default function ScenarioGame({
               alt=""
               fill
               sizes="(max-width: 600px) 90vw, 420px"
-              quality={68}
+              quality={60}
               loading="eager"
               fetchPriority="low"
             />
@@ -450,7 +465,7 @@ export default function ScenarioGame({
                             alt={currentAssignment.role.nameFa}
                             fill
                             sizes="(max-width: 600px) 90vw, 420px"
-                            quality={68}
+                            quality={60}
                             loading="eager"
                             fetchPriority="high"
                           />
@@ -539,7 +554,7 @@ export default function ScenarioGame({
                             alt={currentAssignment.role.nameFa}
                             fill
                             sizes="(max-width: 600px) 90vw, 420px"
-                            quality={68}
+                            quality={60}
                             loading="eager"
                             fetchPriority="high"
                           />
@@ -587,7 +602,7 @@ export default function ScenarioGame({
                         }
                       }}
                       onClick={() => chooseRoleCard(cardIndex)}
-                      disabled={isPicked || activeCardIndex !== null || imagesLoading || !deckHasEntered}
+                      disabled={isPicked || activeCardIndex !== null || imagesLoading}
                       aria-label={isPicked
                         ? `کارت ${cardIndex + 1} قبلاً انتخاب شده است`
                         : isActive
