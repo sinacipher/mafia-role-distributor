@@ -10,11 +10,12 @@ import { getRoleImageKey, SCENARIOS, type AppContentConfig, type RoleDefinition,
 
 type Tab = "overview" | "scenarios" | "images" | "branding";
 
-type BrandingImageKey = "hiddenRoleBackgroundImage" | "siteBannerImage";
+type BrandingImageKey = "hiddenRoleBackgroundImage" | "siteBannerImage" | "siteBackgroundImage";
 
 const BRANDING_LABELS: Record<BrandingImageKey, string> = {
   hiddenRoleBackgroundImage: "تصویر پشت کارت‌های مخفی",
   siteBannerImage: "بنر سربرگ سایت",
+  siteBackgroundImage: "پس‌زمینه سراسری سایت",
 };
 
 type RoleChoice = {
@@ -34,7 +35,7 @@ function replaceDeckCount(deck: string[], roleId: string, count: number): string
 }
 
 function initialConfig(): AppContentConfig {
-  return { scenarios: SCENARIOS, roleImages: {} };
+  return { scenarios: SCENARIOS, roleImages: {}, scenarioImages: {} };
 }
 
 export default function AdminPanel() {
@@ -304,6 +305,60 @@ export default function AdminPanel() {
     }
   }
 
+  async function uploadScenarioCardImage(scenarioId: string, file: File) {
+    const validPng = file.type === "image/png" || /\.png$/i.test(file.name);
+    const validWebp = file.type === "image/webp" || /\.webp$/i.test(file.name);
+    if (!validPng && !validWebp) {
+      setError("فقط تصویر PNG یا WEBP پذیرفته می‌شود.");
+      return;
+    }
+    if (file.size < 1 || file.size > 4 * 1024 * 1024) {
+      setError("حجم تصویر باید حداکثر ۴ مگابایت باشد.");
+      return;
+    }
+    const scenario = config.scenarios.find((item) => item.id === scenarioId);
+    if (!scenario) {
+      setError("سناریوی انتخاب‌شده معتبر نیست.");
+      return;
+    }
+    setUploading(true);
+    setError("");
+    setNotice("");
+    const form = new FormData();
+    form.set("key", `scenarioImage:${scenarioId}`);
+    form.set("file", file);
+    try {
+      const response = await fetch("/api/admin/upload", { method: "POST", body: form });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "بارگذاری تصویر سناریو انجام نشد.");
+      setConfig(result.config as AppContentConfig);
+      setNotice(`تصویر کارت «${scenario.nameFa}» بارگذاری و منتشر شد.`);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "بارگذاری تصویر سناریو انجام نشد.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function removeScenarioCardImage(scenarioId: string) {
+    const scenario = config.scenarios.find((item) => item.id === scenarioId);
+    if (!scenario) return;
+    setUploading(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch(`/api/admin/upload?key=${encodeURIComponent(`scenarioImage:${scenarioId}`)}`, { method: "DELETE" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "حذف تصویر سناریو انجام نشد.");
+      setConfig(result.config as AppContentConfig);
+      setNotice(`تصویر کارت «${scenario.nameFa}» حذف شد.`);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "حذف تصویر سناریو انجام نشد.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
   async function removeBrandingImage(key: BrandingImageKey) {
     setUploading(true);
     setError("");
@@ -566,6 +621,82 @@ export default function AdminPanel() {
                     {config.siteBannerImage && <button className="admin-danger-button" onClick={() => void removeBrandingImage("siteBannerImage")} disabled={uploading}><Trash2 size={15} />بازگشت به پیش‌فرض</button>}
                   </div>
                   <div className="admin-image-spec"><strong>استاندارد پیشنهادی</strong><span>PNG یا WEBP · افقی، نسبت حدود ۴:۱ · پیشنهادی ۱۲۰۰ × ۳۰۰ پیکسل · حداکثر ۴ مگابایت</span></div>
+                </section>
+
+                <section className="admin-branding-card">
+                  <div className="admin-branding-heading">
+                    <span className="admin-kicker">SCENARIO TILE ARTWORK</span>
+                    <h2>تصویر کارت‌های سناریو</h2>
+                    <p>برای هر سناریو تصویر جداگانه انتخاب کنید. تصویر در کادر همان سناریو در صفحه اصلی نمایش داده می‌شود.</p>
+                  </div>
+                  {activeScenario ? (
+                    <>
+                      <label className="admin-scenario-image-select">
+                        <span>سناریوی موردنظر</span>
+                        <select className="admin-select" value={activeScenario.id} onChange={(event) => setSelectedScenarioId(event.target.value)}>
+                          {config.scenarios.map((scenario) => (
+                            <option key={scenario.id} value={scenario.id}>{scenario.nameFa}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <div
+                        className="admin-branding-preview admin-branding-scenario-preview"
+                        style={config.scenarioImages[activeScenario.id] ? {
+                          backgroundImage: `linear-gradient(145deg, rgba(9,10,12,.7), rgba(9,10,12,.7)), url("${config.scenarioImages[activeScenario.id]}")`,
+                          backgroundSize: "cover",
+                          backgroundPosition: "center",
+                        } : undefined}
+                      >
+                        <div className="admin-branding-preview-copy">
+                          <strong>{activeScenario.nameFa}</strong>
+                          <span>{activeScenario.nameEn}</span>
+                        </div>
+                      </div>
+                      <div className="admin-upload-actions">
+                        <label className="admin-primary-button upload-label">
+                          <UploadCloud size={17} />{uploading ? "در حال بارگذاری…" : "بارگذاری تصویر سناریو"}
+                          <input type="file" accept="image/png,.png,image/webp,.webp" disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadScenarioCardImage(activeScenario.id, file); event.currentTarget.value = ""; }} />
+                        </label>
+                        {config.scenarioImages[activeScenario.id] && (
+                          <button className="admin-danger-button" onClick={() => void removeScenarioCardImage(activeScenario.id)} disabled={uploading}>
+                            <Trash2 size={15} />حذف تصویر
+                          </button>
+                        )}
+                      </div>
+                      <div className="admin-image-spec"><strong>استاندارد پیشنهادی</strong><span>PNG یا WEBP · افقی ۱۲۰۰ × ۶۰۰ پیکسل · حداکثر ۴ مگابایت</span></div>
+                    </>
+                  ) : <div className="admin-empty">سناریویی برای انتخاب وجود ندارد.</div>}
+                </section>
+
+                <section className="admin-branding-card admin-branding-wide">
+                  <div className="admin-branding-heading">
+                    <span className="admin-kicker">GLOBAL SITE BACKGROUND</span>
+                    <h2>پس‌زمینه تمام صفحات سایت</h2>
+                    <p>تصویر پشت محتوای صفحه اصلی، سناریوها و پنل مدیریت نمایش داده می‌شود. لایه تیره روی تصویر برای حفظ خوانایی باقی می‌ماند.</p>
+                  </div>
+                  <div
+                    className="admin-branding-preview admin-branding-background-preview"
+                    style={config.siteBackgroundImage ? {
+                      backgroundImage: `linear-gradient(145deg, rgba(8,8,8,.76), rgba(8,8,8,.72)), url("${config.siteBackgroundImage}")`,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                    } : undefined}
+                  >
+                    {!config.siteBackgroundImage && <div className="admin-image-placeholder"><ImagePlus size={32} /><span>تصویر پس‌زمینه بارگذاری نشده است</span></div>}
+                    <div className="admin-background-preview-label"><strong>RUBAZI CLUB</strong><span>Site background preview</span></div>
+                  </div>
+                  <div className="admin-upload-actions">
+                    <label className="admin-primary-button upload-label">
+                      <UploadCloud size={17} />{uploading ? "در حال بارگذاری…" : "بارگذاری پس‌زمینه سایت"}
+                      <input type="file" accept="image/png,.png,image/webp,.webp" disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadBrandingImage("siteBackgroundImage", file); event.currentTarget.value = ""; }} />
+                    </label>
+                    {config.siteBackgroundImage && (
+                      <button className="admin-danger-button" onClick={() => void removeBrandingImage("siteBackgroundImage")} disabled={uploading}>
+                        <Trash2 size={15} />بازگشت به پس‌زمینه پیش‌فرض
+                      </button>
+                    )}
+                  </div>
+                  <div className="admin-image-spec"><strong>استاندارد پیشنهادی</strong><span>PNG یا WEBP · افقی ۱۹۲۰ × ۱۰۸۰ پیکسل · حداکثر ۴ مگابایت</span></div>
                 </section>
               </div>
             </motion.section>
