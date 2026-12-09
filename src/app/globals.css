@@ -2612,3 +2612,185 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* Player-choice: keep the deck visible, sized and centered in the available viewport. */
+.app-shell .game-main {
+  width: 100%;
+  min-width: 0;
+}
+.app-shell .pick-deck-section {
+  width: min(1040px,100%);
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  overflow: hidden;
+  padding: clamp(8px,1.5dvh,16px) clamp(8px,1.5vw,16px);
+}
+.app-shell .pick-deck-section .progress-header,
+.app-shell .pick-deck-section .progress-track,
+.app-shell .pick-deck-section .pick-deck-hint {
+  flex: 0 0 auto;
+}
+.app-shell .pick-deck-section .progress-header {
+  font-size: clamp(12px,1.5vw,16px);
+}
+.app-shell .pick-deck-section .progress-track {
+  height: 7px;
+  margin-top: 9px;
+}
+.app-shell .pick-deck-section .pick-deck-hint {
+  margin: clamp(8px,1.2dvh,13px) 0;
+  font-size: clamp(11px,1.25vw,14px);
+}
+.app-shell .pick-card-grid {
+  width: min(100%,920px);
+  max-width: 920px;
+  margin: 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 61dvh;
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  grid-auto-rows: minmax(0,1fr);
+  align-content: center;
+  gap: clamp(10px,1.5vw,18px);
+}
+.app-shell .pick-role-card {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  aspect-ratio: auto;
+  border-radius: clamp(13px,1.5vw,20px);
+}
+.app-shell .pick-role-card > img {
+  transition: transform .45s cubic-bezier(.22,1,.36,1), filter .35s ease;
+}
+.app-shell .pick-role-card:not(:disabled):hover > img {
+  transform: scale(1.07);
+}
+.app-shell .pick-role-card > span {
+  font-size: clamp(11px,1.15vw,14px);
+  bottom: clamp(8px,1.2vw,13px);
+}
+.app-shell .pick-role-card.picked {
+  filter: saturate(.55);
+  border-color: rgba(224,195,160,.16);
+}
+.app-shell .pick-role-reveal {
+  width: min(470px,100%);
+  margin: 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(10px,1.5dvh,16px);
+}
+.app-shell .pick-role-reveal .revealed-role {
+  width: min(350px,48dvh,100%);
+  margin: 0;
+}
+.app-shell .pick-role-reveal .reveal-role-image-frame {
+  width: 100%;
+  max-height: 48dvh;
+  aspect-ratio: 1;
+  margin: 0;
+}
+.app-shell .pick-role-reveal .reveal-action {
+  width: 100%;
+  min-height: clamp(54px,7dvh,68px);
+  margin: 0;
+  font-size: clamp(13px,1.4vw,16px);
+}
+.app-shell .topbar.topbar-with-back {
+  height: clamp(150px,21dvh,220px);
+  min-height: clamp(150px,21dvh,220px);
+}
+.app-shell .topbar.topbar-with-back .brand {
+  width: calc(100% - clamp(210px,25vw,320px));
+  height: 100%;
+  max-width: none;
+  padding: 0;
+}
+.app-shell .topbar.topbar-with-back .brand-full-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+  object-position: center;
+}
+.app-shell .topbar.topbar-with-back > .text-button,
+.app-shell .topbar.topbar-with-back > .shuffle-again-button {
+  min-height: clamp(48px,6dvh,62px);
+  padding: 0 clamp(16px,2vw,24px);
+  font-size: clamp(12px,1.2vw,15px);
+  border-radius: 15px;
+}
+.app-shell .topbar.topbar-with-back > .text-button svg,
+.app-shell .topbar.topbar-with-back > .shuffle-again-button svg {
+  width: 19px;
+  height: 19px;
+}
+@media (max-width: 900px) {
+  .app-shell .pick-card-grid { max-height: 58dvh; gap: 9px; }
+  .app-shell .pick-role-card > span { font-size: 11px; }
+}
+@media (max-width: 600px) {
+  .app-shell .topbar.topbar-with-back {
+    height: clamp(142px,20dvh,174px);
+    min-height: clamp(142px,20dvh,174px);
+  }
+  .app-shell .topbar.topbar-with-back .brand {
+    width: calc(100% - 176px);
+    height: calc(100% - 38px);
+    top: 0;
+  }
+  .app-shell .topbar.topbar-with-back .brand-full-logo {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: contain;
+  }
+  .app-shell .topbar.topbar-with-back > .text-button,
+  .app-shell .topbar.topbar-with-back > .shuffle-again-button {
+    min-height: 43px;
+    padding-inline: 10px;
+    font-size: 10px;
+  }
+  .app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button) { left: 8px; }
+  .app-shell .topbar.topbar-with-back > .shuffle-again-button { left: 91px; }
+  .app-shell .pick-deck-section { padding: 5px 2px; }
+  .app-shell .pick-deck-section .progress-header { font-size: 11px; }
+  .app-shell .pick-deck-section .progress-track { height: 5px; margin-top: 6px; }
+  .app-shell .pick-deck-section .pick-deck-hint { font-size: 9px; margin: 7px 0; }
+  .app-shell .pick-card-grid {
+    width: 100%;
+    max-height: 60dvh;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    grid-auto-rows: minmax(0,1fr);
+    gap: 7px;
+  }
+  .app-shell .pick-role-card { border-radius: 10px; }
+  .app-shell .pick-role-card > span { font-size: 8px; bottom: 5px; }
+  .app-shell .pick-role-reveal { width: 100%; gap: 8px; }
+  .app-shell .pick-role-reveal .revealed-role {
+    width: min(300px,38dvh,100%);
+    max-height: 38dvh;
+  }
+  .app-shell .pick-role-reveal .reveal-role-image-frame { max-height: 38dvh; }
+  .app-shell .pick-role-reveal .reveal-action { min-height: 48px; font-size: 11px; }
+}
+@media (max-height: 700px) {
+  .app-shell .topbar.topbar-with-back {
+    height: 132px;
+    min-height: 132px;
+  }
+  .app-shell .pick-card-grid { max-height: 55dvh; }
+}
