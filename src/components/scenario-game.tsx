@@ -420,10 +420,10 @@ export default function ScenarioGame({
                     className="role-card-tap-target revealed-role"
                     onClick={hideAndContinue}
                     aria-label={scenario.id === "target" && currentAssignment.role.id === "godfather" ? "پنهان کردن نقش و انتخاب سناریو" : currentIndex === totalToReveal - 1 ? "پنهان کردن نقش و پایان" : "پنهان کردن نقش و رفتن به نفر بعد"}
-                    initial={{ opacity: 0, rotateY: 90, scale: 0.95 }}
-                    animate={{ opacity: 1, rotateY: 0, scale: 1 }}
-                    exit={{ opacity: 0, rotateY: -85 }}
-                    transition={{ duration: 0.48 }}
+                    initial={{ opacity: 0, rotateY: 0 }}
+                    animate={{ opacity: 1, rotateY: 0 }}
+                    exit={{ opacity: 0, rotateY: -12 }}
+                    transition={{ duration: 0.22, ease: [.22, 1, .36, 1] }}
                   >
                     <div className="reveal-role-image-frame">
                       {currentRoleImage ? (
@@ -492,9 +492,10 @@ export default function ScenarioGame({
               {roleVisible && currentAssignment && activeCardIndex !== null && (
                 <motion.div
                   className="pick-role-reveal"
-                  initial={{ opacity: 0, y: 12, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -10 }}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2, ease: [.22, 1, .36, 1] }}
                 >
                   <motion.button
                     type="button"
@@ -536,11 +537,10 @@ export default function ScenarioGame({
                       key={`pick-card-${cardIndex}`}
                       type="button"
                       className={`pick-role-card ${isPicked ? "picked" : isActive ? "active" : ""}`}
-                      layout
-                      initial={{ opacity: 0, y: 18, scale: .88, filter: "blur(5px)" }}
-                      animate={{ opacity: isPicked ? .48 : 1, y: 0, scale: 1, filter: isPicked ? "grayscale(.8)" : "blur(0px)" }}
-                      exit={{ opacity: 0, scale: .82, y: -12, filter: "blur(7px)" }}
-                      transition={{ delay: cardIndex * .025, duration: .62, ease: [.22, 1, .36, 1] }}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: isPicked ? .5 : 1, y: 0, filter: isPicked ? "grayscale(.75)" : "blur(0px)" }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ delay: Math.min(cardIndex * .012, .12), duration: .24, ease: [.22, 1, .36, 1] }}
                       whileHover={isPicked ? undefined : { y: -6, scale: 1.025 }}
                       whileTap={isPicked ? undefined : { scale: .96 }}
                       onClick={() => chooseRoleCard(cardIndex)}
