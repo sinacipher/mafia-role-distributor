@@ -2933,3 +2933,246 @@ body {
     width: min(300px,38dvh,100%);
   }
 }
+
+
+/* Mobile reveal: reserve one stable square for both card states and a separate action row. */
+.app-shell .reveal-section:not(.pick-deck-section) {
+  width: min(440px, 100%);
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  align-items: stretch;
+  justify-items: stretch;
+  gap: clamp(7px, 1.1dvh, 12px);
+  padding: 4px 0;
+  overflow: hidden;
+  will-change: auto;
+}
+.app-shell .reveal-section:not(.pick-deck-section) > .progress-header {
+  grid-row: 1;
+  align-self: end;
+}
+.app-shell .reveal-section:not(.pick-deck-section) > .progress-track {
+  grid-row: 2;
+  align-self: start;
+  margin: 0;
+}
+.app-shell .reveal-section:not(.pick-deck-section) > .role-card-tap-target {
+  grid-row: 3;
+  align-self: center;
+  justify-self: center;
+  width: min(330px, 42dvh, 100%);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  margin: 0;
+  flex: 0 0 auto;
+  transform: none !important;
+}
+.app-shell .reveal-section:not(.pick-deck-section) > .hidden-role-card {
+  min-height: 0;
+}
+.app-shell .reveal-section:not(.pick-deck-section) > .revealed-role {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 1px solid rgba(230,111,50,.32);
+  border-radius: 26px;
+  background: #101317;
+  box-shadow: 0 20px 48px rgba(0,0,0,.34);
+  text-align: center;
+}
+.app-shell .reveal-section:not(.pick-deck-section) > .revealed-role .reveal-role-image-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  box-shadow: none;
+}
+.app-shell .reveal-section:not(.pick-deck-section) > .revealed-role .role-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: none;
+}
+.app-shell .reveal-section:not(.pick-deck-section) > .revealed-role .revealed-role-details {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  min-height: 96px;
+  margin: 0;
+  padding: 30px 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  border-radius: 0 0 25px 25px;
+  background: linear-gradient(180deg, transparent 0%, rgba(7,8,10,.74) 44%, rgba(7,8,10,.96) 100%);
+}
+.app-shell .reveal-section:not(.pick-deck-section) > .revealed-role .revealed-role-details > strong {
+  font-size: clamp(22px, 3.6dvh, 34px);
+  line-height: 1.2;
+}
+.app-shell .reveal-section:not(.pick-deck-section) > .reveal-action {
+  grid-row: 4;
+  justify-self: center;
+  align-self: end;
+  width: min(330px, 100%);
+  min-height: clamp(52px, 6.5dvh, 62px);
+  margin: 0;
+  padding-inline: 12px;
+  flex: 0 0 auto;
+  font-size: clamp(12px, 1.3vw, 15px);
+}
+.app-shell .reveal-section:not(.pick-deck-section) .hidden-role-card {
+  width: min(330px, 42dvh, 100%);
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  margin: 0;
+}
+
+/* Shorter, lighter transitions; avoid long blur and backdrop-filter work on phones. */
+.app-shell .scenario-card {
+  transition:
+    transform .18s cubic-bezier(.22,1,.36,1),
+    border-color .18s ease,
+    box-shadow .18s ease,
+    background-position .24s ease;
+  will-change: auto;
+}
+.app-shell .scenario-setup-panel .distribution-mode-option,
+.app-shell .scenario-setup-panel .player-count-option,
+.app-shell .scenario-setup-panel .start-distribution-button,
+.app-shell .text-button,
+.app-shell .primary-button,
+.app-shell .secondary-button {
+  transition-duration: .18s !important;
+}
+.app-shell .progress-fill { transition: width .24s cubic-bezier(.22,1,.36,1) !important; }
+.app-shell .role-card-tap-target,
+.app-shell .reveal-role-image-frame,
+.app-shell .hidden-role-card { will-change: auto; }
+
+@media (max-width: 600px) {
+  .app-shell > .topbar.topbar-with-back {
+    height: 154px;
+    min-height: 154px;
+    flex: 0 0 154px;
+    padding: 5px 8px;
+  }
+  .app-shell .topbar.topbar-with-back .brand {
+    top: 2px;
+    left: 50%;
+    width: calc(100% - 18px);
+    height: 84px;
+    transform: translateX(-50%);
+  }
+  .app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button) {
+    top: auto;
+    bottom: 7px;
+    left: 8px;
+    min-width: 108px;
+    min-height: 62px;
+    padding: 0 17px;
+    font-size: 14px;
+    font-weight: 900;
+    border-radius: 16px;
+    transform: none;
+  }
+  .app-shell .topbar.topbar-with-back > .shuffle-again-button:not(.role-summary-button) {
+    top: auto;
+    bottom: 7px;
+    left: 126px;
+    right: auto;
+    min-height: 58px;
+    padding-inline: 10px;
+    font-size: 10px;
+    transform: none;
+  }
+  .app-shell .topbar.topbar-with-back > .shuffle-again-button.role-summary-button {
+    top: auto;
+    bottom: 7px;
+    left: auto;
+    right: 8px;
+    min-height: 58px;
+    padding-inline: 11px;
+    font-size: 10px;
+    transform: none;
+  }
+  .app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button):hover,
+  .app-shell .topbar.topbar-with-back > .shuffle-again-button:hover {
+    transform: translateY(-1px);
+  }
+  .app-shell .reveal-section:not(.pick-deck-section) {
+    width: 100%;
+    gap: 7px;
+    padding: 2px 0 max(2px, env(safe-area-inset-bottom));
+  }
+  .app-shell .reveal-section:not(.pick-deck-section) > .role-card-tap-target,
+  .app-shell .reveal-section:not(.pick-deck-section) .hidden-role-card {
+    width: min(330px, 38dvh, calc(100vw - 52px));
+  }
+  .app-shell .reveal-section:not(.pick-deck-section) > .reveal-action {
+    width: min(330px, 100%);
+    min-height: 56px;
+    font-size: 12px;
+  }
+  .app-shell .scenario-card,
+  .app-shell .scenario-setup-panel .distribution-mode-option,
+  .app-shell .scenario-setup-panel .player-count-option {
+    transition-duration: .16s !important;
+  }
+  .app-shell .scenario-setup-panel,
+  .app-shell .scenario-setup-panel .distribution-mode-option,
+  .app-shell .scenario-setup-panel .player-count-option {
+    backdrop-filter: none !important;
+  }
+  .app-shell .scenario-card { box-shadow: 0 8px 20px rgba(0,0,0,.22); }
+}
+@media (max-width: 380px) {
+  .app-shell > .topbar.topbar-with-back {
+    height: 148px;
+    min-height: 148px;
+    flex-basis: 148px;
+  }
+  .app-shell .topbar.topbar-with-back .brand { height: 78px; }
+  .app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button) {
+    min-width: 102px;
+    min-height: 58px;
+    font-size: 13px;
+  }
+  .app-shell .topbar.topbar-with-back > .shuffle-again-button:not(.role-summary-button) {
+    left: 118px;
+    min-height: 54px;
+  }
+  .app-shell .reveal-section:not(.pick-deck-section) > .role-card-tap-target,
+  .app-shell .reveal-section:not(.pick-deck-section) .hidden-role-card {
+    width: min(310px, 36dvh, calc(100vw - 42px));
+  }
+}
+@media (max-height: 680px) and (max-width: 600px) {
+  .app-shell > .topbar.topbar-with-back {
+    height: 138px;
+    min-height: 138px;
+    flex-basis: 138px;
+  }
+  .app-shell .topbar.topbar-with-back .brand { height: 72px; }
+  .app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button) {
+    min-height: 54px;
+  }
+  .app-shell .reveal-section:not(.pick-deck-section) > .role-card-tap-target,
+  .app-shell .reveal-section:not(.pick-deck-section) .hidden-role-card {
+    width: min(300px, 34dvh, calc(100vw - 42px));
+  }
+  .app-shell .reveal-section:not(.pick-deck-section) > .reveal-action { min-height: 50px; }
+}
