@@ -3671,3 +3671,33 @@ body {
     line-height: 1.7;
   }
 }
+
+
+/* Performance: defer scenario artwork until its card enters the viewport. */
+.scenario-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.scenario-card::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  content: "";
+  background: linear-gradient(145deg, rgba(9,10,12,.87), rgba(9,10,12,.77));
+  pointer-events: none;
+}
+.scenario-card-image {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .9;
+  pointer-events: none;
+}
+.scenario-card > * {
+  position: relative;
+  z-index: 1;
+}
