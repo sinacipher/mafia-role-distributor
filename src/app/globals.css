@@ -1081,3 +1081,17 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-light); ou
   .topbar-with-shuffle .shuffle-again-button svg { width: 13px; height: 13px; }
   .shuffle-confirm-dialog { padding: 23px 19px; }
 }
+
+@media (max-width: 600px) {
+  .app-shell .topbar.topbar-with-shuffle .brand-full-logo {
+    width: min(150px,38vw);
+    max-height: 68px;
+  }
+  .app-shell .topbar.topbar-with-shuffle .shuffle-again-button,
+  .app-shell .topbar.topbar-with-shuffle > .text-button {
+    min-height: 43px;
+    padding-inline: 8px;
+    gap: 4px;
+    font-size: 9px;
+  }
+}
