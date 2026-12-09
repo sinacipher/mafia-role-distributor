@@ -120,12 +120,20 @@ export async function readAppConfig(): Promise<AppContentConfig> {
         (scenario.id === "mythic" || scenario.id === "dentist") &&
         !storedConfig.scenarios.some((stored) => stored.id === scenario.id),
     );
-    if (additions.length === 0) return storedConfig;
+    const normalizedScenarios = storedConfig.scenarios.map((scenario) =>
+      scenario.id === "dentist" && scenario.nameFa !== "دنتیست"
+        ? { ...scenario, nameFa: "دنتیست" }
+        : scenario,
+    );
+    const dentistNeedsRename = normalizedScenarios.some(
+      (scenario, index) => scenario !== storedConfig.scenarios[index],
+    );
+    if (additions.length === 0 && !dentistNeedsRename) return storedConfig;
 
     const migratedConfig: AppContentConfig = {
       ...storedConfig,
       scenarios: [
-        ...storedConfig.scenarios,
+        ...normalizedScenarios,
         ...additions.map((scenario) => ({
           ...scenario,
           enabled: true,
