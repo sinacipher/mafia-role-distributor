@@ -3894,3 +3894,17 @@ body {
 .role-image-preload-cache img {
   object-fit: contain;
 }
+
+
+/* Final interaction-latency overrides: keep motion polished but never sluggish. */
+.app-shell .scenario-setup-panel .distribution-mode-option,
+.app-shell .scenario-setup-panel .player-count-option,
+.app-shell .scenario-setup-panel .start-distribution-button {
+  transition-duration: .16s !important;
+}
+.app-shell .pick-deck-section .pick-role-card {
+  transition-duration: .14s !important;
+}
+.app-shell .progress-fill {
+  transition-duration: .24s !important;
+}
