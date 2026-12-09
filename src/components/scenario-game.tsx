@@ -327,7 +327,7 @@ export default function ScenarioGame({
               <div className="distribution-mode-selector">
                 <p>روش پخش نقش‌ها</p>
                 <div className="distribution-mode-options">
-                  <button
+                  <motion.button
                     type="button"
                     className={`distribution-mode-option ${distributionMode === "sequential" ? "selected" : ""}`}
                     onClick={() => setDistributionMode("sequential")}
@@ -338,8 +338,8 @@ export default function ScenarioGame({
                   >
                     <strong>نمایش ردیفی</strong>
                     <span>نمایش یک نقش در هر مرحله؛ روش فعلی.</span>
-                  </button>
-                  <button
+                  </motion.button>
+                  <motion.button
                     type="button"
                     className={`distribution-mode-option ${distributionMode === "player-choice" ? "selected" : ""} ${handoff ? "disabled" : ""}`}
                     onClick={() => setDistributionMode("player-choice")}
@@ -351,7 +351,7 @@ export default function ScenarioGame({
                   >
                     <strong>با انتخاب بازیکن</strong>
                     <span>همه کارت‌ها دیده می‌شوند و هر بازیکن یکی را انتخاب می‌کند.</span>
-                  </button>
+                  </motion.button>
                 </div>
                 {handoff && (
                   <small className="distribution-mode-note">
