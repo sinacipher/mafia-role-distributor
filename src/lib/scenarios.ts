@@ -170,7 +170,7 @@ export const SCENARIOS: ScenarioConfig[] = [
   },
   {
     id: "dentist",
-    nameFa: "سناریوی دنتیست",
+    nameFa: "دنتیست",
     nameEn: "Dentist",
     description: "۳ مافیا · ۸ شهروند · ۱ مستقل",
     roles: [
