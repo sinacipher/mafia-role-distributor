@@ -3,6 +3,17 @@ import { cache } from "react";
 import { SCENARIOS, type AppContentConfig, type ScenarioConfig } from "@/lib/scenarios";
 
 const CONFIG_PATH = "admin/site-config.json";
+const CONFIG_CACHE_TTL_MS = 10_000;
+
+let processConfigCache: { config: AppContentConfig; expiresAt: number } | null = null;
+
+function rememberAppConfig(config: AppContentConfig): AppContentConfig {
+  processConfigCache = {
+    config: structuredClone(config),
+    expiresAt: Date.now() + CONFIG_CACHE_TTL_MS,
+  };
+  return structuredClone(config);
+}
 
 export function defaultAppConfig(): AppContentConfig {
   return {
@@ -136,6 +147,12 @@ export function validateAppConfig(input: unknown): AppContentConfig {
 }
 
 async function readAppConfigImpl(): Promise<AppContentConfig> {
+  const now = Date.now();
+  if (processConfigCache && processConfigCache.expiresAt > now) {
+    return structuredClone(processConfigCache.config);
+  }
+  processConfigCache = null;
+
   const fallback = defaultAppConfig();
   if (!process.env.BLOB_READ_WRITE_TOKEN) return fallback;
 
@@ -143,7 +160,7 @@ async function readAppConfigImpl(): Promise<AppContentConfig> {
     const { blobs } = await list({ prefix: CONFIG_PATH, limit: 1 });
     const blob = blobs.find((item) => item.pathname === CONFIG_PATH);
     if (!blob) return fallback;
-    const response = await fetch(`${blob.url}?v=${Date.now()}`, { cache: "no-store" });
+    const response = await fetch(blob.url, { cache: "no-store" });
     if (!response.ok) return fallback;
     const storedConfig = validateAppConfig(await response.json());
     const additions = SCENARIOS.filter(
@@ -195,7 +212,9 @@ async function readAppConfigImpl(): Promise<AppContentConfig> {
       }
       delete migratedRoleImages[oldConcertImageKey];
     }
-    if (additions.length === 0 && !catalogueNeedsMigration && !roleImageNeedsMigration) return storedConfig;
+    if (additions.length === 0 && !catalogueNeedsMigration && !roleImageNeedsMigration) {
+      return rememberAppConfig(storedConfig);
+    }
 
     const migratedConfig: AppContentConfig = {
       ...storedConfig,
@@ -223,7 +242,7 @@ async function readAppConfigImpl(): Promise<AppContentConfig> {
     } catch {
       // The new scenarios remain available for this request even if migration persistence fails.
     }
-    return migratedConfig;
+    return rememberAppConfig(migratedConfig);
   } catch {
     return fallback;
   }
@@ -241,7 +260,7 @@ export async function writeAppConfig(input: unknown): Promise<AppContentConfig> 
     contentType: "application/json; charset=utf-8",
     cacheControlMaxAge: 60,
   });
-  return config;
+  return rememberAppConfig(config);
 }
 
 export async function deleteOldRoleImage(url: string | undefined): Promise<void> {
