@@ -3681,7 +3681,7 @@ body {
 }
 .scenario-card::before {
   position: absolute;
-  z-index: 0;
+  z-index: 1;
   inset: 0;
   content: "";
   background: linear-gradient(145deg, rgba(9,10,12,.87), rgba(9,10,12,.77));
@@ -3689,7 +3689,7 @@ body {
 }
 .scenario-card-image {
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -3699,5 +3699,5 @@ body {
 }
 .scenario-card > * {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
