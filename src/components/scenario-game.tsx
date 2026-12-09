@@ -175,6 +175,7 @@ export default function ScenarioGame({
         const image = new window.Image();
         image.decoding = "async";
         image.src = url;
+        void image.decode().catch(() => undefined);
       }
 
       window.localStorage.setItem(
@@ -409,10 +410,10 @@ export default function ScenarioGame({
           )}
 
           {screen === "reveal" && distributionMode === "sequential" && currentAssignment && currentPlayerIndex !== undefined && (
-            <motion.section key={`reveal-${currentPlayerIndex}`} className="reveal-section" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+            <motion.section key="sequential-reveal" className="reveal-section" initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: .12 }}>
               <div className="progress-header"><span>پخش نقش‌ها</span><strong>{completedCount} / {totalToReveal}</strong></div>
               <div className="progress-track"><motion.div className="progress-fill" animate={{ width: `${progress}%` }} transition={{ duration: 0.3 }} /></div>
-              <AnimatePresence mode="wait">
+              <AnimatePresence initial={false} mode="sync">
                 {roleVisible ? (
                   <motion.button
                     type="button"
@@ -420,10 +421,10 @@ export default function ScenarioGame({
                     className="role-card-tap-target revealed-role"
                     onClick={hideAndContinue}
                     aria-label={scenario.id === "target" && currentAssignment.role.id === "godfather" ? "پنهان کردن نقش و انتخاب سناریو" : currentIndex === totalToReveal - 1 ? "پنهان کردن نقش و پایان" : "پنهان کردن نقش و رفتن به نفر بعد"}
-                    initial={{ opacity: 0, rotateY: 0 }}
-                    animate={{ opacity: 1, rotateY: 0 }}
-                    exit={{ opacity: 0, rotateY: -12 }}
-                    transition={{ duration: 0.22, ease: [.22, 1, .36, 1] }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: .12, ease: [.22, 1, .36, 1] }}
                   >
                     <div className="reveal-role-image-frame">
                       {currentRoleImage ? (
