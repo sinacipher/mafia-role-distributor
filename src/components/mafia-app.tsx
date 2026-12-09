@@ -1,9 +1,7 @@
-"use client";
-
 import Image from "next/image";
+import { shouldSkipImageOptimization } from "@/lib/image-optimization";
 import { ArrowUpLeft, Crown, Crosshair, Fingerprint, Shield } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { SCENARIOS, type ScenarioConfig } from "@/lib/scenarios";
+import { type ScenarioConfig } from "@/lib/scenarios";
 
 const marks = [Fingerprint, Shield, Crosshair, Crown, Shield];
 
@@ -16,7 +14,6 @@ export default function MafiaApp({
   initialScenarios: ScenarioConfig[];
   initialScenarioImages: Record<string, string>;
 }) {
-  const router = useRouter();
   const scenarios = initialScenarios;
   const scenarioImages = initialScenarioImages;
   const siteBannerImage = initialSiteBannerImage;
@@ -35,7 +32,8 @@ export default function MafiaApp({
             alt="روبازی کلاب"
             width={440}
             height={248}
-            sizes="(max-width: 600px) 220px, (max-width: 1200px) 900px, 1344px"
+            sizes="(max-width: 600px) 220px, 440px"
+            unoptimized={shouldSkipImageOptimization(siteBannerImage || "/brand-full.svg")}
             quality={60}
             loading="eager"
             fetchPriority="auto"
@@ -55,14 +53,12 @@ export default function MafiaApp({
             const Mark = marks[index] ?? Shield;
             const target = scenario.id === "target";
             return (
-              <button
+              <a
                 key={scenario.id}
-                type="button"
+                href={`/scenario/${scenario.id}`}
                 className={`scenario-card ${target ? "scenario-card-target" : ""}`}
-                onClick={() => router.push(`/scenario/${scenario.id}`)}
                 style={{ animationDelay: `${Math.min(index * 14, 140)}ms` }}
                 aria-label={`انتخاب سناریوی ${scenario.nameFa}`}
-                onMouseEnter={() => router.prefetch(`/scenario/${scenario.id}`)}
               >
                 {scenarioImages[scenario.id] && (
                   <Image
@@ -70,7 +66,8 @@ export default function MafiaApp({
                     src={scenarioImages[scenario.id]}
                     alt=""
                     fill
-                    sizes="(max-width: 600px) calc(100vw - 42px), (max-width: 900px) 50vw, 33vw"
+                    sizes="(max-width: 1122px) calc((100vw - 60px) / 3), 350px"
+                    unoptimized={shouldSkipImageOptimization(scenarioImages[scenario.id])}
                     quality={58}
                     loading={index === 0 ? "eager" : "lazy"}
                     fetchPriority={index === 0 ? "high" : "auto"}
@@ -83,7 +80,7 @@ export default function MafiaApp({
                 <strong>{scenario.nameFa}</strong>
                 <span className="scenario-name-en">{scenario.nameEn}</span>
                 <span className="scenario-card-foot">انتخاب سناریو</span>
-              </button>
+              </a>
             );
           })}
         </section>

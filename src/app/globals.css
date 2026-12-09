@@ -3758,3 +3758,11 @@ body {
     height: min(350px, 43dvh, calc(100vw - 26px));
   }
 }
+
+/* Keep the optimized background behind content and card artwork inside its card. */
+body { isolation: isolate; }
+.site-background-layer { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.site-background-layer img { object-fit: cover; }
+.site-background-layer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(145deg, rgba(8,8,8,.84), rgba(8,8,8,.76)); }
+.scenario-card { text-decoration: none; touch-action: manipulation; }
+.scenario-card > .scenario-card-image { position: absolute; z-index: 0; }

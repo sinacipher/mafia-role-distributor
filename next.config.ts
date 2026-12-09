@@ -11,6 +11,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: {
+    qualities: [48, 58, 60, 75],
     remotePatterns: [
       { protocol: "https", hostname: "**.public.blob.vercel-storage.com", pathname: "/**" },
     ],
