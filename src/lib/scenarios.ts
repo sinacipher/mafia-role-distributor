@@ -1,4 +1,4 @@
-export type Team = "mafia" | "citizen";
+export type Team = "mafia" | "citizen" | "independent";
 
 export interface RoleDefinition {
   id: string;
@@ -144,6 +144,52 @@ export const SCENARIOS: ScenarioConfig[] = [
     deck: [
       "godfather", "shadow-mafia", "fan", "detective", "avenger",
       "hero", "doctor", "architect", "simple-citizen", "simple-citizen",
+    ],
+  },
+  {
+    id: "mythic",
+    nameFa: "میتیک",
+    nameEn: "Mythic",
+    description: "۴ مافیا · ۸ شهروند",
+    roles: [
+      role("concert", "کانسرت", "mafia"),
+      role("ninja", "نینجا", "mafia"),
+      role("godfather", "گادفادر", "mafia"),
+      role("terrorist", "تروریست", "mafia"),
+      role("bodyguard", "بادیگارد", "citizen"),
+      role("detective", "دیتکتیو", "citizen"),
+      role("doctor", "دکتر", "citizen"),
+      role("sniper", "اسنایپر", "citizen"),
+      role("simple-citizen", "شهروند ساده", "citizen"),
+    ],
+    deck: [
+      "concert", "ninja", "godfather", "terrorist",
+      "bodyguard", "detective", "doctor", "sniper",
+      "simple-citizen", "simple-citizen", "simple-citizen", "simple-citizen",
+    ],
+  },
+  {
+    id: "dentist",
+    nameFa: "سناریوی دنتیست",
+    nameEn: "Dentist",
+    description: "۳ مافیا · ۸ شهروند · ۱ مستقل",
+    roles: [
+      role("godfather", "گادفادر", "mafia"),
+      role("churchill", "چرچیل", "mafia"),
+      role("dexter", "دکستر", "mafia"),
+      role("detective", "کارآگاه", "citizen"),
+      role("sniper", "اسنایپر", "citizen"),
+      role("doctor", "پزشک", "citizen"),
+      role("simple-citizen", "شهروند ساده", "citizen"),
+      role("protector", "محافظ", "citizen"),
+      role("rifleman", "تفنگ‌دار", "citizen"),
+      role("dentist", "دنتیست", "independent"),
+    ],
+    deck: [
+      "godfather", "churchill", "dexter",
+      "detective", "sniper", "doctor",
+      "simple-citizen", "simple-citizen", "simple-citizen",
+      "protector", "rifleman", "dentist",
     ],
   },
   {
