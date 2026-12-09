@@ -3833,3 +3833,9 @@ body {
   position: relative;
   z-index: 3;
 }
+
+/* Scenario cards are navigational links after the homepage became server-rendered. */
+.app-shell a.scenario-card {
+  text-decoration: none;
+  cursor: pointer;
+}
