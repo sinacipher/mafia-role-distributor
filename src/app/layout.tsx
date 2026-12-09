@@ -8,9 +8,9 @@ export const metadata: Metadata = {
   applicationName: "روبازی کلاب",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/fox-icon.svg", type: "image/svg+xml", sizes: "512x512" }],
+    icon: [{ url: "/fox-icon.svg", type: "image/svg+xml", sizes: "any" }],
     shortcut: ["/fox-icon.svg"],
-    apple: [{ url: "/fox-icon.svg", type: "image/svg+xml", sizes: "512x512" }],
+    apple: [{ url: "/fox-icon.svg", type: "image/svg+xml" }],
   },
 };
 
