@@ -65,7 +65,7 @@ export default function MafiaApp({
                     alt=""
                     fill
                     sizes="(max-width: 600px) min(520px, calc(100vw - 28px)), (max-width: 900px) calc(50vw - 29px), 350px"
-                    quality={50}
+                    quality={48}
                     loading={index === 0 ? "eager" : "lazy"}
                     fetchPriority={index === 0 ? "high" : "auto"}
                   />
