@@ -58,6 +58,7 @@ export default function ScenarioGame({
   const [distributionMode, setDistributionMode] = useState<DistributionMode>("sequential");
   const [cardOrder, setCardOrder] = useState<number[]>([]);
   const [pickedCardIndexes, setPickedCardIndexes] = useState<number[]>([]);
+  const [deckHasEntered, setDeckHasEntered] = useState(false);
   const [activeCardIndex, setActiveCardIndex] = useState<number | null>(null);
   const [activePickerIndex, setActivePickerIndex] = useState<number | null>(null);
   const [shuffleConfirmOpen, setShuffleConfirmOpen] = useState(false);
@@ -186,6 +187,7 @@ export default function ScenarioGame({
       setRevealOrder(secureShuffle(Array.from({ length: nextAssignments.length }, (_, index) => index)));
       setCardOrder(secureShuffle(Array.from({ length: nextAssignments.length }, (_, index) => index)));
       setPickedCardIndexes([]);
+      setDeckHasEntered(false);
       setSummaryOpen(false);
       setActiveCardIndex(null);
       setActivePickerIndex(null);
@@ -525,12 +527,30 @@ export default function ScenarioGame({
                   const isPicked = pickedCardIndexes.includes(cardIndex);
                   const isActive = activeCardIndex === cardIndex && roleVisible;
                   return (
-                    <button
+                    <motion.button
                       key={`pick-card-${cardIndex}`}
                       type="button"
                       className={`pick-role-card ${isPicked ? "picked" : isActive ? "active" : ""}`}
+                      initial={deckHasEntered ? false : {
+                        opacity: 0,
+                        x: ((cardIndex % 4) - 1.5) * 9,
+                        y: -34 - (cardIndex % 3) * 6,
+                        rotate: cardIndex % 2 === 0 ? -4 : 4,
+                        scale: 0.9,
+                      }}
+                      animate={{ opacity: 1, x: 0, y: 0, rotate: 0, scale: 1 }}
+                      transition={{
+                        duration: 0.42,
+                        ease: [0.22, 1, 0.36, 1],
+                        delay: deckHasEntered ? 0 : cardIndex * 0.065,
+                      }}
+                      onAnimationComplete={() => {
+                        if (!deckHasEntered && cardIndex === cardOrder.length - 1) {
+                          setDeckHasEntered(true);
+                        }
+                      }}
                       onClick={() => chooseRoleCard(cardIndex)}
-                      disabled={isPicked || activeCardIndex !== null || imagesLoading}
+                      disabled={isPicked || activeCardIndex !== null || imagesLoading || !deckHasEntered}
                       aria-label={isPicked
                         ? `کارت ${cardIndex + 1} قبلاً انتخاب شده است`
                         : isActive
@@ -550,7 +570,7 @@ export default function ScenarioGame({
                           <span>انتخاب کارت</span>
                         </>
                       )}
-                    </button>
+                    </motion.button>
                   );
                   })}
                 </div>
