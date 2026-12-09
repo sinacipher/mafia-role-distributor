@@ -126,7 +126,7 @@ export default function ScenarioGame({
             ? cardOrder
                 .filter((_, index) => index !== activeCardIndex && !pickedCardIndexes.includes(index))
                 .slice(0, 2)
-                .map((cardIndex) => assignments[cardOrder[cardIndex]!])
+                .map((assignmentIndex) => assignments[assignmentIndex])
             : cardOrder.slice(0, 3).map((cardIndex) => assignments[cardIndex]))
         : revealOrder
             .slice(
@@ -353,16 +353,23 @@ export default function ScenarioGame({
             <motion.section
               key="start"
               className="game-start-panel scenario-setup-panel"
-              style={scenarioImage ? {
-                backgroundImage: `linear-gradient(145deg, rgba(8,9,12,.88), rgba(8,9,12,.76)), url("${scenarioImage}")`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              } : undefined}
               initial={{ opacity: 0, y: 26, scale: .97, filter: "blur(8px)" }}
               animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
               exit={{ opacity: 0, y: -20, scale: .985, filter: "blur(6px)" }}
               transition={{ duration: .26, ease: [.22, 1, .36, 1] }}
             >
+              {scenarioImage && (
+                <Image
+                  className="scenario-setup-background"
+                  src={scenarioImage}
+                  alt=""
+                  fill
+                  sizes="(max-width: 600px) calc(100vw - 56px), (max-width: 900px) 90vw, 720px"
+                  quality={58}
+                  loading="eager"
+                  fetchPriority="high"
+                />
+              )}
               <p className="eyebrow">{scenario.nameEn.toUpperCase()}</p>
               <h1>{scenario.nameFa}</h1>
               {handoff && <div className="handoff-note"><LockKeyhole size={16} /><span>پدرخوانده برای بازیکن {handoff.reservedPlayerIndex + 1} نمایش داده شده است.</span></div>}
@@ -388,11 +395,6 @@ export default function ScenarioGame({
               <motion.div
                 className="distribution-mode-selector"
                 layout
-                style={scenarioImage ? {
-                  backgroundImage: `linear-gradient(145deg, rgba(8,9,12,.82), rgba(8,9,12,.76)), url("${scenarioImage}")`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                } : undefined}
                 transition={{ layout: { type: "spring", stiffness: 150, damping: 24, mass: .85 } }}
               >
                 <p>روش پخش نقش‌ها</p>
