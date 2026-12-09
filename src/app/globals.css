@@ -1432,3 +1432,161 @@ button, a, input, select {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Final banner alignment: use the full top band, with the artwork centered in its available width. */
+.app-shell .topbar.topbar-home,
+.app-shell .topbar.topbar-with-back {
+  width: 100vw;
+  height: clamp(196px, 22vw, 264px);
+  min-height: clamp(196px, 22vw, 264px);
+  margin-inline: calc(50% - 50vw);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.app-shell .topbar.topbar-home .brand,
+.app-shell .topbar.topbar-with-back .brand {
+  top: 50%;
+  left: 50%;
+  width: min(1440px, calc(100% - 32px));
+  height: calc(100% - 20px);
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
+.app-shell .topbar.topbar-with-back .brand {
+  width: min(1440px, calc(100% - 260px));
+}
+.app-shell .topbar.topbar-home .brand-full-logo,
+.app-shell .topbar.topbar-with-back .brand-full-logo {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  object-position: center center;
+}
+.app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button),
+.app-shell .topbar.topbar-with-back > .shuffle-again-button {
+  top: 50%;
+}
+
+/* The scenario artwork also fills the method-selection box itself. */
+.scenario-setup-panel .distribution-mode-selector {
+  min-width: 0;
+  padding: 20px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(255,244,237,.18);
+  border-radius: 21px;
+  background-color: rgba(9,11,14,.88);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center center;
+  box-shadow: 0 18px 42px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.06);
+  transition:
+    background-position 1.2s var(--ease-water),
+    border-color .8s var(--ease-water),
+    box-shadow .8s var(--ease-water);
+}
+.scenario-setup-panel .distribution-mode-selector:hover {
+  background-position: center 46%;
+  border-color: rgba(255,155,97,.34);
+  box-shadow: 0 24px 54px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.scenario-setup-panel .distribution-mode-selector > p {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 13px;
+  color: #fffaf6;
+  font-size: 12px;
+  font-weight: 800;
+  text-shadow: 0 2px 12px rgba(0,0,0,.8);
+}
+.scenario-setup-panel .distribution-mode-options {
+  position: relative;
+  z-index: 1;
+  gap: 13px;
+}
+.scenario-setup-panel .distribution-mode-option {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 118px;
+  border-radius: 17px;
+}
+.scenario-setup-panel .distribution-mode-option > strong,
+.scenario-setup-panel .distribution-mode-option > span:not(.mode-choice-waterline) {
+  position: relative;
+  z-index: 1;
+}
+.mode-choice-waterline {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  border: 1px solid rgba(255,184,137,.72);
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,158,99,.2), transparent 72%),
+    linear-gradient(135deg, rgba(230,111,50,.13), rgba(255,255,255,.025));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 0 28px rgba(230,111,50,.12);
+  pointer-events: none;
+}
+
+/* A consistent liquid spring for interactive surfaces and page content. */
+.app-shell .scenario-setup-panel {
+  transition:
+    border-color .9s var(--ease-water),
+    box-shadow .9s var(--ease-water),
+    background-position 1.4s var(--ease-water);
+}
+.app-shell .scenario-card,
+.app-shell .distribution-mode-option,
+.app-shell .player-count-option,
+.app-shell .pick-role-card,
+.app-shell .primary-button,
+.app-shell .secondary-button,
+.app-shell .text-button {
+  will-change: transform;
+}
+.app-shell .scenario-card:active,
+.app-shell .distribution-mode-option:active,
+.app-shell .player-count-option:active {
+  transition-duration: .22s;
+}
+@media (max-width: 600px) {
+  .app-shell .topbar.topbar-home,
+  .app-shell .topbar.topbar-with-back {
+    height: 184px;
+    min-height: 184px;
+    padding: 6px 12px;
+  }
+  .app-shell .topbar.topbar-home .brand,
+  .app-shell .topbar.topbar-with-back .brand {
+    top: 4px;
+    left: 50%;
+    width: calc(100% - 14px);
+    height: 126px;
+    transform: translateX(-50%);
+  }
+  .app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button),
+  .app-shell .topbar.topbar-with-back > .shuffle-again-button {
+    top: auto;
+    bottom: 7px;
+    transform: none;
+  }
+  .app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button):hover,
+  .app-shell .topbar.topbar-with-back > .shuffle-again-button:hover {
+    transform: translateY(-2px);
+  }
+  .scenario-setup-panel .distribution-mode-selector {
+    padding: 14px;
+    border-radius: 17px;
+  }
+  .scenario-setup-panel .distribution-mode-option {
+    min-height: 84px;
+  }
+}
