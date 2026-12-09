@@ -1,13 +1,14 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Eye, EyeOff, LockKeyhole, Shield } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Shield, Shuffle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createAssignments, secureShuffle, type Assignment, type Player } from "@/lib/distribution";
 import { getRoleImageKey, getScenarioDeckOptions, TARGET_HANDOFF_KEY, type ScenarioConfig, type TargetHandoff } from "@/lib/scenarios";
 
 type Screen = "start" | "reveal" | "choose-scenario" | "done";
+type DistributionMode = "sequential" | "player-choice";
 
 const LAST_DEAL_PREFIX = "naghshyar.last-deal.v1.";
 
@@ -52,6 +53,12 @@ export default function ScenarioGame({
   const [revealOrder, setRevealOrder] = useState<number[]>([]);
   const [roleVisible, setRoleVisible] = useState(false);
   const [imagesLoading, setImagesLoading] = useState(false);
+  const [distributionMode, setDistributionMode] = useState<DistributionMode>("sequential");
+  const [cardOrder, setCardOrder] = useState<number[]>([]);
+  const [pickedCardIndexes, setPickedCardIndexes] = useState<number[]>([]);
+  const [activeCardIndex, setActiveCardIndex] = useState<number | null>(null);
+  const [activePickerIndex, setActivePickerIndex] = useState<number | null>(null);
+  const [shuffleConfirmOpen, setShuffleConfirmOpen] = useState(false);
   const [error, setError] = useState("");
 
   const targetOptions = scenarios.filter((item) =>
@@ -98,11 +105,17 @@ export default function ScenarioGame({
     setHydrated(true);
   }, [scenario.id]);
 
-  const currentPlayerIndex = revealOrder[currentIndex];
-  const currentAssignment = currentPlayerIndex === undefined ? undefined : assignments?.[currentPlayerIndex];
-  const totalToReveal = revealOrder.length;
-  const completedCount = Math.min(totalToReveal, currentIndex + (roleVisible ? 1 : 0));
-  const progress = (completedCount / totalToReveal) * 100;
+  const currentPlayerIndex = distributionMode === "player-choice"
+    ? activePickerIndex ?? undefined
+    : revealOrder[currentIndex];
+  const currentAssignment = distributionMode === "player-choice"
+    ? activeCardIndex === null ? undefined : assignments?.[cardOrder[activeCardIndex]]
+    : currentPlayerIndex === undefined ? undefined : assignments?.[currentPlayerIndex];
+  const totalToReveal = assignments?.length ?? revealOrder.length;
+  const completedCount = distributionMode === "player-choice"
+    ? Math.min(totalToReveal, pickedCardIndexes.length + (roleVisible && activeCardIndex !== null ? 1 : 0))
+    : Math.min(totalToReveal, currentIndex + (roleVisible ? 1 : 0));
+  const progress = totalToReveal > 0 ? (completedCount / totalToReveal) * 100 : 0;
   const currentRoleImage = currentAssignment ? roleImages[getRoleImageKey(currentAssignment.role)] : undefined;
 
   function returnHome() {
@@ -155,6 +168,10 @@ export default function ScenarioGame({
       );
       setAssignments(nextAssignments);
       setRevealOrder(secureShuffle(Array.from({ length: nextAssignments.length }, (_, index) => index)));
+      setCardOrder(secureShuffle(Array.from({ length: nextAssignments.length }, (_, index) => index)));
+      setPickedCardIndexes([]);
+      setActiveCardIndex(null);
+      setActivePickerIndex(null);
       setCurrentIndex(0);
       setRoleVisible(false);
       setError("");
@@ -166,7 +183,43 @@ export default function ScenarioGame({
     }
   }
 
+  function chooseRoleCard(cardIndex: number) {
+    if (
+      distributionMode !== "player-choice" ||
+      activeCardIndex !== null ||
+      pickedCardIndexes.includes(cardIndex) ||
+      cardOrder[cardIndex] === undefined
+    ) return;
+
+    setActiveCardIndex(cardIndex);
+    setActivePickerIndex(pickedCardIndexes.length);
+    setRoleVisible(true);
+  }
+
   function hideAndContinue() {
+    if (distributionMode === "player-choice") {
+      if (activeCardIndex === null || activePickerIndex === null || !currentAssignment) return;
+
+      const selectedCardIndex = activeCardIndex;
+      setRoleVisible(false);
+      setPickedCardIndexes((current) =>
+        current.includes(selectedCardIndex) ? current : [...current, selectedCardIndex],
+      );
+
+      if (scenario.id === "target" && currentAssignment.role.id === "godfather") {
+        setScreen("choose-scenario");
+        return;
+      }
+      if (pickedCardIndexes.length + 1 >= totalToReveal) {
+        setScreen("done");
+        return;
+      }
+
+      setActiveCardIndex(null);
+      setActivePickerIndex(null);
+      return;
+    }
+
     setRoleVisible(false);
     if (scenario.id === "target" && currentAssignment?.role.id === "godfather") {
       setScreen("choose-scenario");
@@ -198,7 +251,12 @@ export default function ScenarioGame({
     }
     setAssignments(null);
     setCurrentIndex(0);
+    setCardOrder([]);
+    setPickedCardIndexes([]);
+    setActiveCardIndex(null);
+    setActivePickerIndex(null);
     setRoleVisible(false);
+    setShuffleConfirmOpen(false);
     setError("");
     setScreen("start");
   }
@@ -209,10 +267,20 @@ export default function ScenarioGame({
 
   return (
     <div className="app-shell">
-      <header className="topbar">
+      <header className={`topbar ${screen === "reveal" ? "topbar-with-shuffle" : ""}`}>
         <button className="brand" onClick={returnHome} aria-label="بازگشت به RB Rubazi club">
           <img className="brand-full-logo" src={siteBannerImage || "/brand-full.svg"} alt="روبازی کلاب" fetchPriority="high" decoding="async" />
         </button>
+        {screen === "reveal" && assignments && (
+          <button
+            type="button"
+            className="text-button shuffle-again-button"
+            onClick={() => setShuffleConfirmOpen(true)}
+            disabled={imagesLoading}
+          >
+            <Shuffle size={16} /> <span>بُر زدن دوباره</span>
+          </button>
+        )}
         <button className="text-button" onClick={returnHome}>بازگشت</button>
       </header>
 
@@ -242,6 +310,35 @@ export default function ScenarioGame({
                   </div>
                 </div>
               )}
+              <div className="distribution-mode-selector">
+                <p>روش پخش نقش‌ها</p>
+                <div className="distribution-mode-options">
+                  <button
+                    type="button"
+                    className={`distribution-mode-option ${distributionMode === "sequential" ? "selected" : ""}`}
+                    onClick={() => setDistributionMode("sequential")}
+                    aria-pressed={distributionMode === "sequential"}
+                  >
+                    <strong>نمایش ردیفی</strong>
+                    <span>نمایش یک نقش در هر مرحله؛ روش فعلی.</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`distribution-mode-option ${distributionMode === "player-choice" ? "selected" : ""} ${handoff ? "disabled" : ""}`}
+                    onClick={() => setDistributionMode("player-choice")}
+                    aria-pressed={distributionMode === "player-choice"}
+                    disabled={Boolean(handoff)}
+                  >
+                    <strong>با انتخاب بازیکن</strong>
+                    <span>همه کارت‌ها دیده می‌شوند و هر بازیکن یکی را انتخاب می‌کند.</span>
+                  </button>
+                </div>
+                {handoff && (
+                  <small className="distribution-mode-note">
+                    برای حفظ نقش پدرخوانده برای همان بازیکن، در این مرحله فقط نمایش ردیفی فعال است.
+                  </small>
+                )}
+              </div>
               {error && <p className="inline-error">{error}</p>}
               <button className="primary-button full-button start-distribution-button" onClick={startGame} disabled={imagesLoading}>
                 {imagesLoading ? "در حال آماده‌سازی تصاویر…" : "پخش نقش‌ها"} <ArrowRight size={17} />
@@ -249,7 +346,7 @@ export default function ScenarioGame({
             </motion.section>
           )}
 
-          {screen === "reveal" && currentAssignment && currentPlayerIndex !== undefined && (
+          {screen === "reveal" && distributionMode === "sequential" && currentAssignment && currentPlayerIndex !== undefined && (
             <motion.section key={`reveal-${currentPlayerIndex}`} className="reveal-section" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
               <div className="progress-header"><span>پخش نقش‌ها</span><strong>{completedCount} / {totalToReveal}</strong></div>
               <div className="progress-track"><motion.div className="progress-fill" animate={{ width: `${progress}%` }} transition={{ duration: 0.3 }} /></div>
@@ -309,6 +406,101 @@ export default function ScenarioGame({
             </motion.section>
           )}
 
+          {screen === "reveal" && distributionMode === "player-choice" && assignments && (
+            <motion.section
+              key="player-choice"
+              className="reveal-section pick-deck-section"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+            >
+              <div className="progress-header">
+                <span>انتخاب کارت توسط بازیکنان</span>
+                <strong>{completedCount} / {totalToReveal}</strong>
+              </div>
+              <div className="progress-track">
+                <motion.div className="progress-fill" animate={{ width: `${progress}%` }} transition={{ duration: 0.3 }} />
+              </div>
+              <p className="pick-deck-hint">
+                {roleVisible
+                  ? `بازیکن ${(activePickerIndex ?? 0) + 1} نقش خود را مشاهده کند؛ سپس کارت قفل می‌شود.`
+                  : `بازیکن ${pickedCardIndexes.length + 1} از میان کارت‌های باقی‌مانده یک کارت را انتخاب کند.`}
+              </p>
+
+              {roleVisible && currentAssignment && activeCardIndex !== null && (
+                <motion.div
+                  className="pick-role-reveal"
+                  initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -10 }}
+                >
+                  <motion.button
+                    type="button"
+                    className="role-card-tap-target revealed-role"
+                    onClick={hideAndContinue}
+                    aria-label="پنهان کردن نقش و ادامه انتخاب"
+                    initial={{ opacity: 0, rotateY: 90, scale: 0.95 }}
+                    animate={{ opacity: 1, rotateY: 0, scale: 1 }}
+                    exit={{ opacity: 0, rotateY: -85 }}
+                    transition={{ duration: 0.48 }}
+                  >
+                    <div className="reveal-role-image-frame">
+                      {currentRoleImage ? (
+                        <img className="role-portrait" src={currentRoleImage} alt={currentAssignment.role.nameFa} fetchPriority="high" decoding="async" />
+                      ) : (
+                        <span className="role-card-emblem"><Eye size={30} strokeWidth={1.5} /></span>
+                      )}
+                    </div>
+                    <div className="revealed-role-details">
+                      <strong>{currentAssignment.role.nameFa}</strong>
+                      <span className={`team-pill ${currentAssignment.role.team === "mafia" ? "mafia-pill" : currentAssignment.role.team === "independent" ? "independent-pill" : "citizen-pill"}`}>
+                        {currentAssignment.role.team === "mafia" ? "مافیا" : currentAssignment.role.team === "independent" ? "مستقل" : "شهروند"}
+                      </span>
+                    </div>
+                  </motion.button>
+                  <button className="secondary-button full-button reveal-action" onClick={hideAndContinue}>
+                    <EyeOff size={16} /> {scenario.id === "target" && currentAssignment.role.id === "godfather" ? "پنهان کردن و انتخاب سناریو" : "پنهان کردن نقش و ادامه"}
+                  </button>
+                </motion.div>
+              )}
+
+              <div className="pick-card-grid">
+                {cardOrder.map((assignmentIndex, cardIndex) => {
+                  const isPicked = pickedCardIndexes.includes(cardIndex);
+                  const isActive = activeCardIndex === cardIndex && roleVisible;
+                  return (
+                    <motion.button
+                      key={`pick-card-${cardIndex}`}
+                      type="button"
+                      className={`pick-role-card ${isPicked ? "picked" : isActive ? "active" : ""}`}
+                      onClick={() => chooseRoleCard(cardIndex)}
+                      disabled={isPicked || activeCardIndex !== null || imagesLoading}
+                      aria-label={isPicked
+                        ? `کارت ${cardIndex + 1} قبلاً انتخاب شده است`
+                        : isActive
+                          ? "کارت انتخاب شده"
+                          : `بازیکن ${pickedCardIndexes.length + 1} کارت ${cardIndex + 1} را انتخاب کند`}
+                    >
+                      {isPicked || isActive ? (
+                        <span className="pick-card-status">{isPicked ? "انتخاب شد" : "در حال نمایش"}</span>
+                      ) : (
+                        <>
+                          <img
+                            src={hiddenRoleBackgroundImage || "/fox-icon.svg?v=3"}
+                            alt=""
+                            loading="eager"
+                            decoding="async"
+                          />
+                          <span>انتخاب کارت</span>
+                        </>
+                      )}
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </motion.section>
+          )}
+
           {screen === "choose-scenario" && (
             <motion.section key="choose-scenario" className="flow-panel done-panel" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
               <span className="done-mark"><Shield size={24} /></span>
@@ -336,6 +528,47 @@ export default function ScenarioGame({
           )}
         </AnimatePresence>
       </main>
+
+      <AnimatePresence>
+        {shuffleConfirmOpen && (
+          <motion.div
+            className="shuffle-confirm-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.section
+              className="shuffle-confirm-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="shuffle-confirm-title"
+              initial={{ opacity: 0, y: 12, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.97 }}
+            >
+              <p className="eyebrow">NEW DEAL</p>
+              <h2 id="shuffle-confirm-title">بُر زدن دوباره؟</h2>
+              <p>تمام نقش‌های این دست از ابتدا با ترکیب تازه پخش می‌شوند. نقش‌هایی که قبلاً دیده شده‌اند نیز تغییر می‌کنند.</p>
+              <div className="shuffle-confirm-actions">
+                <button className="secondary-button" type="button" onClick={() => setShuffleConfirmOpen(false)}>
+                  انصراف
+                </button>
+                <button
+                  className="primary-button"
+                  type="button"
+                  onClick={() => {
+                    setShuffleConfirmOpen(false);
+                    void startGame();
+                  }}
+                  disabled={imagesLoading}
+                >
+                  <Shuffle size={15} /> بُر زدن دوباره
+                </button>
+              </div>
+            </motion.section>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
