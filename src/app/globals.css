@@ -3820,3 +3820,16 @@ body {
     transition: none !important;
   }
 }
+
+/* The scenario image is the artwork layer; the dark overlay and labels stay above it. */
+.app-shell .scenario-card > .scenario-card-image {
+  position: absolute;
+  z-index: 0;
+}
+.app-shell .scenario-card::before {
+  z-index: 1;
+}
+.app-shell .scenario-card > :not(.scenario-card-image) {
+  position: relative;
+  z-index: 3;
+}
