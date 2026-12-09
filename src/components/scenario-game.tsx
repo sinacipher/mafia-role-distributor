@@ -269,7 +269,12 @@ export default function ScenarioGame({
 
   return (
     <div className="app-shell">
-      <header className={`topbar topbar-with-back ${screen === "reveal" ? "topbar-with-shuffle" : ""}`}>
+      <motion.header
+        className={`topbar topbar-with-back ${screen === "reveal" ? "topbar-with-shuffle" : ""}`}
+        initial={{ opacity: 0, y: -18, filter: "blur(7px)" }}
+        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        transition={{ type: "spring", stiffness: 125, damping: 22, mass: .9 }}
+      >
         <button className="brand" onClick={returnHome} aria-label="بازگشت به RB Rubazi club">
           <img className="brand-full-logo" src={siteBannerImage || "/brand-full.svg"} alt="روبازی کلاب" fetchPriority="high" decoding="async" />
         </button>
@@ -284,7 +289,7 @@ export default function ScenarioGame({
           </button>
         )}
         <button className="text-button" onClick={returnHome}>بازگشت</button>
-      </header>
+      </motion.header>
 
       <main className="game-main">
         <AnimatePresence mode="wait">
@@ -324,31 +329,48 @@ export default function ScenarioGame({
                   </div>
                 </div>
               )}
-              <div className="distribution-mode-selector">
+              <motion.div
+                className="distribution-mode-selector"
+                layout
+                style={scenarioImage ? {
+                  backgroundImage: `linear-gradient(145deg, rgba(8,9,12,.82), rgba(8,9,12,.76)), url("${scenarioImage}")`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                } : undefined}
+                transition={{ layout: { type: "spring", stiffness: 150, damping: 24, mass: .85 } }}
+              >
                 <p>روش پخش نقش‌ها</p>
                 <div className="distribution-mode-options">
                   <motion.button
                     type="button"
+                    layout
                     className={`distribution-mode-option ${distributionMode === "sequential" ? "selected" : ""}`}
                     onClick={() => setDistributionMode("sequential")}
                     aria-pressed={distributionMode === "sequential"}
                     whileHover={{ y: -4, scale: 1.012 }}
                     whileTap={{ scale: .985 }}
-                    transition={{ duration: .48, ease: [.22, 1, .36, 1] }}
+                    transition={{ type: "spring", stiffness: 210, damping: 24, mass: .75 }}
                   >
+                    {distributionMode === "sequential" && (
+                      <motion.span layoutId="mode-choice-waterline" className="mode-choice-waterline" transition={{ type: "spring", stiffness: 190, damping: 25 }} />
+                    )}
                     <strong>نمایش ردیفی</strong>
                     <span>نمایش یک نقش در هر مرحله؛ روش فعلی.</span>
                   </motion.button>
                   <motion.button
                     type="button"
+                    layout
                     className={`distribution-mode-option ${distributionMode === "player-choice" ? "selected" : ""} ${handoff ? "disabled" : ""}`}
                     onClick={() => setDistributionMode("player-choice")}
                     aria-pressed={distributionMode === "player-choice"}
                     disabled={Boolean(handoff)}
                     whileHover={handoff ? undefined : { y: -4, scale: 1.012 }}
                     whileTap={handoff ? undefined : { scale: .985 }}
-                    transition={{ duration: .48, ease: [.22, 1, .36, 1] }}
+                    transition={{ type: "spring", stiffness: 210, damping: 24, mass: .75 }}
                   >
+                    {distributionMode === "player-choice" && !handoff && (
+                      <motion.span layoutId="mode-choice-waterline" className="mode-choice-waterline" transition={{ type: "spring", stiffness: 190, damping: 25 }} />
+                    )}
                     <strong>با انتخاب بازیکن</strong>
                     <span>همه کارت‌ها دیده می‌شوند و هر بازیکن یکی را انتخاب می‌کند.</span>
                   </motion.button>
@@ -358,7 +380,7 @@ export default function ScenarioGame({
                     برای حفظ نقش پدرخوانده برای همان بازیکن، در این مرحله فقط نمایش ردیفی فعال است.
                   </small>
                 )}
-              </div>
+              </motion.div>
               {error && <p className="inline-error">{error}</p>}
               <button className="primary-button full-button start-distribution-button" onClick={startGame} disabled={imagesLoading}>
                 {imagesLoading ? "در حال آماده‌سازی تصاویر…" : "پخش نقش‌ها"} <ArrowRight size={17} />
