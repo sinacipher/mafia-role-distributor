@@ -11,7 +11,7 @@
   "theme_color": "#0d1015",
   "icons": [
     {
-      "src": "/fox-icon.svg",
+      "src": "/fox-icon.svg?v=3",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
