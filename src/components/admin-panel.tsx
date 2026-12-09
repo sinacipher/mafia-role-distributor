@@ -297,6 +297,13 @@ export default function AdminPanel() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "بارگذاری تصویر انجام نشد.");
       setConfig(result.config as AppContentConfig);
+      if (key === "siteBackgroundImage") {
+        document.body.style.backgroundImage = `linear-gradient(145deg, rgba(8,8,8,.84), rgba(8,8,8,.76)), url("${result.config.siteBackgroundImage}")`;
+        document.body.style.backgroundSize = "cover, cover";
+        document.body.style.backgroundPosition = "center, center";
+        document.body.style.backgroundRepeat = "no-repeat, no-repeat";
+        document.body.style.backgroundAttachment = "fixed, fixed";
+      }
       setNotice(`${BRANDING_LABELS[key]} بارگذاری و منتشر شد.`);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "بارگذاری تصویر انجام نشد.");
@@ -368,6 +375,13 @@ export default function AdminPanel() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "حذف تصویر انجام نشد.");
       setConfig(result.config as AppContentConfig);
+      if (key === "siteBackgroundImage") {
+        document.body.style.backgroundImage = "";
+        document.body.style.backgroundSize = "";
+        document.body.style.backgroundPosition = "";
+        document.body.style.backgroundRepeat = "";
+        document.body.style.backgroundAttachment = "";
+      }
       setNotice(`${BRANDING_LABELS[key]} حذف شد.`);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "حذف تصویر انجام نشد.");
