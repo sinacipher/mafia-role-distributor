@@ -3176,3 +3176,77 @@ body {
   }
   .app-shell .reveal-section:not(.pick-deck-section) > .reveal-action { min-height: 50px; }
 }
+
+
+/* Match the one-at-a-time revealed card face in the all-cards selection flow. */
+.app-shell .pick-role-reveal > .revealed-role {
+  position: relative;
+  display: block;
+  width: min(350px, 48dvh, 100%);
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(230,111,50,.32);
+  border-radius: 26px;
+  background: #101317;
+  box-shadow: 0 20px 48px rgba(0,0,0,.34);
+  text-align: center;
+  transform: none !important;
+}
+.app-shell .pick-role-reveal > .revealed-role .reveal-role-image-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  box-shadow: none;
+}
+.app-shell .pick-role-reveal > .revealed-role .role-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  transform: none;
+}
+.app-shell .pick-role-reveal > .revealed-role .revealed-role-details {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  min-height: 96px;
+  margin: 0;
+  padding: 30px 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  border-radius: 0 0 25px 25px;
+  background: linear-gradient(180deg, transparent 0%, rgba(7,8,10,.74) 44%, rgba(7,8,10,.96) 100%);
+}
+.app-shell .pick-role-reveal > .revealed-role .revealed-role-details > strong {
+  font-size: clamp(22px, 3.6dvh, 34px);
+  line-height: 1.2;
+}
+@media (max-width: 600px) {
+  .app-shell .pick-role-reveal > .revealed-role {
+    width: min(300px, 38dvh, calc(100vw - 52px));
+    border-radius: 20px;
+  }
+  .app-shell .pick-role-reveal > .revealed-role .revealed-role-details {
+    min-height: 78px;
+    padding: 24px 10px 11px;
+    border-radius: 0 0 19px 19px;
+  }
+  .app-shell .pick-role-reveal > .revealed-role .revealed-role-details > strong {
+    font-size: clamp(20px, 3.4dvh, 28px);
+  }
+}
