@@ -139,6 +139,17 @@ export async function readAppConfig(): Promise<AppContentConfig> {
       if (normalized.id === "dentist" && normalized.nameFa !== "دنتیست") {
         normalized = { ...normalized, nameFa: "دنتیست" };
       }
+      if (normalized.id === "mythic") {
+        const concertRole = normalized.roles.find((item) => item.id === "concert");
+        if (concertRole && concertRole.nameFa !== "کانسورت") {
+          normalized = {
+            ...normalized,
+            roles: normalized.roles.map((item) =>
+              item.id === "concert" ? { ...item, nameFa: "کانسورت" } : item,
+            ),
+          };
+        }
+      }
       if (normalized.id === "bazpors") {
         const sourceBazpors = SCENARIOS.find((item) => item.id === "bazpors");
         const missingRoles = sourceBazpors?.roles.filter(
@@ -157,10 +168,21 @@ export async function readAppConfig(): Promise<AppContentConfig> {
     const catalogueNeedsMigration = normalizedScenarios.some(
       (scenario, index) => scenario !== storedConfig.scenarios[index],
     );
-    if (additions.length === 0 && !catalogueNeedsMigration) return storedConfig;
+    const migratedRoleImages = { ...storedConfig.roleImages };
+    const oldConcertImageKey = "concert::کانسرت";
+    const newConcertImageKey = "concert::کانسورت";
+    const roleImageNeedsMigration = Object.prototype.hasOwnProperty.call(migratedRoleImages, oldConcertImageKey);
+    if (roleImageNeedsMigration) {
+      if (!migratedRoleImages[newConcertImageKey]) {
+        migratedRoleImages[newConcertImageKey] = migratedRoleImages[oldConcertImageKey]!;
+      }
+      delete migratedRoleImages[oldConcertImageKey];
+    }
+    if (additions.length === 0 && !catalogueNeedsMigration && !roleImageNeedsMigration) return storedConfig;
 
     const migratedConfig: AppContentConfig = {
       ...storedConfig,
+      roleImages: migratedRoleImages,
       scenarios: [
         ...normalizedScenarios,
         ...additions.map((scenario) => ({
