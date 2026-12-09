@@ -240,6 +240,38 @@ test("secure shuffle preserves every card including duplicates", () => {
   assert.deepEqual(counts(secureShuffle(deck)), counts(deck));
 });
 
+test("mixed-team scenarios are shuffled as one deck, not grouped by team", () => {
+  const scenario = getScenario("dentist")!;
+  const rolesById = new Map(scenario.roles.map((role) => [role.id, role.team]));
+  let state = 0x6d2b79f5;
+  const seededCrypto = {
+    getRandomValues<T extends ArrayBufferView | null>(array: T): T {
+      if (!(array instanceof Uint32Array)) throw new Error("Expected Uint32Array");
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      array[0] = state;
+      return array;
+    },
+  } as Crypto;
+
+  let sawInterleavedTeams = false;
+  const distinctDeals = new Set<string>();
+  for (let deal = 0; deal < 32; deal += 1) {
+    const shuffled = buildGameDeck(scenario, seededCrypto);
+    assert.deepEqual(counts(shuffled), counts(scenario.deck));
+    distinctDeals.add(shuffled.join("|"));
+
+    const teams = shuffled.map((roleId) => rolesById.get(roleId));
+    let teamRuns = 1;
+    for (let index = 1; index < teams.length; index += 1) {
+      if (teams[index] !== teams[index - 1]) teamRuns += 1;
+    }
+    if (teamRuns > 3) sawInterleavedTeams = true;
+  }
+
+  assert.ok(sawInterleavedTeams, "mafia, citizen, and independent roles should be interleaved by whole-deck shuffling");
+  assert.ok(distinctDeals.size > 1, "successive deals should produce different role arrangements");
+});
+
 test("a new deal cannot repeat the previous complete role arrangement", () => {
   const scenario = getScenario("negotiator")!;
   let randomWord = 0;
