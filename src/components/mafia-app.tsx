@@ -8,10 +8,10 @@ import { SCENARIOS, type ScenarioConfig } from "@/lib/scenarios";
 
 const marks = [Fingerprint, Shield, Crosshair, Crown, Shield];
 
-export default function MafiaApp() {
+export default function MafiaApp({ initialSiteBannerImage }: { initialSiteBannerImage: string | null }) {
   const router = useRouter();
   const [scenarios, setScenarios] = useState<ScenarioConfig[]>(SCENARIOS);
-  const [siteBannerImage, setSiteBannerImage] = useState<string | null>(null);
+  const [siteBannerImage, setSiteBannerImage] = useState<string | null>(initialSiteBannerImage);
 
   useEffect(() => {
     let active = true;
@@ -30,7 +30,7 @@ export default function MafiaApp() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="روبازی کلاب"><img className="brand-full-logo" src={siteBannerImage || "/brand-full.svg"} alt="روبازی کلاب" /></a>
+        <a className="brand" href="/" aria-label="روبازی کلاب"><img className="brand-full-logo" src={siteBannerImage || "/brand-full.svg"} alt="روبازی کلاب" fetchPriority="high" decoding="async" /></a>
       </header>
 
       <motion.main

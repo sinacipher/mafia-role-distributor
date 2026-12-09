@@ -7,14 +7,13 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0d1015",
-  "theme_color": "#0d1015",
+  "background_color": "#080808",
+  "theme_color": "#e66f32",
   "icons": [
     {
-      "src": "/fox-icon.svg?v=3",
+      "src": "/api/site-icon?v=5",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

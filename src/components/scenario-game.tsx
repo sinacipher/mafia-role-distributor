@@ -14,7 +14,7 @@ const LAST_DEAL_PREFIX = "naghshyar.last-deal.v1.";
 function createDefaultPlayers(count: number): Player[] {
   return Array.from({ length: count }, (_, index) => ({
     id: `player-${index + 1}`,
-    name: `بازیکن ${index + 1}`,
+    name: "بازیکن",
   }));
 }
 
@@ -51,6 +51,7 @@ export default function ScenarioGame({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [revealOrder, setRevealOrder] = useState<number[]>([]);
   const [roleVisible, setRoleVisible] = useState(false);
+  const [imagesLoading, setImagesLoading] = useState(false);
   const [error, setError] = useState("");
 
   const targetOptions = scenarios.filter((item) =>
@@ -66,6 +67,17 @@ export default function ScenarioGame({
   useEffect(() => {
     setSelectedPlayerCount(scenario.deck.length);
   }, [scenario.id, scenario.deck.length]);
+
+  useEffect(() => {
+    // Warm the hidden card and header logo as soon as the scenario page opens.
+    for (const url of [hiddenRoleBackgroundImage, siteBannerImage]) {
+      if (!url) continue;
+      const image = new window.Image();
+      image.decoding = "async";
+      image.fetchPriority = "high";
+      image.src = url;
+    }
+  }, [hiddenRoleBackgroundImage, siteBannerImage]);
 
   useEffect(() => {
     try {
@@ -98,7 +110,7 @@ export default function ScenarioGame({
     router.push("/");
   }
 
-  function startGame() {
+  async function startGame() {
     try {
       let previousRoleOrder: string[] | undefined;
       const previousRaw = window.localStorage.getItem(LAST_DEAL_PREFIX + scenario.id);
@@ -118,6 +130,25 @@ export default function ScenarioGame({
         globalThis.crypto,
         previousRoleOrder,
       );
+      setImagesLoading(true);
+      const imageUrls = new Set<string>();
+      if (hiddenRoleBackgroundImage) imageUrls.add(hiddenRoleBackgroundImage);
+      if (siteBannerImage) imageUrls.add(siteBannerImage);
+      for (const assignment of nextAssignments) {
+        const imageUrl = roleImages[getRoleImageKey(assignment.role)];
+        if (imageUrl) imageUrls.add(imageUrl);
+      }
+      await Promise.all([...imageUrls].map((url) => new Promise<void>((resolve) => {
+        const image = new window.Image();
+        const finish = () => resolve();
+        image.onload = finish;
+        image.onerror = finish;
+        image.decoding = "async";
+        image.fetchPriority = "high";
+        image.src = url;
+        if (image.complete) finish();
+      })));
+
       window.localStorage.setItem(
         LAST_DEAL_PREFIX + scenario.id,
         JSON.stringify(nextAssignments.map((assignment) => assignment.role.id)),
@@ -130,6 +161,8 @@ export default function ScenarioGame({
       setScreen("reveal");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "توزیع نقش انجام نشد.");
+    } finally {
+      setImagesLoading(false);
     }
   }
 
@@ -178,7 +211,7 @@ export default function ScenarioGame({
     <div className="app-shell">
       <header className="topbar">
         <button className="brand" onClick={returnHome} aria-label="بازگشت به RB Rubazi club">
-          <img className="brand-full-logo" src={siteBannerImage || "/brand-full.svg"} alt="روبازی کلاب" />
+          <img className="brand-full-logo" src={siteBannerImage || "/brand-full.svg"} alt="روبازی کلاب" fetchPriority="high" decoding="async" />
         </button>
         <button className="text-button" onClick={returnHome}>بازگشت</button>
       </header>
@@ -210,7 +243,9 @@ export default function ScenarioGame({
                 </div>
               )}
               {error && <p className="inline-error">{error}</p>}
-              <button className="primary-button full-button start-distribution-button" onClick={startGame}>پخش نقش‌ها <ArrowRight size={17} /></button>
+              <button className="primary-button full-button start-distribution-button" onClick={startGame} disabled={imagesLoading}>
+                {imagesLoading ? "در حال آماده‌سازی تصاویر…" : "پخش نقش‌ها"} <ArrowRight size={17} />
+              </button>
             </motion.section>
           )}
 
@@ -219,15 +254,16 @@ export default function ScenarioGame({
               <div className="progress-header"><span>پخش نقش‌ها</span><strong>{completedCount} / {totalToReveal}</strong></div>
               <div className="progress-track"><motion.div className="progress-fill" animate={{ width: `${progress}%` }} transition={{ duration: 0.3 }} /></div>
               <div className="current-player">
-                <span>نوبت</span>
-                <h2>بازیکن {currentPlayerIndex + 1}</h2>
+                <span>نوبت بازیکن</span>
+                <strong className="current-player-number">{String(currentPlayerIndex + 1).padStart(2, "0")}</strong>
+                <h2>{currentAssignment.playerName}</h2>
               </div>
               <AnimatePresence mode="wait">
                 {roleVisible ? (
                   <motion.div key="role" className="revealed-role" initial={{ opacity: 0, rotateY: 90, scale: 0.95 }} animate={{ opacity: 1, rotateY: 0, scale: 1 }} exit={{ opacity: 0, rotateY: -85 }} transition={{ duration: 0.48 }}>
                     <div className="reveal-role-image-frame">
                       {currentRoleImage ? (
-                        <img className="role-portrait" src={currentRoleImage} alt={currentAssignment.role.nameFa} />
+                        <img className="role-portrait" src={currentRoleImage} alt={currentAssignment.role.nameFa} fetchPriority="high" decoding="async" />
                       ) : (
                         <span className="role-card-emblem"><Eye size={30} strokeWidth={1.5} /></span>
                       )}
@@ -241,7 +277,7 @@ export default function ScenarioGame({
                   </motion.div>
                 ) : (
                   <motion.div key="hidden" className="hidden-role-card" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                    <img className="hidden-role-portrait" src={hiddenRoleBackgroundImage || "/fox-icon.svg?v=3"} alt="پس‌زمینه کارت نقش" />
+                    <img className="hidden-role-portrait" src={hiddenRoleBackgroundImage || "/fox-icon.svg?v=3"} alt="پس‌زمینه کارت نقش" fetchPriority="high" decoding="async" />
                     <div className="hidden-role-copy">
                       <strong>نقش آماده است</strong>
                       <span>بازیکن {currentPlayerIndex + 1} نمایش را انتخاب کند.</span>

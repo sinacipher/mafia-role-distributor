@@ -1,5 +1,9 @@
 import MafiaApp from "@/components/mafia-app";
+import { readAppConfig } from "@/lib/admin-config";
 
-export default function Home() {
-  return <MafiaApp />;
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const config = await readAppConfig();
+  return <MafiaApp initialSiteBannerImage={config.siteBannerImage ?? null} />;
 }
