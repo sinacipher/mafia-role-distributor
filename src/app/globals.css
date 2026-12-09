@@ -1101,7 +1101,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-light); ou
   min-height: 150px;
 }
 .app-shell .topbar .brand {
-  margin-inline-start: auto;
+  margin: 0;
   flex: 0 1 auto;
 }
 .app-shell .topbar .brand-full-logo {
