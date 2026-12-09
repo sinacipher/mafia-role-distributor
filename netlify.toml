@@ -1,0 +1,5 @@
+[[redirects]]
+  from = "/*"
+  to = "https://mafia-role-distributor.vercel.app/:splat"
+  status = 302
+  force = true
