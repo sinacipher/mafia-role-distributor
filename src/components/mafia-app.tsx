@@ -32,7 +32,7 @@ export default function MafiaApp({
             width={440}
             height={248}
             sizes="(max-width: 600px) min(264px, 69.6vw), 270px"
-            quality={60}
+            quality={42}
             loading="eager"
             fetchPriority="auto"
           />
