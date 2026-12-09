@@ -3839,3 +3839,58 @@ body {
   text-decoration: none;
   cursor: pointer;
 }
+
+
+/* Player-choice reveals use the exact same square card stage as sequential reveals. */
+.app-shell .pick-deck-section .pick-role-reveal {
+  width: min(420px, 100%);
+  margin: 8px auto 0;
+}
+.app-shell .pick-deck-section .pick-role-reveal-stage {
+  position: relative;
+  justify-self: center;
+  width: min(420px, 52dvh, 100%);
+  height: min(420px, 52dvh, calc(100vw - 32px));
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  aspect-ratio: 1 / 1;
+  overflow: visible;
+  flex: 0 0 auto;
+  contain: layout paint;
+}
+@media (max-width: 600px) {
+  .app-shell .pick-deck-section .pick-role-reveal {
+    width: min(380px, 100%);
+  }
+  .app-shell .pick-deck-section .pick-role-reveal-stage {
+    width: min(380px, 47dvh, calc(100vw - 30px));
+    height: min(380px, 47dvh, calc(100vw - 30px));
+  }
+}
+@media (max-width: 380px) {
+  .app-shell .pick-deck-section .pick-role-reveal {
+    width: min(350px, 100%);
+  }
+  .app-shell .pick-deck-section .pick-role-reveal-stage {
+    width: min(350px, 43dvh, calc(100vw - 26px));
+    height: min(350px, 43dvh, calc(100vw - 26px));
+  }
+}
+
+/* Preload role artwork at low network priority so the reveal itself feels immediate. */
+.role-image-preload-cache {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 420px;
+  height: 420px;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.role-image-preload-cache img {
+  object-fit: contain;
+}
