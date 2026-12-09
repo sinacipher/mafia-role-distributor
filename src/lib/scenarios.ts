@@ -19,6 +19,8 @@ export interface ScenarioConfig {
 export interface AppContentConfig {
   scenarios: ScenarioConfig[];
   roleImages: Record<string, string>;
+  hiddenRoleBackgroundImage?: string;
+  siteBannerImage?: string;
 }
 
 const role = (id: string, nameFa: string, team: Team): RoleDefinition => ({ id, nameFa, team });

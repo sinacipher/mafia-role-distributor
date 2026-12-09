@@ -9,6 +9,8 @@ export async function GET() {
   return NextResponse.json({
     scenarios: config.scenarios.filter((scenario) => scenario.enabled !== false),
     roleImages: config.roleImages,
+    hiddenRoleBackgroundImage: config.hiddenRoleBackgroundImage,
+    siteBannerImage: config.siteBannerImage,
   }, {
     headers: { "Cache-Control": "no-store, max-age=0" },
   });

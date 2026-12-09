@@ -9,5 +9,13 @@ export default async function ScenarioPage({ params }: { params: Promise<{ slug:
   const config = await readAppConfig();
   const scenario = config.scenarios.find((item) => item.id === slug && item.enabled !== false);
   if (!scenario) notFound();
-  return <ScenarioGame scenario={scenario} scenarios={config.scenarios} roleImages={config.roleImages} />;
+  return (
+    <ScenarioGame
+      scenario={scenario}
+      scenarios={config.scenarios}
+      roleImages={config.roleImages}
+      hiddenRoleBackgroundImage={config.hiddenRoleBackgroundImage}
+      siteBannerImage={config.siteBannerImage}
+    />
+  );
 }

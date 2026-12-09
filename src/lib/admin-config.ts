@@ -101,7 +101,21 @@ export function validateAppConfig(input: unknown): AppContentConfig {
     }
   }
 
-  return { scenarios, roleImages };
+  const hiddenRoleBackgroundImage =
+    typeof source.hiddenRoleBackgroundImage === "string" && source.hiddenRoleBackgroundImage.startsWith("https://")
+      ? source.hiddenRoleBackgroundImage
+      : undefined;
+  const siteBannerImage =
+    typeof source.siteBannerImage === "string" && source.siteBannerImage.startsWith("https://")
+      ? source.siteBannerImage
+      : undefined;
+
+  return {
+    scenarios,
+    roleImages,
+    ...(hiddenRoleBackgroundImage ? { hiddenRoleBackgroundImage } : {}),
+    ...(siteBannerImage ? { siteBannerImage } : {}),
+  };
 }
 
 export async function readAppConfig(): Promise<AppContentConfig> {

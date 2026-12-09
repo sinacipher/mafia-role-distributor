@@ -32,10 +32,14 @@ export default function ScenarioGame({
   scenario,
   scenarios,
   roleImages,
+  hiddenRoleBackgroundImage,
+  siteBannerImage,
 }: {
   scenario: ScenarioConfig;
   scenarios: ScenarioConfig[];
   roleImages: Record<string, string>;
+  hiddenRoleBackgroundImage?: string;
+  siteBannerImage?: string;
 }) {
   const router = useRouter();
   const deckOptions = getScenarioDeckOptions(scenario);
@@ -174,7 +178,7 @@ export default function ScenarioGame({
     <div className="app-shell">
       <header className="topbar">
         <button className="brand" onClick={returnHome} aria-label="بازگشت به RB Rubazi club">
-          <img className="brand-full-logo" src="/brand-full.svg" alt="روبازی کلاب" />
+          <img className="brand-full-logo" src={siteBannerImage || "/brand-full.svg"} alt="روبازی کلاب" />
         </button>
         <button className="text-button" onClick={returnHome}>بازگشت</button>
       </header>
@@ -237,7 +241,7 @@ export default function ScenarioGame({
                   </motion.div>
                 ) : (
                   <motion.div key="hidden" className="hidden-role-card" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                    <img className="hidden-role-portrait" src="/fox-icon.svg?v=3" alt="نشان روبازی کلاب" />
+                    <img className="hidden-role-portrait" src={hiddenRoleBackgroundImage || "/fox-icon.svg?v=3"} alt="پس‌زمینه کارت نقش" />
                     <div className="hidden-role-copy">
                       <strong>نقش آماده است</strong>
                       <span>بازیکن {currentPlayerIndex + 1} نمایش را انتخاب کند.</span>

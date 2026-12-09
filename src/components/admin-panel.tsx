@@ -8,7 +8,14 @@ import {
 } from "lucide-react";
 import { getRoleImageKey, SCENARIOS, type AppContentConfig, type RoleDefinition, type ScenarioConfig } from "@/lib/scenarios";
 
-type Tab = "overview" | "scenarios" | "images";
+type Tab = "overview" | "scenarios" | "images" | "branding";
+
+type BrandingImageKey = "hiddenRoleBackgroundImage" | "siteBannerImage";
+
+const BRANDING_LABELS: Record<BrandingImageKey, string> = {
+  hiddenRoleBackgroundImage: "تصویر پشت کارت‌های مخفی",
+  siteBannerImage: "بنر سربرگ سایت",
+};
 
 type RoleChoice = {
   key: string;
@@ -267,6 +274,53 @@ export default function AdminPanel() {
     }
   }
 
+  async function uploadBrandingImage(key: BrandingImageKey, file: File) {
+    const validPng = file.type === "image/png" || /\.png$/i.test(file.name);
+    const validWebp = file.type === "image/webp" || /\.webp$/i.test(file.name);
+    if (!validPng && !validWebp) {
+      setError("فقط تصویر PNG یا WEBP پذیرفته می‌شود.");
+      return;
+    }
+    if (file.size < 1 || file.size > 4 * 1024 * 1024) {
+      setError("حجم تصویر باید حداکثر ۴ مگابایت باشد.");
+      return;
+    }
+    setUploading(true);
+    setError("");
+    setNotice("");
+    const form = new FormData();
+    form.set("key", key);
+    form.set("file", file);
+    try {
+      const response = await fetch("/api/admin/upload", { method: "POST", body: form });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "بارگذاری تصویر انجام نشد.");
+      setConfig(result.config as AppContentConfig);
+      setNotice(`${BRANDING_LABELS[key]} بارگذاری و منتشر شد.`);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "بارگذاری تصویر انجام نشد.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function removeBrandingImage(key: BrandingImageKey) {
+    setUploading(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch(`/api/admin/upload?key=${encodeURIComponent(key)}`, { method: "DELETE" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "حذف تصویر انجام نشد.");
+      setConfig(result.config as AppContentConfig);
+      setNotice(`${BRANDING_LABELS[key]} حذف شد.`);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "حذف تصویر انجام نشد.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
   async function removeImage() {
     if (!selectedRole) return;
     setUploading(true);
@@ -311,13 +365,14 @@ export default function AdminPanel() {
     <div className="admin-layout">
       <aside className="admin-sidebar">
         <a href="/" className="admin-brand">
-          <img className="admin-brand-logo" src="/brand-full.svg" alt="روبازی کلاب" />
+          <img className="admin-brand-logo" src={config.siteBannerImage || "/brand-full.svg"} alt="روبازی کلاب" />
         </a>
         <div className="admin-sidebar-label">مدیریت مجموعه</div>
         <nav className="admin-nav" aria-label="بخش‌های مدیریت">
           <button className={tab === "overview" ? "active" : ""} onClick={() => setTab("overview")}><LayoutDashboard size={18} />نمای کلی</button>
           <button className={tab === "scenarios" ? "active" : ""} onClick={() => setTab("scenarios")}><Swords size={18} />سناریوها و نقش‌ها</button>
           <button className={tab === "images" ? "active" : ""} onClick={() => setTab("images")}><ImagePlus size={18} />کتابخانه تصاویر</button>
+          <button className={tab === "branding" ? "active" : ""} onClick={() => setTab("branding")}><UploadCloud size={18} />برند و ظاهر</button>
         </nav>
         <div className="admin-sidebar-foot">
           <span className="admin-online-dot" />ذخیره‌سازی ابری فعال
@@ -329,7 +384,7 @@ export default function AdminPanel() {
         <header className="admin-header">
           <div>
             <p className="admin-kicker">RUBAZI CLUB / ADMIN</p>
-            <h1>{tab === "overview" ? "مرکز کنترل" : tab === "scenarios" ? "مدیریت سناریوها" : "کتابخانه تصاویر نقش‌ها"}</h1>
+            <h1>{tab === "overview" ? "مرکز کنترل" : tab === "scenarios" ? "مدیریت سناریوها" : tab === "images" ? "کتابخانه تصاویر نقش‌ها" : "برند و ظاهر سایت"}</h1>
           </div>
           <div className="admin-header-actions">
             <a className="admin-quiet-button" href="/">مشاهده سایت <ArrowLeft size={15} /></a>
@@ -464,6 +519,54 @@ export default function AdminPanel() {
                     </>
                   ) : <div className="admin-empty">نقشی برای مدیریت تصویر وجود ندارد.</div>}
                 </div>
+              </div>
+            </motion.section>
+          )}
+
+          {tab === "branding" && (
+            <motion.section key="branding" className="admin-content" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+              <div className="admin-toolbar image-toolbar">
+                <p>تصویر کارت مخفی و بنر بالای سایت را مستقل از تصاویر نقش‌ها بارگذاری کنید. هر تصویر پس از بارگذاری فوراً ذخیره و در سایت منتشر می‌شود.</p>
+                <span className="admin-image-counter">ذخیره‌سازی خودکار</span>
+              </div>
+              <div className="admin-branding-grid">
+                <section className="admin-branding-card">
+                  <div className="admin-branding-heading">
+                    <span className="admin-kicker">HIDDEN ROLE CARD</span>
+                    <h2>تصویر پشت کارت‌های مخفی</h2>
+                    <p>این تصویر به‌جای لوگوی فعلی، پشت کارت بازیکن و پیش از نمایش نقش قرار می‌گیرد.</p>
+                  </div>
+                  <div className="admin-branding-preview admin-branding-square">
+                    <img src={config.hiddenRoleBackgroundImage || "/fox-icon.svg?v=3"} alt="پیش‌نمایش تصویر پشت کارت" />
+                    <div className="admin-branding-preview-copy"><strong>نقش آماده است</strong><span>بازیکن نمایش را انتخاب کند.</span></div>
+                  </div>
+                  <div className="admin-upload-actions">
+                    <label className="admin-primary-button upload-label">
+                      <UploadCloud size={17} />{uploading ? "در حال بارگذاری…" : "بارگذاری تصویر"}
+                      <input type="file" accept="image/png,.png,image/webp,.webp" disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadBrandingImage("hiddenRoleBackgroundImage", file); event.currentTarget.value = ""; }} />
+                    </label>
+                    {config.hiddenRoleBackgroundImage && <button className="admin-danger-button" onClick={() => void removeBrandingImage("hiddenRoleBackgroundImage")} disabled={uploading}><Trash2 size={15} />بازگشت به پیش‌فرض</button>}
+                  </div>
+                  <div className="admin-image-spec"><strong>استاندارد پیشنهادی</strong><span>PNG یا WEBP · مربع ۱۰۲۴ × ۱۰۲۴ پیکسل · حداکثر ۴ مگابایت · نسبت ۱:۱</span></div>
+                </section>
+                <section className="admin-branding-card">
+                  <div className="admin-branding-heading">
+                    <span className="admin-kicker">SITE BANNER</span>
+                    <h2>بنر سربرگ سایت</h2>
+                    <p>این تصویر جای لوگوی فعلی روبازی را در نوار بالای صفحه اصلی و صفحات سناریو می‌گیرد.</p>
+                  </div>
+                  <div className="admin-branding-preview admin-branding-banner">
+                    <img src={config.siteBannerImage || "/brand-full.svg"} alt="پیش‌نمایش بنر سایت" />
+                  </div>
+                  <div className="admin-upload-actions">
+                    <label className="admin-primary-button upload-label">
+                      <UploadCloud size={17} />{uploading ? "در حال بارگذاری…" : "بارگذاری بنر"}
+                      <input type="file" accept="image/png,.png,image/webp,.webp" disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadBrandingImage("siteBannerImage", file); event.currentTarget.value = ""; }} />
+                    </label>
+                    {config.siteBannerImage && <button className="admin-danger-button" onClick={() => void removeBrandingImage("siteBannerImage")} disabled={uploading}><Trash2 size={15} />بازگشت به پیش‌فرض</button>}
+                  </div>
+                  <div className="admin-image-spec"><strong>استاندارد پیشنهادی</strong><span>PNG یا WEBP · افقی، نسبت حدود ۴:۱ · پیشنهادی ۱۲۰۰ × ۳۰۰ پیکسل · حداکثر ۴ مگابایت</span></div>
+                </section>
               </div>
             </motion.section>
           )}

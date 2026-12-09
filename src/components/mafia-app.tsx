@@ -11,6 +11,7 @@ const marks = [Fingerprint, Shield, Crosshair, Crown, Shield];
 export default function MafiaApp() {
   const router = useRouter();
   const [scenarios, setScenarios] = useState<ScenarioConfig[]>(SCENARIOS);
+  const [siteBannerImage, setSiteBannerImage] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -18,6 +19,7 @@ export default function MafiaApp() {
       .then((response) => response.ok ? response.json() : null)
       .then((result) => {
         if (active && Array.isArray(result?.scenarios)) setScenarios(result.scenarios);
+        if (active && typeof result?.siteBannerImage === "string") setSiteBannerImage(result.siteBannerImage);
       })
       .catch(() => undefined);
     return () => { active = false; };
@@ -28,7 +30,7 @@ export default function MafiaApp() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="روبازی کلاب"><img className="brand-full-logo" src="/brand-full.svg" alt="روبازی کلاب" /></a>
+        <a className="brand" href="/" aria-label="روبازی کلاب"><img className="brand-full-logo" src={siteBannerImage || "/brand-full.svg"} alt="روبازی کلاب" /></a>
       </header>
 
       <motion.main

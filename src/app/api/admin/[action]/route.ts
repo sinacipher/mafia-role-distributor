@@ -76,13 +76,11 @@ export async function POST(request: Request, { params }: RouteContext) {
       const key = form.get("key");
       const file = form.get("file");
       if (typeof key !== "string" || !(file instanceof File)) {
-        return NextResponse.json({ error: "نقش یا فایل انتخاب نشده است." }, { status: 400 });
+        return NextResponse.json({ error: "فایل یا بخش موردنظر انتخاب نشده است." }, { status: 400 });
       }
       if (file.size < 1 || file.size > 4 * 1024 * 1024) {
         return NextResponse.json({ error: "حجم تصویر باید حداکثر ۴ مگابایت باشد." }, { status: 400 });
       }
-
-      // Detect the real image format from its file signature; do not trust the client MIME type.
       const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
       const isPng =
         header.length >= 8 &&
@@ -92,28 +90,34 @@ export async function POST(request: Request, { params }: RouteContext) {
         header.length >= 12 &&
         header[0] === 0x52 && header[1] === 0x49 && header[2] === 0x46 && header[3] === 0x46 &&
         header[8] === 0x57 && header[9] === 0x45 && header[10] === 0x42 && header[11] === 0x50;
-
       if (!isPng && !isWebp) {
         return NextResponse.json({ error: "فقط فایل تصویری معتبر با فرمت PNG یا WEBP پذیرفته می‌شود." }, { status: 400 });
       }
-
       const imageExtension = isWebp ? "webp" : "png";
       const imageContentType = isWebp ? "image/webp" : "image/png";
-
+      const isBrandingKey = key === "hiddenRoleBackgroundImage" || key === "siteBannerImage";
       const config = await readAppConfig();
-      const validKeys = new Set(config.scenarios.flatMap((scenario) => scenario.roles.map(getRoleImageKey)));
-      if (!validKeys.has(key)) return NextResponse.json({ error: "نقش انتخاب‌شده دیگر وجود ندارد." }, { status: 400 });
-
-      const oldUrl = config.roleImages[key];
+      const validRoleKeys = new Set(config.scenarios.flatMap((scenario) => scenario.roles.map(getRoleImageKey)));
+      if (!isBrandingKey && !validRoleKeys.has(key)) {
+        return NextResponse.json({ error: "بخش انتخاب‌شده معتبر نیست." }, { status: 400 });
+      }
+      const oldUrl = isBrandingKey
+        ? config[key as "hiddenRoleBackgroundImage" | "siteBannerImage"]
+        : config.roleImages[key];
       const digest = createHash("sha256").update(key).digest("hex").slice(0, 20);
-      const blob = await put(`role-images/${digest}.${imageExtension}`, file, {
+      const blobPath = isBrandingKey
+        ? `branding/${key === "hiddenRoleBackgroundImage" ? "hidden-role-background" : "site-banner"}.${imageExtension}`
+        : `role-images/${digest}.${imageExtension}`;
+      const blob = await put(blobPath, file, {
         access: "public",
         addRandomSuffix: true,
         contentType: imageContentType,
         cacheControlMaxAge: 31536000,
       });
       try {
-        config.roleImages[key] = blob.url;
+        if (key === "hiddenRoleBackgroundImage") config.hiddenRoleBackgroundImage = blob.url;
+        else if (key === "siteBannerImage") config.siteBannerImage = blob.url;
+        else config.roleImages[key] = blob.url;
         const saved = await writeAppConfig(config);
         await deleteOldRoleImage(oldUrl);
         return NextResponse.json({ ok: true, config: saved, url: blob.url });
@@ -132,14 +136,20 @@ export async function DELETE(request: Request, { params }: RouteContext) {
   const { action } = await params;
   if (action !== "upload") return NextResponse.json({ error: "Not found" }, { status: 404 });
   if (!(await isAdminAuthenticated())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
   const key = new URL(request.url).searchParams.get("key");
-  if (!key) return NextResponse.json({ error: "نقش انتخاب نشده است." }, { status: 400 });
+  if (!key) return NextResponse.json({ error: "بخش موردنظر انتخاب نشده است." }, { status: 400 });
   const config = await readAppConfig();
-  const validKeys = new Set(config.scenarios.flatMap((scenario) => scenario.roles.map(getRoleImageKey)));
-  if (!validKeys.has(key)) return NextResponse.json({ error: "نقش انتخاب‌شده دیگر وجود ندارد." }, { status: 400 });
-  const oldUrl = config.roleImages[key];
-  delete config.roleImages[key];
+  const isBrandingKey = key === "hiddenRoleBackgroundImage" || key === "siteBannerImage";
+  const validRoleKeys = new Set(config.scenarios.flatMap((scenario) => scenario.roles.map(getRoleImageKey)));
+  if (!isBrandingKey && !validRoleKeys.has(key)) {
+    return NextResponse.json({ error: "بخش انتخاب‌شده معتبر نیست." }, { status: 400 });
+  }
+  const oldUrl = isBrandingKey
+    ? config[key as "hiddenRoleBackgroundImage" | "siteBannerImage"]
+    : config.roleImages[key];
+  if (key === "hiddenRoleBackgroundImage") delete config.hiddenRoleBackgroundImage;
+  else if (key === "siteBannerImage") delete config.siteBannerImage;
+  else delete config.roleImages[key];
   try {
     const saved = await writeAppConfig(config);
     await deleteOldRoleImage(oldUrl);
