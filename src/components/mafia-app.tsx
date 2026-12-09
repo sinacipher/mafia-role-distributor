@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { ArrowUpLeft, Crown, Crosshair, Fingerprint, Shield } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { SCENARIOS, type ScenarioConfig } from "@/lib/scenarios";
+import type { ScenarioConfig } from "@/lib/scenarios";
 
 const marks = [Fingerprint, Shield, Crosshair, Crown, Shield];
 
@@ -20,7 +20,6 @@ export default function MafiaApp({
   const scenarios = initialScenarios;
   const scenarioImages = initialScenarioImages;
   const siteBannerImage = initialSiteBannerImage;
-
 
 
   const visibleScenarios = scenarios.filter((scenario) => scenario.enabled !== false);
