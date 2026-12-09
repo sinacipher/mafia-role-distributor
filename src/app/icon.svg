@@ -1,1 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><image href="/fox-icon.svg" width="512" height="512" preserveAspectRatio="xMidYMid meet"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+<title id="title">Rubazi Club RB Fox</title>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#151a20"/><stop offset="1" stop-color="#090c10"/></linearGradient>
+  <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9b20"/><stop offset=".48" stop-color="#ff6512"/><stop offset="1" stop-color="#e83c16"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff9b27"/><stop offset="1" stop-color="#f04b19"/></linearGradient>
+  <linearGradient id="white" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" /><stop offset="1" stop-color="#dfe4e8"/></linearGradient>
+  <linearGradient id="shadow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#26303a"/><stop offset="1" stop-color="#0e1218"/></linearGradient>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<path d="M66 206 91 166 75 84 164 116 222 160 256 154 290 160 348 116 437 84 421 166 446 206 466 281 422 309 399 372 331 416 256 480 181 416 113 372 90 309 46 281Z" fill="#05080c" opacity=".8" filter="url(#soft)"/>
+<path d="M72 218 88 164 78 78 166 117 221 160 256 151 291 160 346 117 434 78 424 164 440 218 469 281 423 309 402 371 333 420 256 480 179 420 110 371 89 309 43 281Z" fill="#11161c" stroke="url(#orange)" stroke-width="13" stroke-linejoin="round"/>
+<!-- ears and outer fur silhouette -->
+<path d="M117 245Q91 180 104 104L115 54 151 74 223 139Q256 122 289 139L361 74 397 54 408 104Q421 180 395 245L439 286 406 318 387 361Q347 400 256 446Q165 400 125 361L106 318 73 286Z" fill="url(#orange)" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>
+<!-- dark ear insets -->
+<path d="M119 91 147 106 209 165 195 236 145 258 115 207 110 151Z" fill="#10151b" stroke="#dce2e7" stroke-width="8" stroke-linejoin="round"/>
+<path d="M393 91 365 106 303 165 317 236 367 258 397 207 402 151Z" fill="#10151b" stroke="#dce2e7" stroke-width="8" stroke-linejoin="round"/>
+<path d="m140 119 48 48-30-10 21 32-35-15 16 32-30-18-8-52Z" fill="#f3f5f6"/>
+<path d="m372 119-48 48 30-10-21 32 35-15-16 32 30-18 8-52Z" fill="#f3f5f6"/>
+<!-- forehead / face -->
+<path d="M132 250Q132 192 179 170L230 148 256 160 282 148 333 170Q380 192 380 250L415 292 382 315 365 355Q320 381 256 405Q192 381 147 355L130 315 97 292Z" fill="url(#orange)"/>
+<path d="M256 161 256 372Q214 359 184 331L154 279Q161 221 208 193Z" fill="#ff7c18" opacity=".5"/>
+<path d="M256 161 256 372Q298 359 328 331L358 279Q351 221 304 193Z" fill="#e94a13" opacity=".38"/>
+<!-- brow fur -->
+<path d="M145 245Q181 199 224 220L250 251 227 277Q183 253 150 280L128 267Z" fill="#c93413"/>
+<path d="M367 245Q331 199 288 220L262 251 285 277Q329 253 362 280L384 267Z" fill="#c93413"/>
+<!-- eyes -->
+<path d="M154 258Q192 226 232 257L249 277Q211 302 173 280Z" fill="#11161b" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M358 258Q320 226 280 257L263 277Q301 302 339 280Z" fill="#11161b" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M177 261Q199 246 222 264L211 278Q192 280 177 261Z" fill="#ffbb51"/>
+<path d="M335 261Q313 246 290 264L301 278Q320 280 335 261Z" fill="#ffbb51"/>
+<ellipse cx="204" cy="266" rx="6" ry="12" fill="#080b0f"/><ellipse cx="308" cy="266" rx="6" ry="12" fill="#080b0f"/>
+<!-- white cheeks -->
+<path d="M145 289Q104 298 104 327L133 330 115 350 159 343 174 365Q205 363 225 341L238 312Q192 278 145 289Z" fill="url(#white)"/>
+<path d="M367 289Q408 298 408 327L379 330 397 350 353 343 338 365Q307 363 287 341L274 312Q320 278 367 289Z" fill="url(#white)"/>
+<path d="M117 321 145 328 126 340 161 336 177 354 151 349Z" fill="#aeb7c0"/>
+<path d="M395 321 367 328 386 340 351 336 335 354 361 349Z" fill="#aeb7c0"/>
+<!-- muzzle -->
+<path d="M206 322Q231 302 256 309Q281 302 306 322L295 359Q278 381 256 382Q234 381 217 359Z" fill="#f8f8f5"/>
+<path d="M224 332Q239 317 256 322Q273 317 288 332Q280 351 256 354Q232 351 224 332Z" fill="#13191f"/>
+<ellipse cx="256" cy="334" rx="22" ry="12" fill="#090d12"/>
+<path d="M256 352v20M238 367Q256 384 274 367" fill="none" stroke="#303941" stroke-width="7" stroke-linecap="round"/>
+<!-- lower chest fur, partly behind wordmark -->
+<path d="M180 372Q206 391 229 394L256 430 283 394Q306 391 332 372L321 408 256 465 191 408Z" fill="url(#white)" stroke="#252d35" stroke-width="5" stroke-linejoin="round"/>
+<!-- RB monogram -->
+<path d="M75 366 430 366 451 391 431 461 91 461 62 429Z" fill="#070a0e" stroke="#fff" stroke-width="11" stroke-linejoin="round"/>
+<text x="256" y="454" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="128" font-weight="900" font-style="italic" letter-spacing="-8" fill="url(#gold)" stroke="#11161c" stroke-width="19" paint-order="stroke fill">RB</text>
+<text x="256" y="454" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="128" font-weight="900" font-style="italic" letter-spacing="-8" fill="url(#gold)" stroke="#fff" stroke-width="6" paint-order="stroke fill">RB</text>
+</svg>
