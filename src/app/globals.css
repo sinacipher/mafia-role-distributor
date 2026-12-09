@@ -988,3 +988,96 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-light); ou
   .reveal-action { min-height: 65px; font-size: 14px; }
   .revealed-role-details > strong { font-size: clamp(34px, 8vw, 39px); }
 }
+
+
+/* Distribution method selection */
+.distribution-mode-selector { margin-top: 25px; text-align: right; }
+.distribution-mode-selector > p { margin: 0 0 10px; color: var(--muted); font-size: 11px; }
+.distribution-mode-options { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.distribution-mode-option {
+  min-width: 0;
+  min-height: 112px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 9px;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: rgba(255,255,255,.025);
+  text-align: right;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+.distribution-mode-option:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--border-strong); }
+.distribution-mode-option.selected { border-color: rgba(230,111,50,.58); background: rgba(230,111,50,.09); box-shadow: inset 0 0 0 1px rgba(230,111,50,.12); }
+.distribution-mode-option strong { color: var(--gold-light); font-size: 13px; }
+.distribution-mode-option span { color: var(--muted); font-size: 10px; line-height: 1.8; }
+.distribution-mode-option.disabled { cursor: not-allowed; }
+.distribution-mode-note { display: block; margin-top: 9px; color: #d9b58f; font-size: 9px; line-height: 1.8; }
+
+/* Player-choice deck */
+.pick-deck-section { width: min(670px, 100%); }
+.pick-deck-hint { margin: 14px 0 0; color: var(--muted); font-size: 11px; line-height: 1.9; text-align: center; }
+.pick-card-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; margin: 19px auto 0; }
+.pick-role-card {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #fffaf6;
+  border: 1px solid rgba(230,111,50,.28);
+  border-radius: 15px;
+  background: linear-gradient(145deg,#26211e,#111315);
+  box-shadow: 0 11px 28px rgba(0,0,0,.23);
+  transition: transform .18s ease, border-color .18s ease, opacity .18s ease, filter .18s ease;
+}
+.pick-role-card:not(:disabled):hover { transform: translateY(-3px); border-color: var(--gold-light); }
+.pick-role-card:disabled { opacity: 1; }
+.pick-role-card:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+.pick-role-card > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.pick-role-card::after { position: absolute; inset: 35% 0 0; content: ""; background: linear-gradient(180deg,transparent,rgba(8,8,8,.82)); }
+.pick-role-card > span { position: absolute; z-index: 1; right: 3px; bottom: 9px; left: 3px; color: #fffaf6; font-size: 10px; font-weight: 800; text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,.9); }
+.pick-role-card.active { border: 2px solid var(--gold-light); box-shadow: 0 0 0 3px rgba(230,111,50,.13),0 12px 30px rgba(0,0,0,.28); }
+.pick-role-card.picked { opacity: .48; filter: grayscale(.8); border-color: rgba(255,255,255,.12); }
+.pick-role-card.picked::after { inset: 0; background: rgba(8,8,8,.5); }
+.pick-card-status { inset: 0; display: grid; place-items: center; padding: 8px; }
+.pick-role-card > .pick-card-status { bottom: 0; }
+.pick-role-card.picked > .pick-card-status { color: #e7d6cb; }
+.pick-role-reveal { width: min(460px,100%); margin: 14px auto 0; }
+.pick-role-reveal .revealed-role { margin-top: 0; }
+.pick-role-reveal .reveal-action { margin-top: 12px; }
+
+/* In-app shuffle confirmation */
+.shuffle-again-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; color: var(--gold-light); border: 1px solid rgba(230,111,50,.22); border-radius: 13px; background: rgba(230,111,50,.055); white-space: nowrap; }
+.shuffle-again-button:hover:not(:disabled) { color: #fff; border-color: var(--border-strong); background: rgba(230,111,50,.13); }
+.topbar-with-shuffle { gap: 12px; }
+.shuffle-confirm-backdrop { position: fixed; z-index: 60; inset: 0; padding: 20px; display: grid; place-items: center; background: rgba(0,0,0,.76); backdrop-filter: blur(9px); }
+.shuffle-confirm-dialog { width: min(440px,100%); padding: 27px; color: var(--text); border: 1px solid rgba(230,111,50,.28); border-radius: 22px; background: linear-gradient(145deg,#211915,#101113 76%); box-shadow: 0 28px 90px rgba(0,0,0,.55); text-align: right; }
+.shuffle-confirm-dialog .eyebrow { margin-bottom: 8px; }
+.shuffle-confirm-dialog h2 { margin: 0; font-size: 21px; }
+.shuffle-confirm-dialog > p:not(.eyebrow) { margin: 12px 0 0; color: var(--muted); font-size: 11px; line-height: 2; }
+.shuffle-confirm-actions { display: flex; gap: 9px; margin-top: 20px; }
+.shuffle-confirm-actions button { min-height: 48px; flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 13px; font-size: 11px; }
+
+@media (max-width: 600px) {
+  .distribution-mode-options { grid-template-columns: 1fr; gap: 8px; }
+  .distribution-mode-option { min-height: 77px; padding: 12px 13px; gap: 5px; }
+  .distribution-mode-option strong { font-size: 12px; }
+  .distribution-mode-option span { font-size: 9px; }
+  .pick-deck-section { width: 100%; }
+  .pick-card-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+  .pick-role-card { border-radius: 12px; }
+  .pick-role-card > span { bottom: 7px; font-size: 9px; }
+  .topbar-with-shuffle { gap: 6px; }
+  .topbar-with-shuffle .brand { min-width: 0; flex: 1 1 auto; }
+  .topbar-with-shuffle .brand-full-logo { width: min(150px,38vw); max-height: 68px; }
+  .topbar-with-shuffle .shuffle-again-button,
+  .topbar-with-shuffle > .text-button { min-height: 43px; padding-inline: 8px; gap: 4px; font-size: 9px; }
+  .topbar-with-shuffle .shuffle-again-button svg { width: 13px; height: 13px; }
+  .shuffle-confirm-dialog { padding: 23px 19px; }
+}
