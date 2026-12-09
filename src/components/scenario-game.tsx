@@ -320,7 +320,7 @@ export default function ScenarioGame({
           </button>
         )}
         <button className="text-button" onClick={returnHome}>بازگشت</button>
-      </m.header>
+      </header>
 
       {roleImagePreloadSources.length > 0 && (
         <div className="role-image-preload-cache" aria-hidden="true">
@@ -388,7 +388,7 @@ export default function ScenarioGame({
                     )}
                     <strong>نمایش ردیفی</strong>
                     <span>نمایش یک نقش در هر مرحله؛ روش فعلی.</span>
-                  </m.button>
+                  </button>
                   <button type="button" layout
                      className={`distribution-mode-option ${distributionMode === "player-choice" ? "selected" : ""}`} onClick={() => setDistributionMode("player-choice")} aria-pressed={distributionMode === "player-choice"}>
                     {distributionMode === "player-choice" && (
@@ -396,14 +396,14 @@ export default function ScenarioGame({
                     )}
                     <strong>با انتخاب بازیکن</strong>
                     <span>همه کارت‌ها دیده می‌شوند و هر بازیکن یکی را انتخاب می‌کند.</span>
-                  </m.button>
+                  </button>
                 </div>
-              </m.div>
+              </div>
               {error && <p className="inline-error">{error}</p>}
               <button className="primary-button full-button start-distribution-button" onClick={startGame} disabled={imagesLoading}>
                 {imagesLoading ? "در حال آماده‌سازی تصاویر…" : "پخش نقش‌ها"} <ArrowRight size={17} />
               </button>
-            </m.section>
+            </section>
           )}
 
           {screen === "reveal" && distributionMode === "sequential" && currentAssignment && currentPlayerIndex !== undefined && (
@@ -433,7 +433,7 @@ export default function ScenarioGame({
                             alt={currentAssignment.role.nameFa}
                             fill
                             sizes="330px"
-                            quality={42}
+                            quality={52}
                             loading="eager"
                             fetchPriority="high"
                           />
@@ -455,7 +455,7 @@ export default function ScenarioGame({
                         src={hiddenRoleBackgroundImage || "/fox-icon.svg?v=3"}
                         alt=""
                         fill
-                        sizes="(max-width: 600px) 90vw, 420px"
+                        sizes="330px"
                         quality={45}
                         loading="eager"
                       />
@@ -474,7 +474,7 @@ export default function ScenarioGame({
                   <EyeOff size={16} /> {scenario.id === "target" && currentAssignment.role.id === "godfather" ? "پنهان کردن و انتخاب سناریو" : currentIndex === totalToReveal - 1 ? "پنهان کردن و پایان" : "پنهان کردن و نفر بعد"}
                 </button>
               )}
-            </m.section>
+            </section>
           )}
 
           {screen === "reveal" && distributionMode === "player-choice" && assignments && (
@@ -506,8 +506,8 @@ export default function ScenarioGame({
                             src={currentRoleImage}
                             alt={currentAssignment.role.nameFa}
                             fill
-                            sizes="(max-width: 600px) 90vw, 420px"
-                            quality={60}
+                            sizes="330px"
+                            quality={52}
                             loading="eager"
                             fetchPriority="high"
                           />
@@ -521,12 +521,12 @@ export default function ScenarioGame({
                         {currentAssignment.role.team === "mafia" ? "مافیا" : currentAssignment.role.team === "independent" ? "مستقل" : "شهروند"}
                       </span>
                     </div>
-                    </m.button>
+                    </button>
                   </div>
                   <button className="secondary-button full-button reveal-action" onClick={hideAndContinue}>
                     <EyeOff size={16} /> {scenario.id === "target" && currentAssignment.role.id === "godfather" ? "پنهان کردن و انتخاب سناریو" : "پنهان کردن نقش و ادامه"}
                   </button>
-                </m.div>
+                </div>
               )}
 
               {!roleVisible && (
@@ -555,7 +555,7 @@ export default function ScenarioGame({
                           <span>انتخاب کارت</span>
                         </>
                       )}
-                    </m.button>
+                    </button>
                   );
                   })}
                 </div>
@@ -577,7 +577,7 @@ export default function ScenarioGame({
                 ))}
                 {targetOptions.length === 0 && <p className="inline-error">سناریوی فعالی با نقش گادفادر برای انتقال وجود ندارد.</p>}
               </div>
-            </m.section>
+            </section>
           )}
 
           {screen === "done" && (
@@ -586,7 +586,7 @@ export default function ScenarioGame({
               <h1>پخش نقش‌ها تمام شد</h1>
               <button className="primary-button full-button" onClick={returnHome}>بازگشت به سناریوها <ArrowRight size={16} /></button>
               <button className="secondary-button full-button" onClick={restart}>{handoff ? "شروع دوباره تارگت" : "پخش دوباره"}</button>
-            </m.section>
+            </section>
           )}
         </div>
       </main>
@@ -614,8 +614,8 @@ export default function ScenarioGame({
                   <Shuffle size={15} /> بُر زدن دوباره
                 </button>
               </div>
-            </m.section>
-          </m.div>
+            </section>
+          </div>
         )}
       </>
 
@@ -663,8 +663,8 @@ export default function ScenarioGame({
               >
                 بستن
               </button>
-            </m.section>
-          </m.div>
+            </section>
+          </div>
         )}
       </>
       </div>
