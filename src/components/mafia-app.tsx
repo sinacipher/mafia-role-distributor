@@ -45,18 +45,18 @@ export default function MafiaApp({
     <div className="app-shell">
       <motion.header
         className="topbar topbar-home"
-        initial={{ opacity: 0, y: -22, filter: "blur(8px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        transition={{ type: "spring", stiffness: 190, damping: 27, mass: .65 }}
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: .18, ease: [.22, 1, .36, 1] }}
       >
         <a className="brand" href="/" aria-label="روبازی کلاب"><img className="brand-full-logo" src={siteBannerImage || "/brand-full.svg"} alt="روبازی کلاب" fetchPriority="high" decoding="async" /></a>
       </motion.header>
 
       <motion.main
         className="home-main"
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: .24, ease: [.22, 1, .36, 1] }}
+        transition={{ duration: .18, ease: [.22, 1, .36, 1] }}
       >
         <section className="home-heading">
           <p className="eyebrow">RUBAZI CLUB</p>
@@ -74,15 +74,15 @@ export default function MafiaApp({
                 type="button"
                 className={`scenario-card ${target ? "scenario-card-target" : ""}`}
                 onClick={() => router.push(`/scenario/${scenario.id}`)}
-                initial={{ opacity: 0, y: 30, scale: .965, filter: "blur(7px)" }}
-                animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+                initial={{ opacity: 0, y: 14, scale: .99 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
                 whileHover={{ y: -6, scale: 1.018 }}
                 whileTap={{ scale: .975 }}
                 transition={{
-                  delay: index * .018,
-                  duration: .28,
+                  delay: index * .012,
+                  duration: .18,
                   ease: [.22, 1, .36, 1],
-                  layout: { duration: .62, ease: [.22, 1, .36, 1] },
+                  layout: { duration: .2, ease: [.22, 1, .36, 1] },
                 }}
                 aria-label={`انتخاب سناریوی ${scenario.nameFa}`}
                 style={scenarioImages[scenario.id] ? {
