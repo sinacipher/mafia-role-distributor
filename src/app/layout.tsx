@@ -29,8 +29,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               src={config.siteBackgroundImage}
               alt=""
               fill
-              sizes="100vw"
-              quality={48}
+              sizes="(max-width: 600px) 420px, 100vw"
+              quality={42}
               loading="lazy"
               fetchPriority="low"
             />
