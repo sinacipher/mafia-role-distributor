@@ -118,6 +118,14 @@ export default function ScenarioGame({
     : Math.min(totalToReveal, currentIndex + (roleVisible ? 1 : 0));
   const progress = totalToReveal > 0 ? (completedCount / totalToReveal) * 100 : 0;
   const currentRoleImage = currentAssignment ? roleImages[getRoleImageKey(currentAssignment.role)] : undefined;
+  // Warm every assigned role image in the browser cache before players reveal them.
+  const roleImagePreloadSources = assignments
+    ? Array.from(new Set(
+        assignments
+          .map((assignment) => roleImages[getRoleImageKey(assignment.role)])
+          .filter((image): image is string => Boolean(image)),
+      ))
+    : [];
   // Preserve the actual opening order: player-choice follows card-pick order,
   // while sequential mode follows the randomized reveal queue.
   const openedRoleSequence: Assignment[] = assignments
@@ -307,6 +315,23 @@ export default function ScenarioGame({
         <button className="text-button" onClick={returnHome}>بازگشت</button>
       </motion.header>
 
+      {roleImagePreloadSources.length > 0 && (
+        <div className="role-image-preload-cache" aria-hidden="true">
+          {roleImagePreloadSources.map((src) => (
+            <Image
+              key={src}
+              src={src}
+              alt=""
+              fill
+              sizes="(max-width: 600px) 90vw, 420px"
+              quality={68}
+              loading="eager"
+              fetchPriority="low"
+            />
+          ))}
+        </div>
+      )}
+
       <main className="game-main">
         <AnimatePresence mode="popLayout">
           {screen === "start" && (
@@ -495,9 +520,10 @@ export default function ScenarioGame({
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.2, ease: [.22, 1, .36, 1] }}
                 >
-                  <motion.button
-                    type="button"
-                    className="role-card-tap-target revealed-role"
+                  <div className="sequential-card-stage pick-role-reveal-stage">
+                    <motion.button
+                      type="button"
+                      className="role-card-tap-target sequential-role-card revealed-role"
                     onClick={hideAndContinue}
                     aria-label="پنهان کردن نقش و ادامه انتخاب"
                     initial={{ opacity: 0 }}
@@ -527,7 +553,8 @@ export default function ScenarioGame({
                         {currentAssignment.role.team === "mafia" ? "مافیا" : currentAssignment.role.team === "independent" ? "مستقل" : "شهروند"}
                       </span>
                     </div>
-                  </motion.button>
+                    </motion.button>
+                  </div>
                   <button className="secondary-button full-button reveal-action" onClick={hideAndContinue}>
                     <EyeOff size={16} /> {scenario.id === "target" && currentAssignment.role.id === "godfather" ? "پنهان کردن و انتخاب سناریو" : "پنهان کردن نقش و ادامه"}
                   </button>
