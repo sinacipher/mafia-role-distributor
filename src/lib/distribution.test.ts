@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildGameDeck, createAssignments, secureRandomInt, secureShuffle, validateScenario } from "./distribution.ts";
-import { SCENARIOS, TARGET_DECK, getScenario } from "./scenarios.ts";
+import { SCENARIOS, TARGET_DECK, getScenario, getScenarioDeckOptions } from "./scenarios.ts";
 
 const players = Array.from({ length: 10 }, (_, index) => ({
   id: `player-${index + 1}`,
@@ -52,12 +52,33 @@ test("Negotiator uses the exact requested Persian role names and deck", () => {
 test("Bazpors uses the exact requested Persian role names and deck", () => {
   const scenario = getScenario("bazpors")!;
   assert.deepEqual(scenario.roles.map((item) => item.nameFa), [
-    "کارآگاه", "پزشک", "محقق", "رویین‌تن", "بازپرس", "شهروند ساده",
+    "کارآگاه", "پزشک", "محقق", "رویین‌تن", "بازپرس", "شهروند ساده", "مافیا ساده", "اسنایپر",
     "رئیس مافیا", "ناتو", "شیاد",
   ]);
   assert.deepEqual(counts(scenario.deck), {
     godfather: 1, nato: 1, shayad: 1, detective: 1, doctor: 1,
     researcher: 1, bazpors: 1, roointan: 1, "simple-citizen": 2,
+  });
+});
+
+test("Bazpors offers the exact 10, 12 and 13-player role combinations", () => {
+  const scenario = getScenario("bazpors")!;
+  const options = getScenarioDeckOptions(scenario);
+  assert.deepEqual(options.map((option) => option.playerCount), [10, 12, 13]);
+  assert.equal(options[0]!.detail, "ترکیب فعلی");
+  assert.deepEqual(counts(options[0]!.deck), {
+    godfather: 1, nato: 1, shayad: 1, detective: 1, doctor: 1,
+    researcher: 1, bazpors: 1, roointan: 1, "simple-citizen": 2,
+  });
+  assert.deepEqual(counts(options[1]!.deck), {
+    godfather: 1, nato: 1, shayad: 1, detective: 1, doctor: 1,
+    researcher: 1, bazpors: 1, roointan: 1, "simple-citizen": 2,
+    "simple-mafia": 1, sniper: 1,
+  });
+  assert.deepEqual(counts(options[2]!.deck), {
+    godfather: 1, nato: 1, shayad: 1, detective: 1, doctor: 1,
+    researcher: 1, bazpors: 1, roointan: 1, "simple-citizen": 3,
+    "simple-mafia": 1, sniper: 1,
   });
 });
 
