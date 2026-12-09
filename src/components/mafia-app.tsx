@@ -47,7 +47,7 @@ export default function MafiaApp({
         className="topbar topbar-home"
         initial={{ opacity: 0, y: -22, filter: "blur(8px)" }}
         animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        transition={{ type: "spring", stiffness: 120, damping: 22, mass: .9 }}
+        transition={{ type: "spring", stiffness: 190, damping: 27, mass: .65 }}
       >
         <a className="brand" href="/" aria-label="روبازی کلاب"><img className="brand-full-logo" src={siteBannerImage || "/brand-full.svg"} alt="روبازی کلاب" fetchPriority="high" decoding="async" /></a>
       </motion.header>
