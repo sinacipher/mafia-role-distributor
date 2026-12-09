@@ -65,12 +65,19 @@ export function validateScenario(scenario: ScenarioConfig): void {
   for (const roleId of scenario.deck) {
     if (!rolesById.has(roleId)) throw new Error(`${scenario.nameFa}: نقش تعریف‌نشده در ترکیب وجود دارد (${roleId}).`);
   }
+  if (scenario.id === "target") {
+    const godfatherCount = scenario.deck.filter((id) => id === "godfather").length;
+    const citizenCount = scenario.deck.filter((id) => id === "simple-citizen").length;
+    if (scenario.deck.length !== 10 || godfatherCount !== 1 || citizenCount !== 9) {
+      throw new Error("تارگت باید دقیقاً ۱ پدرخوانده و ۹ شهروند ساده داشته باشد.");
+    }
+  }
 }
 
 /**
- * Returns cards aligned to player indexes. In Target mode the Godfather is
- * pinned to the randomly selected player slot; the other nine cards are
- * freshly shuffled for the remaining slots.
+ * Returns cards aligned to player indexes. For a Target handoff, the
+ * Godfather is pinned to the selected player slot while every other card is
+ * freshly shuffled across the remaining slots.
  */
 export function buildGameDeck(
   scenario: ScenarioConfig,
