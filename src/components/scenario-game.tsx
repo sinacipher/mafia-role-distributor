@@ -82,18 +82,9 @@ export default function ScenarioGame({
   }, [scenario.id, scenario.deck.length]);
 
   useEffect(() => {
-    // Prefetch destinations so Back and Target handoffs do not wait for a cold route.
+    // Keep the return route warm without downloading every scenario and image.
     router.prefetch("/");
-    for (const item of scenarios) {
-      if (item.enabled !== false) router.prefetch("/scenario/" + item.id);
-    }
-    for (const url of [hiddenRoleBackgroundImage, siteBannerImage, scenarioImage]) {
-      if (!url) continue;
-      const image = new window.Image();
-      image.decoding = "async";
-      image.src = url;
-    }
-  }, [router, scenarios, hiddenRoleBackgroundImage, siteBannerImage, scenarioImage]);
+  }, [router]);
 
   useEffect(() => {
     try {
@@ -163,21 +154,6 @@ export default function ScenarioGame({
         globalThis.crypto,
         previousRoleOrder,
       );
-
-      // Start the deal immediately; warm role artwork in the background instead of blocking the tap.
-      const imageUrls = new Set<string>();
-      if (hiddenRoleBackgroundImage) imageUrls.add(hiddenRoleBackgroundImage);
-      if (siteBannerImage) imageUrls.add(siteBannerImage);
-      for (const assignment of nextAssignments) {
-        const imageUrl = roleImages[getRoleImageKey(assignment.role)];
-        if (imageUrl) imageUrls.add(imageUrl);
-      }
-      for (const url of imageUrls) {
-        const image = new window.Image();
-        image.decoding = "async";
-        image.src = url;
-        void image.decode().catch(() => undefined);
-      }
 
       window.localStorage.setItem(
         LAST_DEAL_PREFIX + scenario.id,
