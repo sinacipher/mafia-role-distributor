@@ -121,7 +121,7 @@ test("Hannibal uses the exact requested Persian role names and deck", () => {
 test("Mythic has the exact 12-card role composition", () => {
   const scenario = getScenario("mythic")!;
   assert.deepEqual(scenario.roles.map((item) => item.nameFa), [
-    "کانسرت", "نینجا", "گادفادر", "تروریست", "بادیگارد",
+    "کانسورت", "نینجا", "گادفادر", "تروریست", "بادیگارد",
     "دیتکتیو", "دکتر", "اسنایپر", "شهروند ساده",
   ]);
   assert.equal(scenario.deck.length, 12);
