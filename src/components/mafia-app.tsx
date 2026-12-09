@@ -32,7 +32,7 @@ export default function MafiaApp({
             width={440}
             height={248}
             sizes="(max-width: 600px) min(264px, 69.6vw), 270px"
-            quality={42}
+            quality={48}
             loading="eager"
             fetchPriority="auto"
           />
@@ -65,7 +65,7 @@ export default function MafiaApp({
                     alt=""
                     fill
                     sizes="(max-width: 600px) min(520px, calc(100vw - 28px)), (max-width: 900px) calc(50vw - 29px), 350px"
-                    quality={48}
+                    quality={42}
                     loading={index === 0 ? "eager" : "lazy"}
                     fetchPriority={index === 0 ? "high" : "auto"}
                   />
