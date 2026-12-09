@@ -255,7 +255,17 @@ export default function ScenarioGame({
               <div className="progress-track"><motion.div className="progress-fill" animate={{ width: `${progress}%` }} transition={{ duration: 0.3 }} /></div>
               <AnimatePresence mode="wait">
                 {roleVisible ? (
-                  <motion.div key="role" className="revealed-role" initial={{ opacity: 0, rotateY: 90, scale: 0.95 }} animate={{ opacity: 1, rotateY: 0, scale: 1 }} exit={{ opacity: 0, rotateY: -85 }} transition={{ duration: 0.48 }}>
+                  <motion.button
+                    type="button"
+                    key="role"
+                    className="role-card-tap-target revealed-role"
+                    onClick={hideAndContinue}
+                    aria-label={scenario.id === "target" && currentAssignment.role.id === "godfather" ? "پنهان کردن نقش و انتخاب سناریو" : currentIndex === totalToReveal - 1 ? "پنهان کردن نقش و پایان" : "پنهان کردن نقش و رفتن به نفر بعد"}
+                    initial={{ opacity: 0, rotateY: 90, scale: 0.95 }}
+                    animate={{ opacity: 1, rotateY: 0, scale: 1 }}
+                    exit={{ opacity: 0, rotateY: -85 }}
+                    transition={{ duration: 0.48 }}
+                  >
                     <div className="reveal-role-image-frame">
                       {currentRoleImage ? (
                         <img className="role-portrait" src={currentRoleImage} alt={currentAssignment.role.nameFa} fetchPriority="high" decoding="async" />
@@ -269,15 +279,24 @@ export default function ScenarioGame({
                         {currentAssignment.role.team === "mafia" ? "مافیا" : currentAssignment.role.team === "independent" ? "مستقل" : "شهروند"}
                       </span>
                     </div>
-                  </motion.div>
+                  </motion.button>
                 ) : (
-                  <motion.div key="hidden" className="hidden-role-card" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <motion.button
+                    type="button"
+                    key="hidden"
+                    className="hidden-role-card role-card-tap-target"
+                    onClick={() => setRoleVisible(true)}
+                    aria-label="نمایش نقش بازیکن"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                  >
                     <img className="hidden-role-portrait" src={hiddenRoleBackgroundImage || "/fox-icon.svg?v=3"} alt="پس‌زمینه کارت نقش" fetchPriority="high" decoding="async" />
                     <div className="hidden-role-copy">
                       <strong>نقش آماده است</strong>
                       <span>بازیکن {currentPlayerIndex + 1} نمایش را انتخاب کند.</span>
                     </div>
-                  </motion.div>
+                  </motion.button>
                 )}
               </AnimatePresence>
               {!roleVisible ? (
