@@ -318,7 +318,7 @@ export default function ScenarioGame({
       </motion.header>
 
       <main className="game-main">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="sync">
           {screen === "start" && (
             <motion.section
               key="start"
@@ -331,7 +331,7 @@ export default function ScenarioGame({
               initial={{ opacity: 0, y: 26, scale: .97, filter: "blur(8px)" }}
               animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
               exit={{ opacity: 0, y: -20, scale: .985, filter: "blur(6px)" }}
-              transition={{ duration: .72, ease: [.22, 1, .36, 1] }}
+              transition={{ duration: .26, ease: [.22, 1, .36, 1] }}
             >
               <p className="eyebrow">{scenario.nameEn.toUpperCase()}</p>
               <h1>{scenario.nameFa}</h1>
