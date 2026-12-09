@@ -81,15 +81,18 @@ export default function ScenarioGame({
   }, [scenario.id, scenario.deck.length]);
 
   useEffect(() => {
-    // Warm the hidden card and header logo as soon as the scenario page opens.
+    // Prefetch destinations so Back and Target handoffs do not wait for a cold route.
+    router.prefetch("/");
+    for (const item of scenarios) {
+      if (item.enabled !== false) router.prefetch("/scenario/" + item.id);
+    }
     for (const url of [hiddenRoleBackgroundImage, siteBannerImage, scenarioImage]) {
       if (!url) continue;
       const image = new window.Image();
       image.decoding = "async";
-      image.fetchPriority = "high";
       image.src = url;
     }
-  }, [hiddenRoleBackgroundImage, siteBannerImage, scenarioImage]);
+  }, [router, scenarios, hiddenRoleBackgroundImage, siteBannerImage, scenarioImage]);
 
   useEffect(() => {
     try {
@@ -123,12 +126,15 @@ export default function ScenarioGame({
   const progress = totalToReveal > 0 ? (completedCount / totalToReveal) * 100 : 0;
   const currentRoleImage = currentAssignment ? roleImages[getRoleImageKey(currentAssignment.role)] : undefined;
   const roleSummary = assignments
-    ? Array.from(assignments.reduce((counts, assignment) => {
+    ? Array.from(assignments.reduce((counts, assignment, playerIndex) => {
         const existing = counts.get(assignment.role.id);
-        if (existing) existing.count += 1;
-        else counts.set(assignment.role.id, { role: assignment.role, count: 1 });
+        if (existing) {
+          existing.playerNumbers.push(playerIndex + 1);
+        } else {
+          counts.set(assignment.role.id, { role: assignment.role, playerNumbers: [playerIndex + 1] });
+        }
         return counts;
-      }, new Map<string, { role: Assignment["role"]; count: number }>()).values())
+      }, new Map<string, { role: Assignment["role"]; playerNumbers: number[] }>()).values())
     : [];
 
   function returnHome() {
@@ -136,7 +142,7 @@ export default function ScenarioGame({
     router.push("/");
   }
 
-  async function startGame() {
+  function startGame() {
     try {
       let previousRoleOrder: string[] | undefined;
       const previousRaw = window.localStorage.getItem(LAST_DEAL_PREFIX + scenario.id);
@@ -156,7 +162,8 @@ export default function ScenarioGame({
         globalThis.crypto,
         previousRoleOrder,
       );
-      setImagesLoading(true);
+
+      // Start the deal immediately; warm role artwork in the background instead of blocking the tap.
       const imageUrls = new Set<string>();
       if (hiddenRoleBackgroundImage) imageUrls.add(hiddenRoleBackgroundImage);
       if (siteBannerImage) imageUrls.add(siteBannerImage);
@@ -164,16 +171,11 @@ export default function ScenarioGame({
         const imageUrl = roleImages[getRoleImageKey(assignment.role)];
         if (imageUrl) imageUrls.add(imageUrl);
       }
-      await Promise.all([...imageUrls].map((url) => new Promise<void>((resolve) => {
+      for (const url of imageUrls) {
         const image = new window.Image();
-        const finish = () => resolve();
-        image.onload = finish;
-        image.onerror = finish;
         image.decoding = "async";
-        image.fetchPriority = "high";
         image.src = url;
-        if (image.complete) finish();
-      })));
+      }
 
       window.localStorage.setItem(
         LAST_DEAL_PREFIX + scenario.id,
@@ -188,11 +190,11 @@ export default function ScenarioGame({
       setActivePickerIndex(null);
       setCurrentIndex(0);
       setRoleVisible(false);
+      setImagesLoading(false);
       setError("");
       setScreen("reveal");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "توزیع نقش انجام نشد.");
-    } finally {
       setImagesLoading(false);
     }
   }
@@ -681,8 +683,12 @@ export default function ScenarioGame({
                         {role.team === "mafia" ? "مافیا" : role.team === "independent" ? "مستقل" : "شهروند"}
                       </span>
                     </div>
+                    <div className="role-summary-position-list" aria-label={`شماره بازیکنان: ${playerNumbers.join("، ")}`}>
+                      <small>شماره</small>
+                      {playerNumbers.map((number) => <span key={number}>{number}</span>)}
+                    </div>
                     <span className="role-summary-count">
-                      <strong>{count}</strong>
+                      <strong>{playerNumbers.length}</strong>
                       <small>کارت</small>
                     </span>
                   </div>
