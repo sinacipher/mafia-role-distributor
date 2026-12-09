@@ -1,4 +1,5 @@
 import { del, list, put } from "@vercel/blob";
+import { cache } from "react";
 import { SCENARIOS, type AppContentConfig, type ScenarioConfig } from "@/lib/scenarios";
 
 const CONFIG_PATH = "admin/site-config.json";
@@ -134,7 +135,7 @@ export function validateAppConfig(input: unknown): AppContentConfig {
   };
 }
 
-export async function readAppConfig(): Promise<AppContentConfig> {
+async function readAppConfigImpl(): Promise<AppContentConfig> {
   const fallback = defaultAppConfig();
   if (!process.env.BLOB_READ_WRITE_TOKEN) return fallback;
 
@@ -227,6 +228,8 @@ export async function readAppConfig(): Promise<AppContentConfig> {
     return fallback;
   }
 }
+
+export const readAppConfig = cache(readAppConfigImpl);
 
 export async function writeAppConfig(input: unknown): Promise<AppContentConfig> {
   if (!process.env.BLOB_READ_WRITE_TOKEN) throw new Error("ذخیره‌سازی فایل هنوز فعال نشده است.");
