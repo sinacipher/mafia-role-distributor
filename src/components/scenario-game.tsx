@@ -171,7 +171,6 @@ export default function ScenarioGame({
       // Decode every image before showing the deck, so a role never flashes in after its card appears.
       const imageUrls = new Set<string>();
       if (hiddenRoleBackgroundImage) imageUrls.add(hiddenRoleBackgroundImage);
-      if (siteBannerImage) imageUrls.add(siteBannerImage);
       for (const assignment of nextAssignments) {
         const imageUrl = roleImages[getRoleImageKey(assignment.role)];
         if (imageUrl) imageUrls.add(imageUrl);
