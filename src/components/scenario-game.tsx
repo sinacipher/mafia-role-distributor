@@ -549,7 +549,7 @@ export default function ScenarioGame({
                             alt=""
                             fill
                             sizes="(max-width: 600px) 88px, (max-width: 900px) 180px, 210px"
-                            quality={52}
+                            quality={42}
                             loading="eager"
                           />
                           <span>انتخاب کارت</span>
