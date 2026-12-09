@@ -1590,3 +1590,155 @@ button, a, input, select {
     min-height: 84px;
   }
 }
+
+
+/* Completed-deal role summary */
+.role-summary-button {
+  position: absolute;
+  top: 50%;
+  left: max(126px, calc((100vw - 1080px) / 2 + 112px));
+  z-index: 3;
+  transform: translateY(-50%);
+}
+.role-summary-button:hover {
+  transform: translateY(calc(-50% - 2px));
+}
+.role-summary-dialog {
+  width: min(500px, 100%);
+  max-height: min(82vh, 760px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+}
+.role-summary-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.role-summary-heading h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.role-summary-heading > div > p:last-child {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.8;
+}
+.role-summary-close {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255,255,255,.035);
+}
+.role-summary-close:hover {
+  color: #fff;
+  border-color: var(--border-strong);
+}
+.role-summary-list {
+  min-height: 0;
+  display: grid;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 3px 2px 0;
+}
+.role-summary-row {
+  min-height: 62px;
+  padding: 10px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid rgba(255,244,237,.1);
+  border-radius: 14px;
+  background: rgba(255,255,255,.035);
+}
+.role-summary-name {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.role-summary-name > strong {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+}
+.role-summary-name .team-pill {
+  min-height: 22px;
+  padding: 2px 8px;
+  font-size: 9px;
+}
+.role-summary-count {
+  min-width: 62px;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 5px;
+  color: var(--gold-light);
+  white-space: nowrap;
+}
+.role-summary-count strong {
+  font-size: 20px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.role-summary-count small {
+  color: var(--muted);
+  font-size: 9px;
+}
+.role-summary-total {
+  padding: 13px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid rgba(230,111,50,.25);
+  border-radius: 14px;
+  background: rgba(230,111,50,.07);
+  color: var(--muted);
+  font-size: 11px;
+}
+.role-summary-total strong {
+  color: var(--gold-light);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  .role-summary-button {
+    top: auto;
+    bottom: 7px;
+    left: auto;
+    right: 14px;
+    min-height: 44px;
+    padding-inline: 11px;
+    transform: none;
+    font-size: 10px;
+  }
+  .role-summary-button:hover {
+    transform: translateY(-2px);
+  }
+  .role-summary-dialog {
+    max-height: 84vh;
+    padding: 22px 17px;
+    gap: 13px;
+  }
+  .role-summary-heading h2 {
+    font-size: 17px;
+  }
+  .role-summary-row {
+    min-height: 56px;
+    padding: 9px 10px;
+  }
+  .role-summary-name > strong {
+    font-size: 11px;
+  }
+}
