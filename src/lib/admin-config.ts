@@ -42,8 +42,8 @@ export function validateAppConfig(input: unknown): AppContentConfig {
     if (!Array.isArray(scenario.roles) || scenario.roles.length < 1 || scenario.roles.length > 40) {
       throw new Error("هر سناریو باید حداقل یک نقش داشته باشد.");
     }
-    if (!Array.isArray(scenario.deck) || scenario.deck.length !== 10) {
-      throw new Error("ترکیب هر سناریو باید دقیقاً ۱۰ کارت داشته باشد.");
+    if (!Array.isArray(scenario.deck) || scenario.deck.length < 10 || scenario.deck.length > 20) {
+      throw new Error("ترکیب هر سناریو باید بین ۱۰ تا ۲۰ کارت داشته باشد.");
     }
 
     const roleIds = new Set<string>();
@@ -56,8 +56,8 @@ export function validateAppConfig(input: unknown): AppContentConfig {
       if (typeof item.nameFa !== "string" || !item.nameFa.trim() || item.nameFa.length > 60) {
         throw new Error("نام نقش معتبر نیست.");
       }
-      if (item.team !== "mafia" && item.team !== "citizen") {
-        throw new Error("تیم هر نقش باید مافیا یا شهروند باشد.");
+      if (item.team !== "mafia" && item.team !== "citizen" && item.team !== "independent") {
+        throw new Error("تیم هر نقش معتبر نیست.");
       }
       return { id: item.id, nameFa: item.nameFa.trim(), team: item.team };
     });
@@ -114,7 +114,40 @@ export async function readAppConfig(): Promise<AppContentConfig> {
     if (!blob) return fallback;
     const response = await fetch(`${blob.url}?v=${Date.now()}`, { cache: "no-store" });
     if (!response.ok) return fallback;
-    return validateAppConfig(await response.json());
+    const storedConfig = validateAppConfig(await response.json());
+    const additions = SCENARIOS.filter(
+      (scenario) =>
+        (scenario.id === "mythic" || scenario.id === "dentist") &&
+        !storedConfig.scenarios.some((stored) => stored.id === scenario.id),
+    );
+    if (additions.length === 0) return storedConfig;
+
+    const migratedConfig: AppContentConfig = {
+      ...storedConfig,
+      scenarios: [
+        ...storedConfig.scenarios,
+        ...additions.map((scenario) => ({
+          ...scenario,
+          enabled: true,
+          roles: scenario.roles.map((item) => ({ ...item })),
+          deck: [...scenario.deck],
+        })),
+      ],
+    };
+
+    // Persist the one-time catalogue migration so deleted scenarios stay deleted.
+    try {
+      await put(CONFIG_PATH, JSON.stringify(migratedConfig), {
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: "application/json; charset=utf-8",
+        cacheControlMaxAge: 60,
+      });
+    } catch {
+      // The new scenarios remain available for this request even if migration persistence fails.
+    }
+    return migratedConfig;
   } catch {
     return fallback;
   }
