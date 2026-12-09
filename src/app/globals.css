@@ -36,13 +36,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-light); ou
 ::selection { color: #fff; background: rgba(230, 111, 50, .3); }
 
 .app-shell { width: min(1080px, calc(100% - 42px)); min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; }
-.topbar { min-height: 116px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.topbar { min-height: 132px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
 .brand { display: inline-flex; align-items: center; gap: 11px; color: inherit; padding: 0; border: 0; background: none; text-decoration: none; text-align: right; }
 .brand-full-logo { display: block; width: 148px; height: auto; object-fit: contain; }
 .brand-copy { display: grid; gap: 3px; }
 .brand-copy strong { font-size: 15px; font-weight: 800; }
 .brand-copy small { color: var(--muted); font-size: 10px; }
-.text-button { min-height: 44px; padding: 0 12px; color: #b9c0ca; background: none; border: 0; border-radius: 12px; font-size: 11px; transition: color .18s ease, background .18s ease; }
+.text-button { min-height: 53px; padding: 0 16px; color: #b9c0ca; background: none; border: 0; border-radius: 14px; font-size: 13px; font-weight: 700; transition: color .18s ease, background .18s ease; }
 .text-button:hover { color: var(--gold-light); background: rgba(255,255,255,.035); }
 
 .home-main { flex: 1; padding: 68px 0 58px; }
@@ -107,34 +107,18 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-light); ou
 .player-count-option strong { color: var(--gold-light); font-size: 12px; }
 .player-count-option span { color: var(--muted); font-size: 9px; line-height: 1.7; }
 .handoff-note { margin: 22px 0 0; padding: 12px 14px; display: flex; align-items: center; justify-content: center; gap: 9px; color: #ffc59f; border: 1px solid rgba(230, 111, 50, .16); border-radius: 13px; background: rgba(230, 111, 50, .055); font-size: 11px; }
-.reveal-section { width: min(460px, 100%); margin: 0 auto; padding: 8px 0; }
+.reveal-section { width: min(460px, 100%); margin: 0 auto; padding: 3px 0 8px; }
 .progress-header { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
 .progress-header strong { color: var(--gold-light); font-size: 12px; }
 .progress-track { height: 5px; margin-top: 11px; overflow: hidden; border-radius: 8px; background: rgba(255, 255, 255, .08); }
 .progress-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #fff5ef, #e66f32); }
-.current-player { margin: 25px 0 18px; text-align: center; display: flex; flex-direction: column; align-items: center; }
-.current-player span { color: var(--muted); font-size: 10px; }
-.current-player-number {
-  width: 52px;
-  height: 52px;
-  margin-top: 8px;
-  display: grid;
-  place-items: center;
-  color: var(--gold-light);
-  border: 1px solid rgba(230,111,50,.42);
-  border-radius: 16px;
-  background: linear-gradient(145deg, rgba(230,111,50,.18), rgba(0,0,0,.7));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 9px 24px rgba(0,0,0,.28);
-  font-size: 23px;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-}
+/* Player number/name intentionally omitted on the private reveal screen. */
 .current-player h2 { margin: 8px 0 0; font-size: 23px; font-weight: 850; color: #fffaf6; }
 .hidden-role-card {
   position: relative;
   width: min(330px, 100%);
   aspect-ratio: 1 / 1;
-  margin: 19px auto 0;
+  margin: 10px auto 0;
   overflow: hidden;
   border: 1px solid rgba(230,111,50,.32);
   border-radius: 26px;
@@ -171,7 +155,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-light); ou
 .reveal-role-image-frame {
   width: min(330px, 100%);
   aspect-ratio: 1 / 1;
-  margin: 0 auto;
+  margin: 10px auto 0;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -193,11 +177,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-light); ou
 }
 .revealed-role-details > strong {
   color: var(--text);
-  font-size: clamp(31px, 4vw, 36px);
+  font-size: clamp(37px, 4.5vw, 42px);
   font-weight: 900;
   line-height: 1.35;
 }
-.reveal-action { margin-top: 16px; }
+.reveal-action { min-height: 65px; margin-top: 13px; padding-inline: 22px; border-radius: 17px; font-size: 14px; }
 .done-panel { text-align: center; }
 .done-mark { margin: 0 auto 22px; color: var(--green); border-color: rgba(164, 199, 180, .22); background: rgba(164, 199, 180, .08); }
 .done-panel h1 { margin: 0; font-size: 25px; }
@@ -978,7 +962,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-light); ou
 
 @media (max-width: 600px) {
   .app-shell .topbar .brand-full-logo {
-    width: min(220px, 58vw);
-    max-height: 74px;
+    width: min(264px, 69.6vw);
+    max-height: 88px;
   }
+  .app-shell .topbar { min-height: 126px; }
+  .app-shell .topbar .text-button { min-height: 53px; padding-inline: 16px; font-size: 13px; }
+  .reveal-action { min-height: 65px; font-size: 14px; }
+  .revealed-role-details > strong { font-size: clamp(34px, 8vw, 39px); }
 }

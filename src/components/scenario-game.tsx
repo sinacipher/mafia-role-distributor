@@ -253,11 +253,6 @@ export default function ScenarioGame({
             <motion.section key={`reveal-${currentPlayerIndex}`} className="reveal-section" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
               <div className="progress-header"><span>پخش نقش‌ها</span><strong>{completedCount} / {totalToReveal}</strong></div>
               <div className="progress-track"><motion.div className="progress-fill" animate={{ width: `${progress}%` }} transition={{ duration: 0.3 }} /></div>
-              <div className="current-player">
-                <span>نوبت بازیکن</span>
-                <strong className="current-player-number">{String(currentPlayerIndex + 1).padStart(2, "0")}</strong>
-                <h2>{currentAssignment.playerName}</h2>
-              </div>
               <AnimatePresence mode="wait">
                 {roleVisible ? (
                   <motion.div key="role" className="revealed-role" initial={{ opacity: 0, rotateY: 90, scale: 0.95 }} animate={{ opacity: 1, rotateY: 0, scale: 1 }} exit={{ opacity: 0, rotateY: -85 }} transition={{ duration: 0.48 }}>
