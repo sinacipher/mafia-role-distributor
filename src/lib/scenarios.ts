@@ -66,7 +66,7 @@ export const SCENARIOS: ScenarioConfig[] = [
     id: "bazpors",
     nameFa: "بازپرس",
     nameEn: "Interrogator",
-    description: "۳ مافیا · ۷ شهروند",
+    description: "۱۰، ۱۲ یا ۱۳ بازیکن",
     roles: [
       role("detective", "کارآگاه", "citizen"),
       role("doctor", "پزشک", "citizen"),
@@ -74,6 +74,8 @@ export const SCENARIOS: ScenarioConfig[] = [
       role("roointan", "رویین‌تن", "citizen"),
       role("bazpors", "بازپرس", "citizen"),
       role("simple-citizen", "شهروند ساده", "citizen"),
+      role("simple-mafia", "مافیا ساده", "mafia"),
+      role("sniper", "اسنایپر", "citizen"),
       role("godfather", "رئیس مافیا", "mafia"),
       role("nato", "ناتو", "mafia"),
       role("shayad", "شیاد", "mafia"),
@@ -224,6 +226,38 @@ export const SCENARIOS: ScenarioConfig[] = [
 ];
 
 export const PLAYABLE_SCENARIOS = SCENARIOS.filter((scenario) => scenario.id !== "target");
+
+export interface ScenarioDeckOption {
+  playerCount: number;
+  deck: string[];
+  detail: string;
+}
+
+export function getScenarioDeckOptions(scenario: ScenarioConfig): ScenarioDeckOption[] {
+  const current = { playerCount: scenario.deck.length, deck: [...scenario.deck], detail: "ترکیب فعلی" };
+  if (scenario.id !== "bazpors" || scenario.deck.length !== 10) return [current];
+
+  const rolesById = new Map(scenario.roles.map((item) => [item.id, item]));
+  const simpleMafia = rolesById.get("simple-mafia");
+  const sniper = rolesById.get("sniper");
+  const simpleCitizen = rolesById.get("simple-citizen");
+  if (!simpleMafia || !sniper || !simpleCitizen) return [current];
+
+  const expandedDeck = [...scenario.deck, "simple-mafia", "sniper"];
+  return [
+    current,
+    {
+      playerCount: 12,
+      deck: expandedDeck,
+      detail: `+ ${simpleMafia.nameFa} · + ${sniper.nameFa}`,
+    },
+    {
+      playerCount: 13,
+      deck: [...expandedDeck, "simple-citizen"],
+      detail: `+ ${simpleMafia.nameFa} · + ${sniper.nameFa} · + ${simpleCitizen.nameFa}`,
+    },
+  ];
+}
 
 export function getScenario(id: string): ScenarioConfig | undefined {
   return SCENARIOS.find((scenario) => scenario.id === id);
