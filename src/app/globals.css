@@ -3250,3 +3250,181 @@ body {
     font-size: clamp(20px, 3.4dvh, 28px);
   }
 }
+
+
+/* Final-size card stages: no width/height interpolation during either deal method. */
+.app-shell .reveal-section:not(.pick-deck-section) .sequential-card-stage {
+  grid-row: 3;
+  position: relative;
+  justify-self: center;
+  align-self: center;
+  width: min(330px, 42dvh, 100%);
+  height: min(330px, 42dvh, calc(100vw - 42px));
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  aspect-ratio: 1 / 1;
+  overflow: visible;
+  flex: 0 0 auto;
+}
+.app-shell .sequential-card-stage > .role-card-tap-target {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  aspect-ratio: auto;
+  transform: none !important;
+  transition: none !important;
+}
+.app-shell .sequential-card-stage > .revealed-role {
+  display: block;
+  overflow: hidden;
+  border: 1px solid rgba(230,111,50,.32);
+  border-radius: 26px;
+  background: #101317;
+  box-shadow: 0 20px 48px rgba(0,0,0,.34);
+  text-align: center;
+}
+.app-shell .sequential-card-stage > .revealed-role .reveal-role-image-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: inherit;
+  box-shadow: none;
+}
+.app-shell .sequential-card-stage > .revealed-role .role-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: none;
+}
+.app-shell .sequential-card-stage > .revealed-role .revealed-role-details {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  min-height: 96px;
+  margin: 0;
+  padding: 30px 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  border-radius: 0 0 25px 25px;
+  background: linear-gradient(180deg, transparent 0%, rgba(7,8,10,.74) 44%, rgba(7,8,10,.96) 100%);
+}
+.app-shell .sequential-card-stage > .revealed-role .revealed-role-details > strong {
+  font-size: clamp(22px, 3.6dvh, 34px);
+  line-height: 1.2;
+}
+
+/* The all-at-once deck uses fixed grid tracks and static buttons, not entrance transforms. */
+.app-shell .pick-deck-section {
+  min-height: 0;
+  overflow: hidden;
+  transform: none !important;
+}
+.app-shell .pick-deck-section .pick-card-grid {
+  width: min(100%, 920px);
+  max-width: 920px;
+  flex: 0 0 auto;
+  min-height: 0;
+  max-height: none;
+  height: auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: clamp(92px, 17dvh, 166px);
+  align-content: start;
+  gap: clamp(8px, 1.2vw, 14px);
+  margin: clamp(10px, 1.8dvh, 18px) auto 0;
+  overflow: visible;
+}
+.app-shell .pick-deck-section .pick-role-card {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  padding: 0;
+  overflow: hidden;
+  transform: none;
+  transition: border-color .16s ease, box-shadow .16s ease !important;
+}
+.app-shell .pick-deck-section .pick-role-card:not(:disabled):hover {
+  transform: none;
+  border-color: var(--gold-light);
+}
+.app-shell .pick-deck-section .pick-role-card:active {
+  transform: none;
+}
+.app-shell .pick-deck-section .pick-role-card > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.app-shell .pick-deck-section .pick-role-card::after {
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  .app-shell .pick-deck-section .pick-card-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: clamp(84px, 13.5dvh, 118px);
+    gap: 8px;
+  }
+}
+@media (max-width: 600px) {
+  .app-shell .reveal-section:not(.pick-deck-section) .sequential-card-stage {
+    width: min(330px, 38dvh, calc(100vw - 52px));
+    height: min(330px, 38dvh, calc(100vw - 52px));
+  }
+  .app-shell .sequential-card-stage > .revealed-role {
+    border-radius: 20px;
+  }
+  .app-shell .sequential-card-stage > .revealed-role .revealed-role-details {
+    min-height: 78px;
+    padding: 24px 10px 11px;
+    border-radius: 0 0 19px 19px;
+  }
+  .app-shell .sequential-card-stage > .revealed-role .revealed-role-details > strong {
+    font-size: clamp(20px, 3.4dvh, 28px);
+  }
+  .app-shell .pick-deck-section .pick-card-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: clamp(84px, 13.5dvh, 118px);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .app-shell .pick-deck-section .pick-role-card {
+    border-radius: 10px;
+  }
+}
+@media (max-width: 380px) {
+  .app-shell .reveal-section:not(.pick-deck-section) .sequential-card-stage {
+    width: min(310px, 36dvh, calc(100vw - 42px));
+    height: min(310px, 36dvh, calc(100vw - 42px));
+  }
+}
+@media (max-height: 680px) and (max-width: 600px) {
+  .app-shell .reveal-section:not(.pick-deck-section) .sequential-card-stage {
+    width: min(300px, 34dvh, calc(100vw - 42px));
+    height: min(300px, 34dvh, calc(100vw - 42px));
+  }
+}
