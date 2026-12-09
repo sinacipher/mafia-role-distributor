@@ -5,5 +5,11 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const config = await readAppConfig();
-  return <MafiaApp initialSiteBannerImage={config.siteBannerImage ?? null} />;
+  return (
+    <MafiaApp
+      initialSiteBannerImage={config.siteBannerImage ?? null}
+      initialScenarios={config.scenarios}
+      initialScenarioImages={config.scenarioImages}
+    />
+  );
 }
