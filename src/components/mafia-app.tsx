@@ -23,6 +23,10 @@ export default function MafiaApp({
   const [siteBannerImage, setSiteBannerImage] = useState<string | null>(initialSiteBannerImage);
 
   useEffect(() => {
+    for (const scenario of initialScenarios) {
+      if (scenario.enabled !== false) router.prefetch(`/scenario/${scenario.id}`);
+    }
+    router.prefetch("/target");
     let active = true;
     fetch("/api/site-config", { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
@@ -52,7 +56,7 @@ export default function MafiaApp({
         className="home-main"
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: .82, ease: [.22, 1, .36, 1] }}
+        transition={{ duration: .24, ease: [.22, 1, .36, 1] }}
       >
         <section className="home-heading">
           <p className="eyebrow">RUBAZI CLUB</p>
@@ -75,8 +79,8 @@ export default function MafiaApp({
                 whileHover={{ y: -6, scale: 1.018 }}
                 whileTap={{ scale: .975 }}
                 transition={{
-                  delay: index * .055,
-                  duration: .72,
+                  delay: index * .018,
+                  duration: .28,
                   ease: [.22, 1, .36, 1],
                   layout: { duration: .62, ease: [.22, 1, .36, 1] },
                 }}
