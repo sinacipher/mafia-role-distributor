@@ -35,12 +35,14 @@ export default function ScenarioGame({
   roleImages,
   hiddenRoleBackgroundImage,
   siteBannerImage,
+  scenarioImage,
 }: {
   scenario: ScenarioConfig;
   scenarios: ScenarioConfig[];
   roleImages: Record<string, string>;
   hiddenRoleBackgroundImage?: string;
   siteBannerImage?: string;
+  scenarioImage?: string;
 }) {
   const router = useRouter();
   const deckOptions = getScenarioDeckOptions(scenario);
@@ -77,14 +79,14 @@ export default function ScenarioGame({
 
   useEffect(() => {
     // Warm the hidden card and header logo as soon as the scenario page opens.
-    for (const url of [hiddenRoleBackgroundImage, siteBannerImage]) {
+    for (const url of [hiddenRoleBackgroundImage, siteBannerImage, scenarioImage]) {
       if (!url) continue;
       const image = new window.Image();
       image.decoding = "async";
       image.fetchPriority = "high";
       image.src = url;
     }
-  }, [hiddenRoleBackgroundImage, siteBannerImage]);
+  }, [hiddenRoleBackgroundImage, siteBannerImage, scenarioImage]);
 
   useEffect(() => {
     try {
@@ -267,7 +269,7 @@ export default function ScenarioGame({
 
   return (
     <div className="app-shell">
-      <header className={`topbar ${screen === "reveal" ? "topbar-with-shuffle" : ""}`}>
+      <header className={`topbar topbar-with-back ${screen === "reveal" ? "topbar-with-shuffle" : ""}`}>
         <button className="brand" onClick={returnHome} aria-label="بازگشت به RB Rubazi club">
           <img className="brand-full-logo" src={siteBannerImage || "/brand-full.svg"} alt="روبازی کلاب" fetchPriority="high" decoding="async" />
         </button>
@@ -287,7 +289,19 @@ export default function ScenarioGame({
       <main className="game-main">
         <AnimatePresence mode="wait">
           {screen === "start" && (
-            <motion.section key="start" className="game-start-panel" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+            <motion.section
+              key="start"
+              className="game-start-panel scenario-setup-panel"
+              style={scenarioImage ? {
+                backgroundImage: `linear-gradient(145deg, rgba(8,9,12,.88), rgba(8,9,12,.76)), url("${scenarioImage}")`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              } : undefined}
+              initial={{ opacity: 0, y: 26, scale: .97, filter: "blur(8px)" }}
+              animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -20, scale: .985, filter: "blur(6px)" }}
+              transition={{ duration: .72, ease: [.22, 1, .36, 1] }}
+            >
               <p className="eyebrow">{scenario.nameEn.toUpperCase()}</p>
               <h1>{scenario.nameFa}</h1>
               {handoff && <div className="handoff-note"><LockKeyhole size={16} /><span>پدرخوانده برای بازیکن {handoff.reservedPlayerIndex + 1} نمایش داده شده است.</span></div>}
@@ -318,6 +332,9 @@ export default function ScenarioGame({
                     className={`distribution-mode-option ${distributionMode === "sequential" ? "selected" : ""}`}
                     onClick={() => setDistributionMode("sequential")}
                     aria-pressed={distributionMode === "sequential"}
+                    whileHover={{ y: -4, scale: 1.012 }}
+                    whileTap={{ scale: .985 }}
+                    transition={{ duration: .48, ease: [.22, 1, .36, 1] }}
                   >
                     <strong>نمایش ردیفی</strong>
                     <span>نمایش یک نقش در هر مرحله؛ روش فعلی.</span>
@@ -328,6 +345,9 @@ export default function ScenarioGame({
                     onClick={() => setDistributionMode("player-choice")}
                     aria-pressed={distributionMode === "player-choice"}
                     disabled={Boolean(handoff)}
+                    whileHover={handoff ? undefined : { y: -4, scale: 1.012 }}
+                    whileTap={handoff ? undefined : { scale: .985 }}
+                    transition={{ duration: .48, ease: [.22, 1, .36, 1] }}
                   >
                     <strong>با انتخاب بازیکن</strong>
                     <span>همه کارت‌ها دیده می‌شوند و هر بازیکن یکی را انتخاب می‌کند.</span>
@@ -474,6 +494,13 @@ export default function ScenarioGame({
                       key={`pick-card-${cardIndex}`}
                       type="button"
                       className={`pick-role-card ${isPicked ? "picked" : isActive ? "active" : ""}`}
+                      layout
+                      initial={{ opacity: 0, y: 18, scale: .88, filter: "blur(5px)" }}
+                      animate={{ opacity: isPicked ? .48 : 1, y: 0, scale: 1, filter: isPicked ? "grayscale(.8)" : "blur(0px)" }}
+                      exit={{ opacity: 0, scale: .82, y: -12, filter: "blur(7px)" }}
+                      transition={{ delay: cardIndex * .025, duration: .62, ease: [.22, 1, .36, 1] }}
+                      whileHover={isPicked ? undefined : { y: -6, scale: 1.025 }}
+                      whileTap={isPicked ? undefined : { scale: .96 }}
                       onClick={() => chooseRoleCard(cardIndex)}
                       disabled={isPicked || activeCardIndex !== null || imagesLoading}
                       aria-label={isPicked
