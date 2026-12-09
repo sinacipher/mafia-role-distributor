@@ -31,6 +31,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               fill
               sizes="100vw"
               quality={48}
+              loading="lazy"
+              fetchPriority="low"
             />
           </div>
         )}
