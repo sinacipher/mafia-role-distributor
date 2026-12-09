@@ -377,11 +377,11 @@ export default function ScenarioGame({
                   </div>
                 </div>
               )}
-              <div className="distribution-mode-selector" layout
+              <div className="distribution-mode-selector"
                 >
                 <p>روش پخش نقش‌ها</p>
                 <div className="distribution-mode-options">
-                  <button type="button" layout
+                  <button type="button"
                      className={`distribution-mode-option ${distributionMode === "sequential" ? "selected" : ""}`} onClick={() => setDistributionMode("sequential")} aria-pressed={distributionMode === "sequential"}>
                     {distributionMode === "sequential" && (
                       <span className="mode-choice-waterline" />
@@ -389,7 +389,7 @@ export default function ScenarioGame({
                     <strong>نمایش ردیفی</strong>
                     <span>نمایش یک نقش در هر مرحله؛ روش فعلی.</span>
                   </button>
-                  <button type="button" layout
+                  <button type="button"
                      className={`distribution-mode-option ${distributionMode === "player-choice" ? "selected" : ""}`} onClick={() => setDistributionMode("player-choice")} aria-pressed={distributionMode === "player-choice"}>
                     {distributionMode === "player-choice" && (
                       <span className="mode-choice-waterline" />
