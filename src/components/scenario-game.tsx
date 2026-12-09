@@ -5,7 +5,7 @@ import { ArrowRight, Eye, EyeOff, LockKeyhole, Shield } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createAssignments, secureShuffle, type Assignment, type Player } from "@/lib/distribution";
-import { getRoleImageKey, TARGET_HANDOFF_KEY, type ScenarioConfig, type TargetHandoff } from "@/lib/scenarios";
+import { getRoleImageKey, getScenarioDeckOptions, TARGET_HANDOFF_KEY, type ScenarioConfig, type TargetHandoff } from "@/lib/scenarios";
 
 type Screen = "start" | "reveal" | "choose-scenario" | "done";
 
@@ -38,6 +38,8 @@ export default function ScenarioGame({
   roleImages: Record<string, string>;
 }) {
   const router = useRouter();
+  const deckOptions = getScenarioDeckOptions(scenario);
+  const [selectedPlayerCount, setSelectedPlayerCount] = useState(scenario.deck.length);
   const [hydrated, setHydrated] = useState(false);
   const [handoff, setHandoff] = useState<TargetHandoff | null>(null);
   const [screen, setScreen] = useState<Screen>("start");
@@ -55,6 +57,11 @@ export default function ScenarioGame({
     item.enabled !== false &&
     item.deck.includes("godfather")
   );
+  const selectedDeckOption = deckOptions.find((option) => option.playerCount === selectedPlayerCount) ?? deckOptions[0]!;
+
+  useEffect(() => {
+    setSelectedPlayerCount(scenario.deck.length);
+  }, [scenario.id, scenario.deck.length]);
 
   useEffect(() => {
     try {
@@ -99,9 +106,10 @@ export default function ScenarioGame({
           window.localStorage.removeItem(LAST_DEAL_PREFIX + scenario.id);
         }
       }
+      const selectedScenario = { ...scenario, deck: selectedDeckOption.deck };
       const nextAssignments = createAssignments(
-        scenario,
-        createDefaultPlayers(scenario.deck.length),
+        selectedScenario,
+        createDefaultPlayers(selectedScenario.deck.length),
         scenario.id === "target" ? null : handoff,
         globalThis.crypto,
         previousRoleOrder,
@@ -178,6 +186,25 @@ export default function ScenarioGame({
               <p className="eyebrow">{scenario.nameEn.toUpperCase()}</p>
               <h1>{scenario.nameFa}</h1>
               {handoff && <div className="handoff-note"><LockKeyhole size={16} /><span>پدرخوانده برای بازیکن {handoff.reservedPlayerIndex + 1} نمایش داده شده است.</span></div>}
+              {deckOptions.length > 1 && (
+                <div className="player-count-selector" aria-label="تعداد بازیکنان">
+                  <p>تعداد بازیکنان</p>
+                  <div className="player-count-options">
+                    {deckOptions.map((option) => (
+                      <button
+                        key={option.playerCount}
+                        type="button"
+                        className={`player-count-option ${selectedDeckOption.playerCount === option.playerCount ? "selected" : ""}`}
+                        onClick={() => setSelectedPlayerCount(option.playerCount)}
+                        aria-pressed={selectedDeckOption.playerCount === option.playerCount}
+                      >
+                        <strong>{option.playerCount} بازیکن</strong>
+                        <span>{option.detail}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               {error && <p className="inline-error">{error}</p>}
               <button className="primary-button full-button start-distribution-button" onClick={startGame}>پخش نقش‌ها <ArrowRight size={17} /></button>
             </motion.section>
