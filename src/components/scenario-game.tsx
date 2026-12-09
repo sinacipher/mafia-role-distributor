@@ -237,9 +237,11 @@ export default function ScenarioGame({
                   </motion.div>
                 ) : (
                   <motion.div key="hidden" className="hidden-role-card" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                    <span className="hidden-card-icon"><LockKeyhole size={30} strokeWidth={1.5} /></span>
-                    <strong>نقش آماده است</strong>
-                    <span>بازیکن {currentPlayerIndex + 1} نمایش را انتخاب کند.</span>
+                    <img className="hidden-role-portrait" src="/fox-icon.svg" alt="نشان روبازی کلاب" />
+                    <div className="hidden-role-copy">
+                      <strong>نقش آماده است</strong>
+                      <span>بازیکن {currentPlayerIndex + 1} نمایش را انتخاب کند.</span>
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>
