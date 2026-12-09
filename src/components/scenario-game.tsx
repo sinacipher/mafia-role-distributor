@@ -414,52 +414,44 @@ export default function ScenarioGame({
               <div className="progress-header"><span>پخش نقش‌ها</span><strong>{completedCount} / {totalToReveal}</strong></div>
               <div className="progress-track"><motion.div className="progress-fill" animate={{ width: `${progress}%` }} transition={{ duration: 0.3 }} /></div>
               <div className="sequential-card-stage">
-              <AnimatePresence initial={false} mode="sync">
-                {roleVisible ? (
-                  <motion.button
-                    type="button"
-                    key="role"
-                    className="role-card-tap-target revealed-role"
-                    onClick={hideAndContinue}
-                    aria-label={scenario.id === "target" && currentAssignment.role.id === "godfather" ? "پنهان کردن نقش و انتخاب سناریو" : currentIndex === totalToReveal - 1 ? "پنهان کردن نقش و پایان" : "پنهان کردن نقش و رفتن به نفر بعد"}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: .12, ease: [.22, 1, .36, 1] }}
-                  >
-                    <div className="reveal-role-image-frame">
-                      {currentRoleImage ? (
-                        <img className="role-portrait" src={currentRoleImage} alt={currentAssignment.role.nameFa} fetchPriority="high" decoding="async" />
-                      ) : (
-                        <span className="role-card-emblem"><Eye size={30} strokeWidth={1.5} /></span>
-                      )}
-                    </div>
-                    <div className="revealed-role-details">
-                      <strong>{currentAssignment.role.nameFa}</strong>
-                      <span className={`team-pill ${currentAssignment.role.team === "mafia" ? "mafia-pill" : currentAssignment.role.team === "independent" ? "independent-pill" : "citizen-pill"}`}>
-                        {currentAssignment.role.team === "mafia" ? "مافیا" : currentAssignment.role.team === "independent" ? "مستقل" : "شهروند"}
-                      </span>
-                    </div>
-                  </motion.button>
-                ) : (
-                  <motion.button
-                    type="button"
-                    key="hidden"
-                    className="hidden-role-card role-card-tap-target"
-                    onClick={() => setRoleVisible(true)}
-                    aria-label="نمایش نقش بازیکن"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                  >
-                    <img className="hidden-role-portrait" src={hiddenRoleBackgroundImage || "/fox-icon.svg?v=3"} alt="پس‌زمینه کارت نقش" fetchPriority="high" decoding="async" />
-                    <div className="hidden-role-copy">
-                      <strong>نقش آماده است</strong>
-                      <span>بازیکن {currentPlayerIndex + 1} نمایش را انتخاب کند.</span>
-                    </div>
-                  </motion.button>
-                )}
-              </AnimatePresence>
+                <button
+                  type="button"
+                  className={`role-card-tap-target sequential-role-card ${roleVisible ? "is-revealed" : "is-hidden"}`}
+                  onClick={roleVisible ? hideAndContinue : () => setRoleVisible(true)}
+                  aria-label={roleVisible
+                    ? scenario.id === "target" && currentAssignment.role.id === "godfather"
+                      ? "پنهان کردن نقش و انتخاب سناریو"
+                      : currentIndex === totalToReveal - 1
+                        ? "پنهان کردن نقش و پایان"
+                        : "پنهان کردن نقش و رفتن به نفر بعد"
+                    : "نمایش نقش بازیکن"}
+                >
+                  {roleVisible ? (
+                    <>
+                      <div className="reveal-role-image-frame">
+                        {currentRoleImage ? (
+                          <img className="role-portrait" src={currentRoleImage} alt={currentAssignment.role.nameFa} fetchPriority="high" decoding="async" />
+                        ) : (
+                          <span className="role-card-emblem"><Eye size={30} strokeWidth={1.5} /></span>
+                        )}
+                      </div>
+                      <div className="revealed-role-details">
+                        <strong>{currentAssignment.role.nameFa}</strong>
+                        <span className={`team-pill ${currentAssignment.role.team === "mafia" ? "mafia-pill" : currentAssignment.role.team === "independent" ? "independent-pill" : "citizen-pill"}`}>
+                          {currentAssignment.role.team === "mafia" ? "مافیا" : currentAssignment.role.team === "independent" ? "مستقل" : "شهروند"}
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <img className="hidden-role-portrait" src={hiddenRoleBackgroundImage || "/fox-icon.svg?v=3"} alt="پس‌زمینه کارت نقش" fetchPriority="high" decoding="async" />
+                      <div className="hidden-role-copy">
+                        <strong>نقش آماده است</strong>
+                        <span>بازیکن {currentPlayerIndex + 1} نمایش را انتخاب کند.</span>
+                      </div>
+                    </>
+                  )}
+                </button>
               </div>
               {!roleVisible ? (
                 <button className="primary-button full-button reveal-action" onClick={() => setRoleVisible(true)}>نمایش نقش <Eye size={16} /></button>
