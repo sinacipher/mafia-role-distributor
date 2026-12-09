@@ -1199,3 +1199,236 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-light); ou
   .admin-branding-wide { grid-column: auto; }
   .admin-branding-background-preview { min-height: 170px; }
 }
+
+
+/* Centered, full-width banner header across the home and scenario pages. */
+.app-shell .topbar {
+  position: relative;
+  z-index: 5;
+  isolation: isolate;
+  width: 100vw;
+  min-height: clamp(168px, 18vw, 224px);
+  margin-inline: calc(50% - 50vw);
+  padding: 10px max(24px, calc((100vw - 1080px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  border-bottom: 1px solid rgba(255,244,237,.12);
+  box-sizing: border-box;
+}
+.app-shell .topbar .brand {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: min(940px, calc(100% - 250px));
+  height: calc(100% - 18px);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+}
+.app-shell .topbar .brand-full-logo {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  transition: transform .9s cubic-bezier(.22,1,.36,1), filter .9s cubic-bezier(.22,1,.36,1);
+}
+.app-shell .topbar .brand:hover .brand-full-logo {
+  transform: scale(1.018);
+  filter: drop-shadow(0 8px 22px rgba(230,111,50,.12));
+}
+.app-shell .topbar.topbar-home .brand {
+  width: min(1160px, calc(100% - 48px));
+}
+.app-shell .topbar.topbar-with-back .brand {
+  width: min(940px, calc(100% - 260px));
+}
+.app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button) {
+  position: absolute;
+  top: 50%;
+  left: max(24px, calc((100vw - 1080px) / 2));
+  z-index: 3;
+  transform: translateY(-50%);
+}
+.app-shell .topbar.topbar-with-back > .shuffle-again-button {
+  position: absolute;
+  top: 50%;
+  left: max(126px, calc((100vw - 1080px) / 2 + 112px));
+  z-index: 3;
+  transform: translateY(-50%);
+}
+.app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button):hover,
+.app-shell .topbar.topbar-with-back > .shuffle-again-button:hover {
+  transform: translateY(calc(-50% - 2px));
+}
+
+/* The selected scenario artwork now fills the setup panel behind the method choices. */
+.scenario-setup-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: rgba(255,244,237,.18);
+  background-color: rgba(16,17,20,.94);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 32px 100px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter: blur(18px) saturate(1.12);
+}
+.scenario-setup-panel .distribution-mode-selector {
+  position: relative;
+  margin-top: 28px;
+}
+.scenario-setup-panel .distribution-mode-option {
+  background: rgba(9,11,14,.64);
+  border-color: rgba(255,244,237,.2);
+  box-shadow: 0 14px 32px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.045);
+  backdrop-filter: blur(14px);
+  transition:
+    transform .7s cubic-bezier(.22,1,.36,1),
+    border-color .7s cubic-bezier(.22,1,.36,1),
+    background .7s cubic-bezier(.22,1,.36,1),
+    box-shadow .7s cubic-bezier(.22,1,.36,1);
+}
+.scenario-setup-panel .distribution-mode-option.selected {
+  background: rgba(48,27,18,.76);
+  border-color: rgba(255,155,97,.72);
+  box-shadow: 0 0 0 1px rgba(255,155,97,.16), 0 18px 42px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.scenario-setup-panel .player-count-option {
+  background: rgba(9,11,14,.64);
+  backdrop-filter: blur(12px);
+  transition: transform .68s cubic-bezier(.22,1,.36,1), border-color .68s cubic-bezier(.22,1,.36,1), background .68s cubic-bezier(.22,1,.36,1);
+}
+.scenario-setup-panel .start-distribution-button {
+  box-shadow: 0 12px 32px rgba(190,79,32,.2), inset 0 1px 0 rgba(255,255,255,.24);
+  transition: transform .7s cubic-bezier(.22,1,.36,1), box-shadow .7s cubic-bezier(.22,1,.36,1), filter .7s cubic-bezier(.22,1,.36,1);
+}
+.scenario-setup-panel .start-distribution-button:hover {
+  transform: translateY(-4px);
+  filter: saturate(1.08);
+  box-shadow: 0 20px 42px rgba(190,79,32,.28), inset 0 1px 0 rgba(255,255,255,.3);
+}
+
+/* Liquid-smooth interaction timing for navigation and game controls. */
+:root { --ease-water: cubic-bezier(.22,1,.36,1); }
+button, a, input, select {
+  transition-timing-function: var(--ease-water);
+}
+.app-shell .scenario-card {
+  background-repeat: no-repeat;
+  transition:
+    transform .72s var(--ease-water),
+    border-color .72s var(--ease-water),
+    box-shadow .72s var(--ease-water),
+    background-size 1.1s var(--ease-water),
+    background-position 1.1s var(--ease-water);
+}
+.app-shell .scenario-card:hover {
+  background-position: center 46%;
+}
+.app-shell .text-button,
+.app-shell .primary-button,
+.app-shell .secondary-button,
+.app-shell .distribution-mode-option,
+.app-shell .player-count-option,
+.app-shell .pick-role-card {
+  transition-timing-function: var(--ease-water);
+}
+.app-shell .progress-fill {
+  transition: width .85s var(--ease-water);
+}
+.app-shell .reveal-section,
+.app-shell .game-start-panel,
+.app-shell .done-panel {
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  will-change: transform, opacity, filter;
+}
+.app-shell .pick-card-grid { perspective: 1400px; }
+.app-shell .pick-role-card {
+  transform-origin: center;
+  backface-visibility: hidden;
+  will-change: transform, opacity, filter;
+}
+.app-shell .role-card-tap-target,
+.app-shell .reveal-role-image-frame,
+.app-shell .hidden-role-card {
+  transform-origin: center;
+  backface-visibility: hidden;
+}
+
+/* On narrow screens, keep the artwork centered above the controls without overlap. */
+@media (max-width: 600px) {
+  .app-shell .topbar {
+    min-height: 164px;
+    padding: 6px 14px;
+    align-items: flex-start;
+  }
+  .app-shell .topbar .brand,
+  .app-shell .topbar.topbar-home .brand,
+  .app-shell .topbar.topbar-with-back .brand {
+    top: 6px;
+    left: 50%;
+    width: min(520px, calc(100% - 22px));
+    height: 100px;
+    transform: translateX(-50%);
+  }
+  .app-shell .topbar .brand-full-logo {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+  }
+  .app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button) {
+    top: auto;
+    bottom: 8px;
+    left: 14px;
+    min-height: 44px;
+    padding-inline: 13px;
+    transform: none;
+    font-size: 11px;
+  }
+  .app-shell .topbar.topbar-with-back > .shuffle-again-button {
+    top: auto;
+    bottom: 8px;
+    left: auto;
+    right: 14px;
+    min-height: 44px;
+    padding-inline: 11px;
+    transform: none;
+    font-size: 10px;
+  }
+  .app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button):hover,
+  .app-shell .topbar.topbar-with-back > .shuffle-again-button:hover {
+    transform: translateY(-2px);
+  }
+  .app-shell .topbar.topbar-with-shuffle .brand-full-logo {
+    width: 100%;
+    max-height: 100%;
+  }
+  .scenario-setup-panel {
+    padding: 29px 19px;
+    background-position: center;
+  }
+  .scenario-setup-panel .distribution-mode-option {
+    min-height: 82px;
+    background: rgba(9,11,14,.72);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
