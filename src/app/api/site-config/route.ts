@@ -11,6 +11,7 @@ export async function GET() {
     roleImages: config.roleImages,
     hiddenRoleBackgroundImage: config.hiddenRoleBackgroundImage,
     siteBannerImage: config.siteBannerImage,
+    scenarioImages: config.scenarioImages,
   }, {
     headers: { "Cache-Control": "no-store, max-age=0" },
   });
