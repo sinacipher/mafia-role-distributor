@@ -54,7 +54,6 @@ export default function MafiaApp({
               <Link
                 key={scenario.id}
                 href={`/scenario/${scenario.id}`}
-                prefetch={false}
                 className={`scenario-card ${target ? "scenario-card-target" : ""}`}
                 style={{ animationDelay: `${Math.min(index * 14, 140)}ms` }}
                 aria-label={`انتخاب سناریوی ${scenario.nameFa}`}
