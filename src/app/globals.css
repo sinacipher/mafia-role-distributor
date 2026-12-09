@@ -3701,3 +3701,60 @@ body {
   position: relative;
   z-index: 2;
 }
+
+
+/* Visibility and sizing correction: keep scenario titles above artwork overlays. */
+.app-shell .scenario-card > strong,
+.app-shell .scenario-card .scenario-name-en {
+  position: relative;
+  z-index: 3;
+  display: block;
+  visibility: visible;
+  opacity: 1;
+  color: #fffaf6;
+  text-shadow: 0 2px 10px rgba(0,0,0,.72);
+}
+.app-shell .scenario-card .scenario-name-en {
+  color: #e0d4c8;
+}
+.app-shell .scenario-card-foot {
+  position: relative;
+  z-index: 3;
+  color: #b9e4c8;
+}
+
+/* Larger role cards in both reveal and pick-a-card modes. */
+.app-shell .reveal-section:not(.pick-deck-section) .sequential-card-stage {
+  width: min(420px, 52dvh, 100%);
+  height: min(420px, 52dvh, calc(100vw - 32px));
+}
+.app-shell .pick-role-reveal > .revealed-role {
+  width: min(420px, 52dvh, 100%);
+}
+.app-shell .pick-deck-section .pick-card-grid {
+  grid-auto-rows: clamp(108px, 19dvh, 184px);
+}
+@media (max-width: 900px) {
+  .app-shell .pick-deck-section .pick-card-grid {
+    grid-auto-rows: clamp(98px, 15.5dvh, 136px);
+  }
+}
+@media (max-width: 600px) {
+  .app-shell .reveal-section:not(.pick-deck-section) .sequential-card-stage {
+    width: min(380px, 47dvh, calc(100vw - 30px));
+    height: min(380px, 47dvh, calc(100vw - 30px));
+  }
+  .app-shell .pick-role-reveal > .revealed-role {
+    width: min(360px, 46dvh, calc(100vw - 30px));
+  }
+  .app-shell .pick-deck-section .pick-card-grid {
+    grid-auto-rows: clamp(96px, 15dvh, 132px);
+    gap: 9px;
+  }
+}
+@media (max-width: 380px) {
+  .app-shell .reveal-section:not(.pick-deck-section) .sequential-card-stage {
+    width: min(350px, 43dvh, calc(100vw - 26px));
+    height: min(350px, 43dvh, calc(100vw - 26px));
+  }
+}
