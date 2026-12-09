@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
     // broadly supported. Uploaded Blob URLs are immutable, so cache variants.
     formats: ["image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30,
-    qualities: [48, 52, 55, 58, 60, 68, 75],
+    qualities: [42, 45, 48, 52, 55, 58, 60, 68, 75],
     remotePatterns: [
       { protocol: "https", hostname: "**.public.blob.vercel-storage.com", pathname: "/**" },
     ],
