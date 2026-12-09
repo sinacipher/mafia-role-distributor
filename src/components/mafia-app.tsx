@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import Image from "next/image";
 import { ArrowUpLeft, Crown, Crosshair, Fingerprint, Shield } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { SCENARIOS, type ScenarioConfig } from "@/lib/scenarios";
@@ -18,9 +17,9 @@ export default function MafiaApp({
   initialScenarioImages: Record<string, string>;
 }) {
   const router = useRouter();
-  const [scenarios, setScenarios] = useState<ScenarioConfig[]>(initialScenarios);
-  const [scenarioImages, setScenarioImages] = useState<Record<string, string>>(initialScenarioImages);
-  const [siteBannerImage, setSiteBannerImage] = useState<string | null>(initialSiteBannerImage);
+  const scenarios = initialScenarios;
+  const scenarioImages = initialScenarioImages;
+  const siteBannerImage = initialSiteBannerImage;
 
 
 
@@ -28,21 +27,23 @@ export default function MafiaApp({
 
   return (
     <div className="app-shell">
-      <motion.header
-        className="topbar topbar-home"
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: .18, ease: [.22, 1, .36, 1] }}
-      >
-        <a className="brand" href="/" aria-label="روبازی کلاب"><img className="brand-full-logo" src={siteBannerImage || "/brand-full.svg"} alt="روبازی کلاب" fetchPriority="high" decoding="async" /></a>
-      </motion.header>
+      <header className="topbar topbar-home">
+        <a className="brand" href="/" aria-label="روبازی کلاب">
+          <Image
+            className="brand-full-logo"
+            src={siteBannerImage || "/brand-full.svg"}
+            alt="روبازی کلاب"
+            width={440}
+            height={248}
+            sizes="(max-width: 600px) 220px, (max-width: 1200px) 900px, 1344px"
+            quality={60}
+            loading="eager"
+            fetchPriority="auto"
+          />
+        </a>
+      </header>
 
-      <motion.main
-        className="home-main"
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: .18, ease: [.22, 1, .36, 1] }}
-      >
+      <main className="home-main">
         <section className="home-heading">
           <p className="eyebrow">RUBAZI CLUB</p>
           <h1>انتخاب سناریو</h1>
@@ -54,31 +55,25 @@ export default function MafiaApp({
             const Mark = marks[index] ?? Shield;
             const target = scenario.id === "target";
             return (
-              <motion.button
+              <button
                 key={scenario.id}
                 type="button"
                 className={`scenario-card ${target ? "scenario-card-target" : ""}`}
                 onClick={() => router.push(`/scenario/${scenario.id}`)}
-                initial={{ opacity: 0, y: 14, scale: .99 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                whileHover={{ y: -6, scale: 1.018 }}
-                whileTap={{ scale: .975 }}
-                transition={{
-                  delay: index * .012,
-                  duration: .18,
-                  ease: [.22, 1, .36, 1],
-                  layout: { duration: .2, ease: [.22, 1, .36, 1] },
-                }}
+                style={{ animationDelay: `${Math.min(index * 14, 140)}ms` }}
                 aria-label={`انتخاب سناریوی ${scenario.nameFa}`}
                 onMouseEnter={() => router.prefetch(`/scenario/${scenario.id}`)}
               >
                 {scenarioImages[scenario.id] && (
-                  <img
+                  <Image
                     className="scenario-card-image"
                     src={scenarioImages[scenario.id]}
                     alt=""
-                    loading="lazy"
-                    decoding="async"
+                    fill
+                    sizes="(max-width: 600px) calc(100vw - 42px), (max-width: 900px) 50vw, 33vw"
+                    quality={58}
+                    loading={index === 0 ? "eager" : "lazy"}
+                    fetchPriority={index === 0 ? "high" : "auto"}
                   />
                 )}
                 <span className="scenario-card-top">
@@ -88,11 +83,11 @@ export default function MafiaApp({
                 <strong>{scenario.nameFa}</strong>
                 <span className="scenario-name-en">{scenario.nameEn}</span>
                 <span className="scenario-card-foot">انتخاب سناریو</span>
-              </motion.button>
+              </button>
             );
           })}
         </section>
-      </motion.main>
+      </main>
     </div>
   );
 }
