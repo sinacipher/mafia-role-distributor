@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Eye, EyeOff, LockKeyhole, Shield, Shuffle } from "lucide-react";
+import { ArrowRight, ClipboardList, Eye, EyeOff, LockKeyhole, Shield, Shuffle, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createAssignments, secureShuffle, type Assignment, type Player } from "@/lib/distribution";
@@ -61,6 +61,7 @@ export default function ScenarioGame({
   const [activeCardIndex, setActiveCardIndex] = useState<number | null>(null);
   const [activePickerIndex, setActivePickerIndex] = useState<number | null>(null);
   const [shuffleConfirmOpen, setShuffleConfirmOpen] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
   const [error, setError] = useState("");
 
   const targetOptions = scenarios.filter((item) =>
@@ -71,7 +72,9 @@ export default function ScenarioGame({
     item.enabled !== false &&
     item.deck.includes("godfather")
   );
-  const selectedDeckOption = deckOptions.find((option) => option.playerCount === selectedPlayerCount) ?? deckOptions[0]!;
+  // A Target handoff represents the same ten players, so larger optional Bazpors decks are unavailable.
+  const availableDeckOptions = handoff ? deckOptions.filter((option) => option.playerCount === 10) : deckOptions;
+  const selectedDeckOption = availableDeckOptions.find((option) => option.playerCount === selectedPlayerCount) ?? availableDeckOptions[0] ?? deckOptions[0]!;
 
   useEffect(() => {
     setSelectedPlayerCount(scenario.deck.length);
@@ -119,6 +122,14 @@ export default function ScenarioGame({
     : Math.min(totalToReveal, currentIndex + (roleVisible ? 1 : 0));
   const progress = totalToReveal > 0 ? (completedCount / totalToReveal) * 100 : 0;
   const currentRoleImage = currentAssignment ? roleImages[getRoleImageKey(currentAssignment.role)] : undefined;
+  const roleSummary = assignments
+    ? Array.from(assignments.reduce((counts, assignment) => {
+        const existing = counts.get(assignment.role.id);
+        if (existing) existing.count += 1;
+        else counts.set(assignment.role.id, { role: assignment.role, count: 1 });
+        return counts;
+      }, new Map<string, { role: Assignment["role"]; count: number }>()).values())
+    : [];
 
   function returnHome() {
     window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
@@ -172,6 +183,7 @@ export default function ScenarioGame({
       setRevealOrder(secureShuffle(Array.from({ length: nextAssignments.length }, (_, index) => index)));
       setCardOrder(secureShuffle(Array.from({ length: nextAssignments.length }, (_, index) => index)));
       setPickedCardIndexes([]);
+      setSummaryOpen(false);
       setActiveCardIndex(null);
       setActivePickerIndex(null);
       setCurrentIndex(0);
@@ -259,6 +271,7 @@ export default function ScenarioGame({
     setActivePickerIndex(null);
     setRoleVisible(false);
     setShuffleConfirmOpen(false);
+    setSummaryOpen(false);
     setError("");
     setScreen("start");
   }
@@ -270,7 +283,7 @@ export default function ScenarioGame({
   return (
     <div className="app-shell">
       <motion.header
-        className={`topbar topbar-with-back ${screen === "reveal" ? "topbar-with-shuffle" : ""}`}
+        className={`topbar topbar-with-back ${screen === "reveal" || screen === "done" ? "topbar-with-shuffle" : ""}`}
         initial={{ opacity: 0, y: -18, filter: "blur(7px)" }}
         animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
         transition={{ type: "spring", stiffness: 125, damping: 22, mass: .9 }}
@@ -286,6 +299,17 @@ export default function ScenarioGame({
             disabled={imagesLoading}
           >
             <Shuffle size={16} /> <span>بُر زدن دوباره</span>
+          </button>
+        )}
+        {screen === "done" && assignments && (
+          <button
+            type="button"
+            className="text-button shuffle-again-button role-summary-button"
+            onClick={() => setSummaryOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={summaryOpen}
+          >
+            <ClipboardList size={16} /> <span>خلاصه نقش‌ها</span>
           </button>
         )}
         <button className="text-button" onClick={returnHome}>بازگشت</button>
@@ -310,11 +334,11 @@ export default function ScenarioGame({
               <p className="eyebrow">{scenario.nameEn.toUpperCase()}</p>
               <h1>{scenario.nameFa}</h1>
               {handoff && <div className="handoff-note"><LockKeyhole size={16} /><span>پدرخوانده برای بازیکن {handoff.reservedPlayerIndex + 1} نمایش داده شده است.</span></div>}
-              {deckOptions.length > 1 && (
+              {availableDeckOptions.length > 1 && (
                 <div className="player-count-selector" aria-label="تعداد بازیکنان">
                   <p>تعداد بازیکنان</p>
                   <div className="player-count-options">
-                    {deckOptions.map((option) => (
+                    {availableDeckOptions.map((option) => (
                       <button
                         key={option.playerCount}
                         type="button"
@@ -360,26 +384,20 @@ export default function ScenarioGame({
                   <motion.button
                     type="button"
                     layout
-                    className={`distribution-mode-option ${distributionMode === "player-choice" ? "selected" : ""} ${handoff ? "disabled" : ""}`}
+                    className={`distribution-mode-option ${distributionMode === "player-choice" ? "selected" : ""}`}
                     onClick={() => setDistributionMode("player-choice")}
                     aria-pressed={distributionMode === "player-choice"}
-                    disabled={Boolean(handoff)}
-                    whileHover={handoff ? undefined : { y: -4, scale: 1.012 }}
-                    whileTap={handoff ? undefined : { scale: .985 }}
+                    whileHover={{ y: -4, scale: 1.012 }}
+                    whileTap={{ scale: .985 }}
                     transition={{ type: "spring", stiffness: 210, damping: 24, mass: .75 }}
                   >
-                    {distributionMode === "player-choice" && !handoff && (
+                    {distributionMode === "player-choice" && (
                       <motion.span layoutId="mode-choice-waterline" className="mode-choice-waterline" transition={{ type: "spring", stiffness: 190, damping: 25 }} />
                     )}
                     <strong>با انتخاب بازیکن</strong>
                     <span>همه کارت‌ها دیده می‌شوند و هر بازیکن یکی را انتخاب می‌کند.</span>
                   </motion.button>
                 </div>
-                {handoff && (
-                  <small className="distribution-mode-note">
-                    برای حفظ نقش پدرخوانده برای همان بازیکن، در این مرحله فقط نمایش ردیفی فعال است.
-                  </small>
-                )}
               </motion.div>
               {error && <p className="inline-error">{error}</p>}
               <button className="primary-button full-button start-distribution-button" onClick={startGame} disabled={imagesLoading}>
@@ -616,6 +634,72 @@ export default function ScenarioGame({
                   <Shuffle size={15} /> بُر زدن دوباره
                 </button>
               </div>
+            </motion.section>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {summaryOpen && screen === "done" && assignments && (
+          <motion.div
+            className="shuffle-confirm-backdrop role-summary-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.section
+              className="shuffle-confirm-dialog role-summary-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="role-summary-title"
+              initial={{ opacity: 0, y: 14, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.97 }}
+            >
+              <div className="role-summary-heading">
+                <div>
+                  <p className="eyebrow">DEAL SUMMARY</p>
+                  <h2 id="role-summary-title">خلاصه نقش‌های پخش‌شده</h2>
+                  <p>تعداد هر نقش در ترکیب نهایی این دست</p>
+                </div>
+                <button
+                  type="button"
+                  className="role-summary-close"
+                  onClick={() => setSummaryOpen(false)}
+                  aria-label="بستن خلاصه نقش‌ها"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="role-summary-list">
+                {roleSummary.map(({ role, count }) => (
+                  <div className="role-summary-row" key={role.id}>
+                    <div className="role-summary-name">
+                      <strong>{role.nameFa}</strong>
+                      <span className={`team-pill ${role.team === "mafia" ? "mafia-pill" : role.team === "independent" ? "independent-pill" : "citizen-pill"}`}>
+                        {role.team === "mafia" ? "مافیا" : role.team === "independent" ? "مستقل" : "شهروند"}
+                      </span>
+                    </div>
+                    <span className="role-summary-count">
+                      <strong>{count}</strong>
+                      <small>کارت</small>
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="role-summary-total">
+                <span>مجموع کارت‌ها</span>
+                <strong>{assignments.length}</strong>
+              </div>
+              <button
+                type="button"
+                className="secondary-button full-button"
+                onClick={() => setSummaryOpen(false)}
+              >
+                بستن
+              </button>
             </motion.section>
           </motion.div>
         )}
