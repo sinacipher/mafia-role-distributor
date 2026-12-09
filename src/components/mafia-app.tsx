@@ -8,9 +8,18 @@ import { SCENARIOS, type ScenarioConfig } from "@/lib/scenarios";
 
 const marks = [Fingerprint, Shield, Crosshair, Crown, Shield];
 
-export default function MafiaApp({ initialSiteBannerImage }: { initialSiteBannerImage: string | null }) {
+export default function MafiaApp({
+  initialSiteBannerImage,
+  initialScenarios,
+  initialScenarioImages,
+}: {
+  initialSiteBannerImage: string | null;
+  initialScenarios: ScenarioConfig[];
+  initialScenarioImages: Record<string, string>;
+}) {
   const router = useRouter();
-  const [scenarios, setScenarios] = useState<ScenarioConfig[]>(SCENARIOS);
+  const [scenarios, setScenarios] = useState<ScenarioConfig[]>(initialScenarios);
+  const [scenarioImages, setScenarioImages] = useState<Record<string, string>>(initialScenarioImages);
   const [siteBannerImage, setSiteBannerImage] = useState<string | null>(initialSiteBannerImage);
 
   useEffect(() => {
@@ -20,6 +29,7 @@ export default function MafiaApp({ initialSiteBannerImage }: { initialSiteBanner
       .then((result) => {
         if (active && Array.isArray(result?.scenarios)) setScenarios(result.scenarios);
         if (active && typeof result?.siteBannerImage === "string") setSiteBannerImage(result.siteBannerImage);
+        if (active && result?.scenarioImages && typeof result.scenarioImages === "object") setScenarioImages(result.scenarioImages);
       })
       .catch(() => undefined);
     return () => { active = false; };
@@ -59,6 +69,11 @@ export default function MafiaApp({ initialSiteBannerImage }: { initialSiteBanner
                 whileTap={{ scale: 0.985 }}
                 transition={{ duration: 0.16 }}
                 aria-label={`انتخاب سناریوی ${scenario.nameFa}`}
+                style={scenarioImages[scenario.id] ? {
+                  backgroundImage: `linear-gradient(145deg, rgba(9,10,12,.87), rgba(9,10,12,.77)), url("${scenarioImages[scenario.id]}")`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                } : undefined}
               >
                 <span className="scenario-card-top">
                   <span className="scenario-icon"><Mark size={19} strokeWidth={1.7} /></span>
