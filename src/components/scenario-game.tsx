@@ -558,7 +558,7 @@ export default function ScenarioGame({
               <section key="player-choice" className="reveal-section pick-deck-section">
                 <div className="progress-header">
                   <span>انتخاب کارت توسط بازیکنان</span>
-                  <strong>{completedCount} / {totalToReveal}</strong>
+                  <strong dir="ltr">{completedCount} / {totalToReveal}</strong>
                 </div>
                 <div className="progress-track">
                   <div className="progress-fill" style={{ width: progress + "%" }} />
@@ -566,7 +566,7 @@ export default function ScenarioGame({
                 <p className="pick-deck-hint">
                   بازیکن {pickedCardIndexes.length + 1} از میان کارت‌های باقی‌مانده یک کارت را انتخاب کند.
                 </p>
-                <div className="pick-card-grid">
+                <div className="pick-card-grid pick-card-grid-mobile">
                   {cardOrder.map((assignmentIndex, cardIndex) => {
                     const isPicked = pickedCardIndexes.includes(cardIndex);
                     return (

@@ -4164,3 +4164,133 @@ body {
   .scenario-loading-spinner { animation: none; }
   .asset-loading-track > span { transition: none; }
 }
+
+
+/* Mobile all-cards layout: use the full screen width and fit the complete deck without an inner scrollbar. */
+@media (max-width: 600px) {
+  .app-shell .game-main {
+    min-height: 0;
+    padding: 6px 0 max(8px, env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+  .app-shell .game-screen-transition {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  .app-shell .pick-deck-section {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    padding: 4px 12px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+  .app-shell .pick-deck-section .progress-header {
+    min-height: 30px;
+    flex: 0 0 auto;
+    font-size: clamp(13px, 3.2vw, 16px);
+    gap: 12px;
+  }
+  .app-shell .pick-deck-section .progress-header strong {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-size: clamp(17px, 4vw, 21px);
+    white-space: nowrap;
+  }
+  .app-shell .pick-deck-section .progress-track {
+    height: 6px;
+    flex: 0 0 6px;
+    margin-top: 7px;
+  }
+  .app-shell .pick-deck-section .pick-deck-hint {
+    flex: 0 0 auto;
+    margin: 8px 0 10px;
+    font-size: clamp(10px, 2.8vw, 12px);
+    line-height: 1.6;
+  }
+  .app-shell .pick-deck-section .pick-card-grid.pick-card-grid-mobile {
+    width: 100%;
+    max-width: 680px;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    flex: 1 1 auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: clamp(88px, calc((100dvh - 330px) / 5), 200px);
+    align-content: center;
+    align-items: stretch;
+    justify-items: stretch;
+    gap: clamp(7px, 1.4vw, 11px);
+    margin: 0 auto;
+    padding: 0 2px 4px;
+    overflow: visible;
+  }
+  .app-shell .pick-deck-section .pick-role-card {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+    border-radius: clamp(10px, 2vw, 15px);
+  }
+  .app-shell .pick-deck-section .pick-role-card > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover !important;
+    object-position: center center;
+  }
+  .app-shell .pick-deck-section .pick-role-card > span {
+    right: 4px;
+    bottom: 6px;
+    left: 4px;
+    font-size: clamp(9px, 2.5vw, 12px);
+    line-height: 1.35;
+    text-shadow: 0 2px 8px rgba(0,0,0,.9);
+  }
+}
+
+/* Role detail: the artwork fills the entire card and both labels are readable at arm's length. */
+.app-shell .selected-role-detail-page .pick-role-reveal > .revealed-role .role-portrait {
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+.app-shell .selected-role-detail-page .pick-role-reveal > .revealed-role .revealed-role-details {
+  min-height: clamp(112px, 17dvh, 150px);
+  padding: 42px 18px 18px;
+  gap: 12px;
+}
+.app-shell .selected-role-detail-page .pick-role-reveal > .revealed-role .revealed-role-details > strong {
+  font-size: clamp(30px, 5dvh, 44px);
+  line-height: 1.25;
+  font-weight: 950;
+}
+.app-shell .selected-role-detail-page .pick-role-reveal > .revealed-role .team-pill {
+  min-height: 36px;
+  padding: 7px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(14px, 2.2dvh, 18px);
+  font-weight: 850;
+  border-radius: 999px;
+}
+@media (max-width: 600px) {
+  .app-shell .selected-role-detail-page .pick-role-reveal > .revealed-role .revealed-role-details {
+    min-height: 112px;
+    padding: 38px 14px 16px;
+    gap: 10px;
+  }
+  .app-shell .selected-role-detail-page .pick-role-reveal > .revealed-role .revealed-role-details > strong {
+    font-size: clamp(30px, 4.8dvh, 40px);
+  }
+  .app-shell .selected-role-detail-page .pick-role-reveal > .revealed-role .team-pill {
+    min-height: 34px;
+    padding: 6px 18px;
+    font-size: clamp(14px, 2.4dvh, 17px);
+  }
+}
