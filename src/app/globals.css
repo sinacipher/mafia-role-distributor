@@ -4543,3 +4543,43 @@ body {
   .admin-history-assignment-grid { grid-template-columns: 1fr; }
   .admin-history-details { padding: 14px 11px; }
 }
+
+
+/* Keep the history archive fully reachable on desktop and mobile. */
+.admin-main:has(.admin-history-page) {
+  overflow: hidden;
+}
+.admin-history-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(235,145,95,.42) transparent;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+.admin-history-page::-webkit-scrollbar { width: 6px; }
+.admin-history-page::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: rgba(235,145,95,.42);
+}
+@media (max-width: 680px) {
+  .admin-layout {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .admin-main:has(.admin-history-page) {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  .admin-history-page {
+    flex: 0 0 auto;
+    min-height: min-content;
+    overflow: visible;
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
+  }
+}
