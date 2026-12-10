@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30,
     qualities: [42, 45, 48, 52, 55, 58, 60, 68, 75],
     remotePatterns: [
+      { protocol: "https", hostname: "res.cloudinary.com", pathname: "/**" },
+      // Retain legacy URLs during the transition; suspended Blob assets are not deleted.
       { protocol: "https", hostname: "**.public.blob.vercel-storage.com", pathname: "/**" },
     ],
   },
