@@ -52,7 +52,7 @@ export default function MafiaApp({
     add(initialHiddenRoleBackgroundImage || "/fox-icon.svg?v=3", 360, 440, "330px", 45);
 
     Object.values(scenarioImages).forEach((src) => {
-      add(src, 720, 480, "(max-width: 600px) calc(100vw - 56px), 720px", 45);
+      add(src, 720, 480, "(max-width: 600px) calc(100vw - 56px), 720px", 90);
     });
     Object.values(roleImages).forEach((src) => {
       add(src, 360, 440, "330px", 52);
@@ -173,7 +173,7 @@ export default function MafiaApp({
                     alt=""
                     fill
                     sizes="(max-width: 600px) min(520px, calc(100vw - 28px)), (max-width: 900px) calc(50vw - 29px), 350px"
-                    quality={42}
+                    quality={90}
                     loading={index === 0 ? "eager" : "lazy"}
                     fetchPriority={index === 0 ? "high" : "auto"}
                   />
