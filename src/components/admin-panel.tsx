@@ -607,7 +607,7 @@ export default function AdminPanel() {
 
           {tab === "images" && (
             <motion.section key="images" className="admin-content" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
-              <div className="admin-toolbar image-toolbar"><p>برای هر نقش یک تصویر PNG یا WEBP بارگذاری کنید. تصویر در فضای ابری ذخیره می‌شود و در کارت نقش بازیکنان نمایش داده خواهد شد.</p><span className="admin-image-counter">{uploadedImageCount} تصویر منتشرشده</span></div>
+              <div className="admin-toolbar image-toolbar"><p>برای هر نقش یکتا فقط یک تصویر PNG یا WEBP بارگذاری کنید؛ همان تصویر در تمام سناریوهایی که آن نقش را دارند استفاده می‌شود.</p><span className="admin-image-counter">{uploadedImageCount} تصویر منتشرشده</span></div>
               <div className="admin-image-workspace">
                 <div className="admin-image-list">
                   <div className="admin-mini-heading">همه نقش‌ها · {roleChoices.length}</div>
