@@ -298,7 +298,7 @@ export default function ScenarioGame({
             };
           })
       : assignments.map((assignment, index) => {
-          const playerNumber = Number(assignment.playerId.match(/(\\d+)$/)?.[1]) || index + 1;
+          const playerNumber = Number(assignment.playerId.split("-").pop()) || index + 1;
           return {
             playerNumber,
             playerName: assignment.playerName === "بازیکن"
