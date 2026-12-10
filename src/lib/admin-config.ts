@@ -146,6 +146,7 @@ export function validateAppConfig(input: unknown): AppContentConfig {
 }
 
 
+
 const CLOUDINARY_CONFIG_PUBLIC_ID = "rb-app-data/site-config.json";
 const CLOUDINARY_ASSET_FOLDER = "rb-role-assets";
 const CLOUDINARY_ASSET_CACHE_MS = 5 * 60 * 1000;
@@ -162,10 +163,7 @@ type CloudinaryCredentials = {
   authorization: string;
 };
 
-let cloudinaryAssetCache: {
-  assets: CloudinaryAsset[];
-  expiresAt: number;
-} | null = null;
+let cloudinaryAssetCache: { assets: CloudinaryAsset[]; expiresAt: number } | null = null;
 
 function getCloudinaryCredentials(): CloudinaryCredentials | null {
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
@@ -174,12 +172,12 @@ function getCloudinaryCredentials(): CloudinaryCredentials | null {
   if (!cloudName || !apiKey || !apiSecret) return null;
   return {
     cloudName,
-    authorization: \`Basic \${Buffer.from(\`\${apiKey}:\${apiSecret}\`).toString("base64")}\`,
+    authorization: "Basic " + Buffer.from(apiKey + ":" + apiSecret).toString("base64"),
   };
 }
 
 function cloudinaryApiUrl(credentials: CloudinaryCredentials, path: string): string {
-  return \`https://api.cloudinary.com/v1_1/\${credentials.cloudName}/\${path.replace(/^\\//, "")}\`;
+  return "https://api.cloudinary.com/v1_1/" + credentials.cloudName + "/" + path.replace(/^\/+/, "");
 }
 
 async function uploadCloudinaryRawConfig(config: AppContentConfig): Promise<void> {
@@ -189,8 +187,7 @@ async function uploadCloudinaryRawConfig(config: AppContentConfig): Promise<void
   }
 
   const form = new FormData();
-  const json = JSON.stringify(config);
-  form.set("file", new Blob([json], { type: "application/json" }), "site-config.json");
+  form.set("file", new Blob([JSON.stringify(config)], { type: "application/json" }), "site-config.json");
   form.set("public_id", CLOUDINARY_CONFIG_PUBLIC_ID);
   form.set("asset_folder", "rb-app-data");
   form.set("overwrite", "true");
@@ -202,11 +199,9 @@ async function uploadCloudinaryRawConfig(config: AppContentConfig): Promise<void
     body: form,
     cache: "no-store",
   });
-  const result = await response.json().catch(() => ({})) as {
-    error?: { message?: string };
-  };
+  const result = await response.json().catch(() => ({})) as { error?: { message?: string } };
   if (!response.ok) {
-    throw new Error(result.error?.message || \`Cloudinary config save failed (\${response.status}).\`);
+    throw new Error(result.error?.message || "Cloudinary config save failed (" + response.status + ").");
   }
 }
 
@@ -219,15 +214,12 @@ async function readCloudinaryRawConfig(): Promise<AppContentConfig | null> {
     max_results: "5",
   });
   const response = await fetch(
-    cloudinaryApiUrl(credentials, \`resources/raw/upload?\${params.toString()}\`),
-    {
-      headers: { Authorization: credentials.authorization },
-      cache: "no-store",
-    },
+    cloudinaryApiUrl(credentials, "resources/raw/upload?" + params.toString()),
+    { headers: { Authorization: credentials.authorization }, cache: "no-store" },
   );
   if (!response.ok) {
     const result = await response.json().catch(() => ({})) as { error?: { message?: string } };
-    throw new Error(result.error?.message || \`Cloudinary config lookup failed (\${response.status}).\`);
+    throw new Error(result.error?.message || "Cloudinary config lookup failed (" + response.status + ").");
   }
 
   const result = await response.json() as {
@@ -237,7 +229,9 @@ async function readCloudinaryRawConfig(): Promise<AppContentConfig | null> {
   if (!asset?.secure_url) return null;
 
   const fileResponse = await fetch(asset.secure_url, { cache: "no-store" });
-  if (!fileResponse.ok) throw new Error(\`Cloudinary config download failed (\${fileResponse.status}).\`);
+  if (!fileResponse.ok) {
+    throw new Error("Cloudinary config download failed (" + fileResponse.status + ").");
+  }
   return validateAppConfig(await fileResponse.json());
 }
 
@@ -252,15 +246,12 @@ async function fetchCloudinaryAssetPages(
     const params = new URLSearchParams({ ...initialParams, max_results: "500" });
     if (nextCursor) params.set("next_cursor", nextCursor);
     const response = await fetch(
-      cloudinaryApiUrl(credentials, \`\${endpoint}?\${params.toString()}\`),
-      {
-        headers: { Authorization: credentials.authorization },
-        cache: "no-store",
-      },
+      cloudinaryApiUrl(credentials, endpoint + "?" + params.toString()),
+      { headers: { Authorization: credentials.authorization }, cache: "no-store" },
     );
     if (!response.ok) {
       const result = await response.json().catch(() => ({})) as { error?: { message?: string } };
-      throw new Error(result.error?.message || \`Cloudinary asset list failed (\${response.status}).\`);
+      throw new Error(result.error?.message || "Cloudinary asset list failed (" + response.status + ").");
     }
     const result = await response.json() as {
       resources?: CloudinaryAsset[];
@@ -282,19 +273,17 @@ async function listCloudinaryRoleAssets(): Promise<CloudinaryAsset[]> {
 
   let assets: CloudinaryAsset[] = [];
   try {
-    // Dynamic-folder Cloudinary accounts support listing by asset folder.
     assets = await fetchCloudinaryAssetPages(
       credentials,
       "resources/by_asset_folder",
       { asset_folder: CLOUDINARY_ASSET_FOLDER, direction: "desc" },
     );
   } catch {
-    // Legacy fixed-folder accounts use public-ID prefixes instead.
     try {
       assets = await fetchCloudinaryAssetPages(
         credentials,
         "resources/image/upload",
-        { prefix: \`\${CLOUDINARY_ASSET_FOLDER}/\` },
+        { prefix: CLOUDINARY_ASSET_FOLDER + "/" },
       );
     } catch (error) {
       console.error("Cloudinary role image lookup failed:", error);
@@ -302,23 +291,20 @@ async function listCloudinaryRoleAssets(): Promise<CloudinaryAsset[]> {
     }
   }
 
-  cloudinaryAssetCache = {
-    assets,
-    expiresAt: Date.now() + CLOUDINARY_ASSET_CACHE_MS,
-  };
+  cloudinaryAssetCache = { assets, expiresAt: Date.now() + CLOUDINARY_ASSET_CACHE_MS };
   return assets;
 }
 
 function normalizeImageName(value: string): string {
   return value
     .normalize("NFKC")
-    .replace(/\\.[a-z0-9]{2,8}$/i, "")
-    .replace(/\\s*\\(\\d+\\)$/, "")
-    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, "")
+    .replace(/\.[a-z0-9]{2,8}$/i, "")
+    .replace(/\s*\(\d+\)$/, "")
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
     .replace(/[يى]/g, "ی")
     .replace(/ك/g, "ک")
     .toLocaleLowerCase()
-    .replace(/[^a-z0-9\\u0600-\\u06FF]/g, "");
+    .replace(/[^a-z0-9\u0600-\u06FF]/g, "");
 }
 
 const ROLE_IMAGE_ALIASES: Record<string, string[]> = {
@@ -368,13 +354,12 @@ function matchCloudinaryRoleImages(
   const disabled = new Set(disabledRoleImages);
   const preparedAssets = assets
     .filter((asset) => typeof asset.secure_url === "string" && asset.secure_url.startsWith("https://"))
-    .map((asset) => {
-      const names = [
-        asset.display_name ?? "",
-        asset.public_id.split("/").pop() ?? "",
-      ].map(normalizeImageName).filter(Boolean);
-      return { ...asset, names };
-    })
+    .map((asset) => ({
+      ...asset,
+      names: [asset.display_name ?? "", asset.public_id.split("/").pop() ?? ""]
+        .map(normalizeImageName)
+        .filter(Boolean),
+    }))
     .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""));
 
   const mapped: Record<string, string> = {};
@@ -391,15 +376,13 @@ function matchCloudinaryRoleImages(
         role.id,
         ...(ROLE_IMAGE_ALIASES[role.id] ?? []),
       ].map(normalizeImageName).filter(Boolean);
-      if (candidates.length === 0) continue;
-
       const matched = preparedAssets.find((asset) =>
         asset.names.some((name) =>
           candidates.some((candidate) =>
             name === candidate ||
-            name === \`role\${candidate}\` ||
-            name === \`card\${candidate}\` ||
-            name === \`image\${candidate}\`,
+            name === "role" + candidate ||
+            name === "card" + candidate ||
+            name === "image" + candidate,
           ),
         ),
       );
@@ -412,8 +395,11 @@ function matchCloudinaryRoleImages(
 
 function applyCloudinaryRoleImages(config: AppContentConfig, assets: CloudinaryAsset[]): AppContentConfig {
   const roleImages = { ...config.roleImages };
-  const disabledRoleImages = config.disabledRoleImages ?? [];
-  const automaticImages = matchCloudinaryRoleImages(config.scenarios, assets, disabledRoleImages);
+  const automaticImages = matchCloudinaryRoleImages(
+    config.scenarios,
+    assets,
+    config.disabledRoleImages ?? [],
+  );
 
   for (const [key, url] of Object.entries(automaticImages)) {
     const currentUrl = roleImages[key];
@@ -532,7 +518,7 @@ export async function uploadCloudinaryImage(file: File, key: string, category: s
   const digest = createHash("sha256").update(key).digest("hex").slice(0, 24);
   const form = new FormData();
   form.set("file", file, file.name);
-  form.set("public_id", \`admin/\${category}-\${digest}\`);
+  form.set("public_id", "admin/" + category + "-" + digest);
   form.set("asset_folder", CLOUDINARY_ASSET_FOLDER);
   form.set("overwrite", "true");
   form.set("unique_filename", "false");
@@ -549,7 +535,7 @@ export async function uploadCloudinaryImage(file: File, key: string, category: s
     error?: { message?: string };
   };
   if (!response.ok || !result.secure_url) {
-    throw new Error(result.error?.message || \`Cloudinary image upload failed (\${response.status}).\`);
+    throw new Error(result.error?.message || "Cloudinary image upload failed (" + response.status + ").");
   }
   cloudinaryAssetCache = null;
   return result.secure_url;
