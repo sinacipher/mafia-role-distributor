@@ -36,31 +36,12 @@ export default function MafiaApp({
             loading="eager"
             fetchPriority="auto"
           />
-          <span className="mobile-brand-short">RUBAZI CLUB</span>
         </a>
-        <div className="mobile-brand-title">
-          <span>روبازی کلاب</span>
-          <span className="mobile-brand-mark" aria-hidden="true">◇</span>
-        </div>
       </header>
 
       <main className="home-main">
-        <section className="mobile-home-hero">
-          <div className="mobile-hero-copy">
-            <span>باشگاه بازی مافیا</span>
-            <h2>نقش‌ها رو<br />محرمانه نگه دار.</h2>
-            <p>پخش خصوصی کارت، با یک گوشی</p>
-          </div>
-          <div className="mobile-hero-art" aria-hidden="true">
-            <div className="mobile-art-card mobile-art-card-back" />
-            <div className="mobile-art-card mobile-art-card-front">
-              <Image src="/fox-icon.svg?v=3" alt="" width={104} height={104} />
-            </div>
-          </div>
-        </section>
         <section className="home-heading">
           <p className="eyebrow">RUBAZI CLUB</p>
-          <p className="mobile-scenario-count">۹ سناریو</p>
           <h1>انتخاب سناریو</h1>
           <p>سناریوی بازی را انتخاب کنید.</p>
         </section>
@@ -95,16 +76,11 @@ export default function MafiaApp({
                 </span>
                 <strong>{scenario.nameFa}</strong>
                 <span className="scenario-name-en">{scenario.nameEn}</span>
-                <span className="scenario-meta-mobile">{scenario.deck.length} بازیکن</span>
                 <span className="scenario-card-foot">انتخاب سناریو</span>
               </Link>
             );
           })}
         </section>
-        <div className="mobile-privacy-note">
-          <span>بدون ثبت نام بازیکنان؛ نقش‌ها پنهان می‌مانند.</span>
-          <span aria-hidden="true">▣</span>
-        </div>
       </main>
     </div>
   );
