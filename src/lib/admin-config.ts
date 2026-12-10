@@ -116,19 +116,16 @@ export function validateAppConfig(input: unknown): AppContentConfig {
   // Convert the previous scenario-specific keys (for example
   // "godfather::رئیس مافیا") into one shared key ("godfather").
   const legacyRoleImageKeys = new Map<string, string>();
-  const canonicalRoleImageKeys = new Set<string>();
   for (const scenario of scenarios) {
     for (const role of scenario.roles) {
-      const canonicalKey = getRoleImageKey(role);
-      canonicalRoleImageKeys.add(canonicalKey);
-      legacyRoleImageKeys.set(`${role.id}::${role.nameFa}`, canonicalKey);
+      legacyRoleImageKeys.set(`${role.id}::${role.nameFa}`, getRoleImageKey(role));
     }
   }
 
   const roleImages: Record<string, string> = {};
-  // Keep already-canonical keys first, plus unrelated retained custom keys.
+  // Keep already-canonical keys and custom role identities first.
   for (const [key, value] of Object.entries(rawRoleImages)) {
-    if (!legacyRoleImageKeys.has(key)) roleImages[key] = value;
+    if (!legacyRoleImageKeys.has(key) && !key.includes("::")) roleImages[key] = value;
   }
   // Migrate old keys without overwriting an image already saved to the shared key.
   for (const [legacyKey, canonicalKey] of legacyRoleImageKeys) {
@@ -160,7 +157,8 @@ export function validateAppConfig(input: unknown): AppContentConfig {
   const disabledRoleImages = Array.isArray(source.disabledRoleImages)
     ? [...new Set(source.disabledRoleImages
         .filter((key): key is string => typeof key === "string" && key.length <= 160)
-        .map((key) => legacyRoleImageKeys.get(key) ?? key))]
+        .map((key) => legacyRoleImageKeys.get(key) ?? (key.includes("::") ? "" : key))
+        .filter(Boolean))]
     : [];
 
   return {
