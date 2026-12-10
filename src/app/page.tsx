@@ -10,6 +10,8 @@ export default async function Home() {
       initialSiteBannerImage={config.siteBannerImage ?? null}
       initialScenarios={config.scenarios}
       initialScenarioImages={config.scenarioImages}
+      initialRoleImages={config.roleImages}
+      initialHiddenRoleBackgroundImage={config.hiddenRoleBackgroundImage ?? null}
     />
   );
 }
