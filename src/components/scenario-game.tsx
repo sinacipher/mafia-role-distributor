@@ -297,6 +297,7 @@ export default function ScenarioGame({
             loading="eager"
             fetchPriority="auto"
           />
+          <span className="mobile-brand-name">روبازی کلاب</span>
         </button>
         {screen === "reveal" && assignments && (
           <button
@@ -319,7 +320,7 @@ export default function ScenarioGame({
             <ClipboardList size={16} /> <span>خلاصه نقش‌ها</span>
           </button>
         )}
-        <button className="text-button" onClick={returnHome}>بازگشت</button>
+        <button className="text-button mobile-back-button" onClick={returnHome}><ArrowRight size={17} /><span>بازگشت</span></button>
       </header>
 
       {roleImagePreloadSources.length > 0 && (
@@ -355,6 +356,7 @@ export default function ScenarioGame({
                   fetchPriority="high"
                 />
               )}
+              <p className="mobile-screen-label">تنظیم دست</p>
               <p className="eyebrow">{scenario.nameEn.toUpperCase()}</p>
               <h1>{scenario.nameFa}</h1>
               {handoff && <div className="handoff-note"><LockKeyhole size={16} /><span>پدرخوانده برای بازیکن {handoff.reservedPlayerIndex + 1} نمایش داده شده است.</span></div>}
@@ -410,6 +412,10 @@ export default function ScenarioGame({
             <section key="sequential-reveal" className="reveal-section">
               <div className="progress-header"><span>پخش نقش‌ها</span><strong>{completedCount} / {totalToReveal}</strong></div>
               <div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div>
+              <div className="mobile-player-focus">
+                <h2>بازیکن {currentPlayerIndex + 1}</h2>
+                <p>{roleVisible ? "نقش را بخوانید، سپس آن را پنهان کنید." : "گوشی را به این بازیکن بدهید."}</p>
+              </div>
               <div className="sequential-card-stage">
                 <button
                   type="button"
@@ -488,6 +494,10 @@ export default function ScenarioGame({
               </div>
               <div className="progress-track">
                 <div className="progress-fill" style={{ width: `${progress}%` }} />
+              </div>
+              <div className="mobile-player-focus">
+                <h2>بازیکن {roleVisible ? (activePickerIndex ?? pickedCardIndexes.length) + 1 : pickedCardIndexes.length + 1}</h2>
+                <p>{roleVisible ? "نقش را بخوانید، سپس آن را پنهان کنید." : "یکی از کارت‌های باقی‌مانده را انتخاب کنید."}</p>
               </div>
               <p className="pick-deck-hint">
                 {roleVisible
