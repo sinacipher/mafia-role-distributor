@@ -29,7 +29,11 @@ export interface AppContentConfig {
 const role = (id: string, nameFa: string, team: Team): RoleDefinition => ({ id, nameFa, team });
 
 export function getRoleImageKey(item: Pick<RoleDefinition, "id" | "nameFa">): string {
-  return `${item.id}::${item.nameFa}`;
+  // Scenario-specific Hannibal is a distinct character, even though its deck
+  // reuses the godfather ID for the leader handoff mechanics.
+  if (item.id === "godfather" && item.nameFa.trim() === "هانیبال") return "hannibal";
+  // All other copies of a role share one image across every scenario.
+  return item.id;
 }
 
 export const TARGET_HANDOFF_KEY = "naghshyar.target-handoff.v2";
