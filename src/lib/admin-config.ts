@@ -106,12 +106,34 @@ export function validateAppConfig(input: unknown): AppContentConfig {
 
   if (!scenarioIds.has("target")) throw new Error("سناریوی اصلی تارگت نباید حذف شود.");
 
-  const roleImages: Record<string, string> = {};
+  const rawRoleImages: Record<string, string> = {};
   if (source.roleImages && typeof source.roleImages === "object" && !Array.isArray(source.roleImages)) {
     for (const [key, value] of Object.entries(source.roleImages)) {
-      if (typeof value !== "string" || !value.startsWith("https://")) continue;
-      roleImages[key] = value;
+      if (typeof value === "string" && value.startsWith("https://")) rawRoleImages[key] = value;
     }
+  }
+
+  // Convert the previous scenario-specific keys (for example
+  // "godfather::رئیس مافیا") into one shared key ("godfather").
+  const legacyRoleImageKeys = new Map<string, string>();
+  const canonicalRoleImageKeys = new Set<string>();
+  for (const scenario of scenarios) {
+    for (const role of scenario.roles) {
+      const canonicalKey = getRoleImageKey(role);
+      canonicalRoleImageKeys.add(canonicalKey);
+      legacyRoleImageKeys.set(`${role.id}::${role.nameFa}`, canonicalKey);
+    }
+  }
+
+  const roleImages: Record<string, string> = {};
+  // Keep already-canonical keys first, plus unrelated retained custom keys.
+  for (const [key, value] of Object.entries(rawRoleImages)) {
+    if (!legacyRoleImageKeys.has(key)) roleImages[key] = value;
+  }
+  // Migrate old keys without overwriting an image already saved to the shared key.
+  for (const [legacyKey, canonicalKey] of legacyRoleImageKeys) {
+    const value = rawRoleImages[legacyKey];
+    if (value && !roleImages[canonicalKey]) roleImages[canonicalKey] = value;
   }
 
   const scenarioImages: Record<string, string> = {};
@@ -136,7 +158,9 @@ export function validateAppConfig(input: unknown): AppContentConfig {
       ? source.siteBackgroundImage
       : undefined;
   const disabledRoleImages = Array.isArray(source.disabledRoleImages)
-    ? [...new Set(source.disabledRoleImages.filter((key): key is string => typeof key === "string" && key.length <= 160))]
+    ? [...new Set(source.disabledRoleImages
+        .filter((key): key is string => typeof key === "string" && key.length <= 160)
+        .map((key) => legacyRoleImageKeys.get(key) ?? key))]
     : [];
 
   return {
@@ -378,10 +402,11 @@ function matchCloudinaryRoleImages(
       if (seenKeys.has(key) || disabled.has(key)) continue;
       seenKeys.add(key);
 
+      const isHannibalCharacter = role.id === "godfather" && role.nameFa.trim() === "هانیبال";
       const candidates = [
         role.nameFa,
-        role.id,
-        ...(ROLE_IMAGE_ALIASES[role.id] ?? []),
+        isHannibalCharacter ? "hannibal" : role.id,
+        ...(isHannibalCharacter ? [] : ROLE_IMAGE_ALIASES[role.id] ?? []),
       ].map(normalizeImageName).filter(Boolean);
       const matched = preparedAssets.find((asset) =>
         asset.names.some((name) =>
@@ -467,7 +492,7 @@ async function readAppConfigImpl(): Promise<AppContentConfig> {
     );
     const migratedRoleImages = { ...storedConfig.roleImages };
     const oldConcertImageKey = "concert::کانسرت";
-    const newConcertImageKey = "concert::کانسورت";
+    const newConcertImageKey = "concert";
     const roleImageNeedsMigration = Object.prototype.hasOwnProperty.call(migratedRoleImages, oldConcertImageKey);
     if (roleImageNeedsMigration) {
       if (!migratedRoleImages[newConcertImageKey]) {
