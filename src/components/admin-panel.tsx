@@ -644,7 +644,7 @@ export default function AdminPanel() {
           )}
 
           {tab === "history" && (
-            <motion.section key="history" className="admin-content" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+            <motion.section key="history" className="admin-content admin-history-page" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
               <div className="admin-history-toolbar">
                 <div>
                   <span className="admin-kicker">COMPLETED DEALS</span>
