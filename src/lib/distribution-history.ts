@@ -27,7 +27,7 @@ function getCloudinaryCredentials(): CloudinaryCredentials {
 }
 
 function cloudinaryApiUrl(credentials: CloudinaryCredentials, path: string): string {
-  return "https://api.cloudinary.com/v1_1/" + credentials.cloudName + "/" + path.replace(/^\\/+/, "");
+  return "https://api.cloudinary.com/v1_1/" + credentials.cloudName + "/" + path.replace(/^[/]+/, "");
 }
 
 function sameDeck(left: string[], right: string[]): boolean {
