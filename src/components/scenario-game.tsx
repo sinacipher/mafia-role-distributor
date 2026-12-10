@@ -69,6 +69,9 @@ export default function ScenarioGame({
   const [shuffleConfirmOpen, setShuffleConfirmOpen] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [error, setError] = useState("");
+  const [historySaveState, setHistorySaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [historySaveError, setHistorySaveError] = useState("");
+  const historyDealIdRef = useRef<string | null>(null);
 
   const targetOptions = scenarios.filter((item) =>
     item.id !== "target" &&
@@ -256,6 +259,9 @@ export default function ScenarioGame({
         LAST_DEAL_PREFIX + scenario.id,
         JSON.stringify(nextAssignments.map((assignment) => assignment.role.id)),
       );
+      historyDealIdRef.current = window.crypto.randomUUID();
+      setHistorySaveState("idle");
+      setHistorySaveError("");
       setAssignments(nextAssignments);
       setRevealOrder(secureShuffle(Array.from({ length: nextAssignments.length }, (_, index) => index)));
       setCardOrder(secureShuffle(Array.from({ length: nextAssignments.length }, (_, index) => index)));
@@ -271,6 +277,39 @@ export default function ScenarioGame({
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "توزیع نقش انجام نشد.");
       setImagesLoading(false);
+    }
+  }
+
+  async function saveCompletedDeal() {
+    if (!assignments || !historyDealIdRef.current) return;
+    setHistorySaveState("saving");
+    setHistorySaveError("");
+
+    const payload = {
+      id: historyDealIdRef.current,
+      scenarioId: scenario.id,
+      distributionMode,
+      assignments: assignments.map((assignment, index) => ({
+        playerNumber: index + 1,
+        playerName: assignment.playerName === "بازیکن"
+          ? `بازیکن ${index + 1}`
+          : assignment.playerName,
+        roleId: assignment.role.id,
+      })),
+    };
+
+    try {
+      const response = await fetch("/api/distribution-history", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json().catch(() => ({})) as { error?: string };
+      if (!response.ok) throw new Error(result.error || "ذخیره سابقه بازی انجام نشد.");
+      setHistorySaveState("saved");
+    } catch (caught) {
+      setHistorySaveError(caught instanceof Error ? caught.message : "ذخیره سابقه بازی انجام نشد.");
+      setHistorySaveState("error");
     }
   }
 
@@ -302,6 +341,7 @@ export default function ScenarioGame({
         return;
       }
       if (pickedCardIndexes.length + 1 >= totalToReveal) {
+        void saveCompletedDeal();
         setScreen("done");
         return;
       }
@@ -317,6 +357,7 @@ export default function ScenarioGame({
       return;
     }
     if (currentIndex === totalToReveal - 1) {
+      void saveCompletedDeal();
       setScreen("done");
       return;
     }
@@ -341,6 +382,9 @@ export default function ScenarioGame({
       return;
     }
     setAssignments(null);
+    historyDealIdRef.current = null;
+    setHistorySaveState("idle");
+    setHistorySaveError("");
     setCurrentIndex(0);
     setCardOrder([]);
     setPickedCardIndexes([]);
@@ -681,6 +725,20 @@ export default function ScenarioGame({
             <section key="done" className="flow-panel done-panel">
               <span className="done-mark"><Shield size={24} /></span>
               <h1>پخش نقش‌ها تمام شد</h1>
+              <p className={`distribution-history-status ${historySaveState}`} aria-live="polite">
+                {historySaveState === "saving"
+                  ? "در حال ذخیره سابقه این بازی…"
+                  : historySaveState === "saved"
+                    ? "سابقه کامل این بازی در پنل مدیریت ذخیره شد."
+                    : historySaveState === "error"
+                      ? historySaveError || "ذخیره سابقه بازی انجام نشد."
+                      : ""}
+              </p>
+              {historySaveState === "error" && (
+                <button className="secondary-button full-button" onClick={() => void saveCompletedDeal()}>
+                  تلاش دوباره برای ذخیره سابقه
+                </button>
+              )}
               <button className="primary-button full-button" onClick={returnHome}>بازگشت به سناریوها <ArrowRight size={16} /></button>
               <button className="secondary-button full-button" onClick={restart}>{handoff ? "شروع دوباره تارگت" : "پخش دوباره"}</button>
             </section>

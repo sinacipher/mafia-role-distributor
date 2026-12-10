@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowLeft, Check, ChevronDown, ChevronUp, CirclePlus, ImagePlus, LayoutDashboard,
-  LogOut, Save, Shield, Swords, Trash2, UploadCloud, Users, X,
+  ArrowLeft, Check, ChevronDown, ChevronUp, CirclePlus, ClipboardList, ImagePlus, LayoutDashboard,
+  LogOut, RefreshCw, Save, Shield, Swords, Trash2, UploadCloud, Users, X,
 } from "lucide-react";
 import { getRoleImageKey, SCENARIOS, type AppContentConfig, type RoleDefinition, type ScenarioConfig } from "@/lib/scenarios";
+import type { DistributionHistoryRecord } from "@/lib/distribution-history-types";
 
-type Tab = "overview" | "scenarios" | "images" | "branding";
+type Tab = "overview" | "scenarios" | "images" | "branding" | "history";
 
 type BrandingImageKey = "hiddenRoleBackgroundImage" | "siteBannerImage" | "siteBackgroundImage";
 
@@ -38,6 +39,12 @@ function initialConfig(): AppContentConfig {
   return { scenarios: SCENARIOS, roleImages: {}, scenarioImages: {} };
 }
 
+function formatHistoryDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
 export default function AdminPanel() {
   const [config, setConfig] = useState<AppContentConfig>(initialConfig);
   const [tab, setTab] = useState<Tab>("overview");
@@ -52,6 +59,11 @@ export default function AdminPanel() {
   const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [historyRecords, setHistoryRecords] = useState<DistributionHistoryRecord[]>([]);
+  const [historyNextCursor, setHistoryNextCursor] = useState<string | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState("");
+  const [expandedHistoryId, setExpandedHistoryId] = useState<string | null>(null);
 
   async function loadAdminConfig(): Promise<boolean> {
     setChecking(true);
@@ -78,6 +90,44 @@ export default function AdminPanel() {
   useEffect(() => {
     void loadAdminConfig();
   }, []);
+
+  async function loadHistory(append = false) {
+    if (historyLoading) return;
+    const cursor = append ? historyNextCursor : null;
+    if (append && !cursor) return;
+    setHistoryLoading(true);
+    setHistoryError("");
+    try {
+      const url = cursor
+        ? `/api/distribution-history?cursor=${encodeURIComponent(cursor)}`
+        : "/api/distribution-history";
+      const response = await fetch(url, { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) {
+        if (response.status === 401) setAuthenticated(false);
+        throw new Error(result.error || "دریافت تاریخچه بازی‌ها انجام نشد.");
+      }
+      const records = Array.isArray(result.records)
+        ? result.records as DistributionHistoryRecord[]
+        : [];
+      setHistoryRecords((current) => {
+        const combined = append ? [...current, ...records] : records;
+        return Array.from(new Map(combined.map((record) => [record.id, record])).values());
+      });
+      setHistoryNextCursor(typeof result.nextCursor === "string" ? result.nextCursor : null);
+      if (!append) setExpandedHistoryId(null);
+    } catch (caught) {
+      setHistoryError(caught instanceof Error ? caught.message : "دریافت تاریخچه بازی‌ها انجام نشد.");
+    } finally {
+      setHistoryLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (authenticated && tab === "history" && historyRecords.length === 0 && !historyLoading) {
+      void loadHistory(false);
+    }
+  }, [authenticated, tab]);
 
   const activeScenario = config.scenarios.find((scenario) => scenario.id === selectedScenarioId) ?? config.scenarios[0];
 
@@ -442,6 +492,7 @@ export default function AdminPanel() {
           <button className={tab === "scenarios" ? "active" : ""} onClick={() => setTab("scenarios")}><Swords size={18} />سناریوها و نقش‌ها</button>
           <button className={tab === "images" ? "active" : ""} onClick={() => setTab("images")}><ImagePlus size={18} />کتابخانه تصاویر</button>
           <button className={tab === "branding" ? "active" : ""} onClick={() => setTab("branding")}><UploadCloud size={18} />برند و ظاهر</button>
+          <button className={tab === "history" ? "active" : ""} onClick={() => setTab("history")}><ClipboardList size={18} />تاریخچه پخش نقش‌ها</button>
         </nav>
         <div className="admin-sidebar-foot">
           <span className="admin-online-dot" />ذخیره‌سازی ابری فعال
@@ -453,7 +504,7 @@ export default function AdminPanel() {
         <header className="admin-header">
           <div>
             <p className="admin-kicker">RUBAZI CLUB / ADMIN</p>
-            <h1>{tab === "overview" ? "مرکز کنترل" : tab === "scenarios" ? "مدیریت سناریوها" : tab === "images" ? "کتابخانه تصاویر نقش‌ها" : "برند و ظاهر سایت"}</h1>
+            <h1>{tab === "overview" ? "مرکز کنترل" : tab === "scenarios" ? "مدیریت سناریوها" : tab === "images" ? "کتابخانه تصاویر نقش‌ها" : tab === "history" ? "تاریخچه پخش نقش‌ها" : "برند و ظاهر سایت"}</h1>
           </div>
           <div className="admin-header-actions">
             <a className="admin-quiet-button" href="/">مشاهده سایت <ArrowLeft size={15} /></a>
@@ -589,6 +640,99 @@ export default function AdminPanel() {
                   ) : <div className="admin-empty">نقشی برای مدیریت تصویر وجود ندارد.</div>}
                 </div>
               </div>
+            </motion.section>
+          )}
+
+          {tab === "history" && (
+            <motion.section key="history" className="admin-content" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+              <div className="admin-history-toolbar">
+                <div>
+                  <span className="admin-kicker">COMPLETED DEALS</span>
+                  <h2>آرشیو پخش نقش‌ها</h2>
+                  <p>هر بازی پس از پایان کامل، همراه با سناریو و نقش اختصاص‌یافته به تمام بازیکنان ذخیره می‌شود.</p>
+                </div>
+                <button className="admin-outline-button" onClick={() => void loadHistory(false)} disabled={historyLoading}>
+                  <RefreshCw size={15} className={historyLoading ? "admin-history-spin" : ""} />
+                  {historyLoading ? "در حال دریافت…" : "به‌روزرسانی"}
+                </button>
+              </div>
+
+              {historyError && <div className="admin-history-error">{historyError}</div>}
+
+              {historyLoading && historyRecords.length === 0 ? (
+                <div className="admin-empty admin-history-empty">در حال بارگذاری سوابق بازی‌ها…</div>
+              ) : historyRecords.length === 0 ? (
+                <div className="admin-empty admin-history-empty">
+                  <ClipboardList size={30} />
+                  <strong>هنوز بازی ثبت‌شده‌ای وجود ندارد.</strong>
+                  <span>پس از پایان پخش نقش‌ها، سابقه بازی به‌صورت خودکار در این بخش قرار می‌گیرد.</span>
+                </div>
+              ) : (
+                <div className="admin-history-list">
+                  {historyRecords.map((record) => {
+                    const expanded = expandedHistoryId === record.id;
+                    return (
+                      <article className={expanded ? "admin-history-card expanded" : "admin-history-card"} key={record.id}>
+                        <button
+                          type="button"
+                          className="admin-history-summary"
+                          onClick={() => setExpandedHistoryId(expanded ? null : record.id)}
+                          aria-expanded={expanded}
+                        >
+                          <span className="admin-history-mark"><Swords size={18} /></span>
+                          <span className="admin-history-title">
+                            <strong>{record.scenarioNameFa}</strong>
+                            <small>{formatHistoryDate(record.completedAt)}</small>
+                          </span>
+                          <span className="admin-history-players">
+                            <strong>{record.playerCount}</strong>
+                            <small>بازیکن</small>
+                          </span>
+                          <span className="admin-history-mode">
+                            {record.distributionMode === "sequential" ? "نمایش ردیفی" : "انتخاب کارت"}
+                          </span>
+                          <ChevronDown size={18} className="admin-history-chevron" />
+                        </button>
+                        {expanded && (
+                          <div className="admin-history-details">
+                            <div className="admin-history-details-heading">
+                              <div>
+                                <strong>{record.scenarioNameEn}</strong>
+                                <span>{record.assignments.length} نقش ثبت‌شده · {formatHistoryDate(record.completedAt)}</span>
+                              </div>
+                              <span className="admin-history-complete"><Check size={14} />کامل</span>
+                            </div>
+                            <div className="admin-history-assignment-grid">
+                              {record.assignments
+                                .slice()
+                                .sort((a, b) => a.playerNumber - b.playerNumber)
+                                .map((assignment) => (
+                                  <div className="admin-history-assignment" key={assignment.playerNumber}>
+                                    <span className="admin-history-player-number">{assignment.playerNumber}</span>
+                                    <span className="admin-history-player-name">{assignment.playerName}</span>
+                                    <strong>{assignment.roleNameFa}</strong>
+                                    <span className={"admin-history-team " + (assignment.team === "mafia" ? "mafia" : assignment.team === "independent" ? "independent" : "citizen")}>
+                                      {assignment.team === "mafia" ? "مافیا" : assignment.team === "independent" ? "مستقل" : "شهروند"}
+                                    </span>
+                                  </div>
+                                ))}
+                            </div>
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+
+              {historyNextCursor && (
+                <div className="admin-history-more">
+                  <button className="admin-outline-button" onClick={() => void loadHistory(true)} disabled={historyLoading}>
+                    {historyLoading ? "در حال دریافت…" : "نمایش بازی‌های قدیمی‌تر"}
+                    <ChevronDown size={15} />
+                  </button>
+                </div>
+              )}
             </motion.section>
           )}
 
