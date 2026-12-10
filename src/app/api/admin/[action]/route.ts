@@ -1,10 +1,7 @@
-import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
-import { put } from "@vercel/blob";
 import {
-  deleteOldRoleImage,
   readAppConfig,
-  validateAppConfig,
+  uploadCloudinaryImage,
   writeAppConfig,
 } from "@/lib/admin-config";
 import {
@@ -108,32 +105,23 @@ export async function POST(request: Request, { params }: RouteContext) {
       if (!isBrandingKey && !validScenarioImage && !validRoleKeys.has(key)) {
         return NextResponse.json({ error: "بخش انتخاب‌شده معتبر نیست." }, { status: 400 });
       }
-      const oldUrl = isBrandingKey
-        ? config[key as "hiddenRoleBackgroundImage" | "siteBannerImage" | "siteBackgroundImage"]
+      const category = isBrandingKey
+        ? "branding"
         : validScenarioImage
-          ? config.scenarioImages[scenarioImageId]
-          : config.roleImages[key];
-      const digest = createHash("sha256").update(key).digest("hex").slice(0, 20);
-      const blobPath = isBrandingKey
-        ? `branding/${key === "hiddenRoleBackgroundImage" ? "hidden-role-background" : key === "siteBannerImage" ? "site-banner" : "site-background"}.${imageExtension}`
-        : validScenarioImage
-          ? `scenario-cards/${digest}.${imageExtension}`
-          : `role-images/${digest}.${imageExtension}`;
-      const blob = await put(blobPath, file, {
-        access: "public",
-        addRandomSuffix: true,
-        contentType: imageContentType,
-        cacheControlMaxAge: 31536000,
-      });
+          ? "scenario-" + scenarioImageId
+          : "role";
+      const cloudinaryUrl = await uploadCloudinaryImage(file, key, category);
       try {
-        if (key === "hiddenRoleBackgroundImage") config.hiddenRoleBackgroundImage = blob.url;
-        else if (key === "siteBannerImage") config.siteBannerImage = blob.url;
-        else if (key === "siteBackgroundImage") config.siteBackgroundImage = blob.url;
-        else if (validScenarioImage) config.scenarioImages[scenarioImageId] = blob.url;
-        else config.roleImages[key] = blob.url;
+        if (key === "hiddenRoleBackgroundImage") config.hiddenRoleBackgroundImage = cloudinaryUrl;
+        else if (key === "siteBannerImage") config.siteBannerImage = cloudinaryUrl;
+        else if (key === "siteBackgroundImage") config.siteBackgroundImage = cloudinaryUrl;
+        else if (validScenarioImage) config.scenarioImages[scenarioImageId] = cloudinaryUrl;
+        else {
+          config.roleImages[key] = cloudinaryUrl;
+          config.disabledRoleImages = (config.disabledRoleImages ?? []).filter((item) => item !== key);
+        }
         const saved = await writeAppConfig(config);
-        await deleteOldRoleImage(oldUrl);
-        return NextResponse.json({ ok: true, config: saved, url: blob.url });
+        return NextResponse.json({ ok: true, config: saved, url: cloudinaryUrl });
       } catch (error) {
         return NextResponse.json({ error: error instanceof Error ? error.message : "ثبت تصویر انجام نشد." }, { status: 500 });
       }
@@ -164,19 +152,16 @@ export async function DELETE(request: Request, { params }: RouteContext) {
   if (!isBrandingKey && !validScenarioImage && !validRoleKeys.has(key)) {
     return NextResponse.json({ error: "بخش انتخاب‌شده معتبر نیست." }, { status: 400 });
   }
-  const oldUrl = isBrandingKey
-    ? config[key as "hiddenRoleBackgroundImage" | "siteBannerImage" | "siteBackgroundImage"]
-    : validScenarioImage
-      ? config.scenarioImages[scenarioImageId]
-      : config.roleImages[key];
   if (key === "hiddenRoleBackgroundImage") delete config.hiddenRoleBackgroundImage;
   else if (key === "siteBannerImage") delete config.siteBannerImage;
   else if (key === "siteBackgroundImage") delete config.siteBackgroundImage;
   else if (validScenarioImage) delete config.scenarioImages[scenarioImageId];
-  else delete config.roleImages[key];
+  else {
+    delete config.roleImages[key];
+    config.disabledRoleImages = Array.from(new Set([...(config.disabledRoleImages ?? []), key]));
+  }
   try {
     const saved = await writeAppConfig(config);
-    await deleteOldRoleImage(oldUrl);
     return NextResponse.json({ ok: true, config: saved });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "حذف تصویر انجام نشد." }, { status: 400 });
