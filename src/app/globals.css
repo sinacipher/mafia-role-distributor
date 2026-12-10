@@ -5180,3 +5180,33 @@ body {
     transition: none !important;
   }
 }
+
+
+/* Final responsive alignment corrections for the Figma mobile header. */
+@media (max-width: 600px) {
+  .app-shell .topbar.topbar-home .brand {
+    order: 2;
+    justify-content: flex-start;
+  }
+  .app-shell .topbar.topbar-home .mobile-brand-title {
+    order: 1;
+  }
+  .app-shell .topbar.topbar-with-back .brand {
+    order: 1;
+  }
+  .app-shell .topbar.topbar-with-back > .mobile-back-button,
+  .app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button) {
+    order: 3;
+  }
+  .app-shell .game-start-panel > .eyebrow {
+    display: none;
+  }
+}
+.scenario-meta-mobile {
+  display: none;
+}
+@media (max-width: 600px) {
+  .app-shell .scenario-meta-mobile {
+    display: block;
+  }
+}
