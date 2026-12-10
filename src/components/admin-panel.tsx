@@ -649,7 +649,7 @@ export default function AdminPanel() {
                 <div>
                   <span className="admin-kicker">COMPLETED DEALS</span>
                   <h2>آرشیو پخش نقش‌ها</h2>
-                  <p>هر بازی پس از پایان کامل، همراه با سناریو و نقش اختصاص‌یافته به تمام بازیکنان ذخیره می‌شود.</p>
+                  <p>خلاصه بازی‌های اخیر و تمام نقش‌های هر بازی، بدون باز کردن کارت یا پیمایش صفحه.</p>
                 </div>
                 <button className="admin-outline-button" onClick={() => void loadHistory(false)} disabled={historyLoading}>
                   <RefreshCw size={15} className={historyLoading ? "admin-history-spin" : ""} />
@@ -668,67 +668,39 @@ export default function AdminPanel() {
                   <span>پس از پایان پخش نقش‌ها، سابقه بازی به‌صورت خودکار در این بخش قرار می‌گیرد.</span>
                 </div>
               ) : (
-                <div className="admin-history-list">
-                  {historyRecords.map((record) => {
-                    const expanded = expandedHistoryId === record.id;
-                    return (
-                      <article className={expanded ? "admin-history-card expanded" : "admin-history-card"} key={record.id}>
-                        <button
-                          type="button"
-                          className="admin-history-summary"
-                          onClick={() => setExpandedHistoryId(expanded ? null : record.id)}
-                          aria-expanded={expanded}
-                        >
-                          <span className="admin-history-mark"><Swords size={18} /></span>
-                          <span className="admin-history-title">
-                            <strong>{record.scenarioNameFa}</strong>
-                            <small>{formatHistoryDate(record.completedAt)}</small>
+                <div className="admin-history-overview">
+                  {historyRecords.slice(0, 3).map((record) => (
+                    <article className="admin-history-overview-card" key={record.id}>
+                      <div className="admin-history-overview-head">
+                        <span className="admin-history-mark"><Swords size={16} /></span>
+                        <div className="admin-history-overview-title">
+                          <strong>{record.scenarioNameFa}</strong>
+                          <small>{formatHistoryDate(record.completedAt)}</small>
+                        </div>
+                        <span className="admin-history-overview-count">{record.playerCount} بازیکن</span>
+                        <span className="admin-history-overview-mode">{record.distributionMode === "sequential" ? "ردیفی" : "انتخاب کارت"}</span>
+                      </div>
+                      <div className="admin-history-overview-assignments">
+                        {record.assignments.slice().sort((a, b) => a.playerNumber - b.playerNumber).map((assignment) => (
+                          <span className="admin-history-overview-assignment" key={assignment.playerNumber}>
+                            <b>{assignment.playerNumber}</b>
+                            <strong>{assignment.playerName || `بازیکن ${assignment.playerNumber}`}</strong>
+                            <span>{assignment.roleNameFa}</span>
                           </span>
-                          <span className="admin-history-players">
-                            <strong>{record.playerCount}</strong>
-                            <small>بازیکن</small>
-                          </span>
-                          <span className="admin-history-mode">
-                            {record.distributionMode === "sequential" ? "نمایش ردیفی" : "انتخاب کارت"}
-                          </span>
-                          <ChevronDown size={18} className="admin-history-chevron" />
-                        </button>
-                        {expanded && (
-                          <div className="admin-history-details">
-                            <div className="admin-history-details-heading">
-                              <div>
-                                <strong>{record.scenarioNameEn}</strong>
-                                <span>{record.assignments.length} نقش ثبت‌شده · {formatHistoryDate(record.completedAt)}</span>
-                              </div>
-                              <span className="admin-history-complete"><Check size={14} />کامل</span>
-                            </div>
-                            <div className="admin-history-assignment-grid">
-                              {record.assignments
-                                .slice()
-                                .sort((a, b) => a.playerNumber - b.playerNumber)
-                                .map((assignment) => (
-                                  <div className="admin-history-assignment" key={assignment.playerNumber}>
-                                    <span className="admin-history-player-number">{assignment.playerNumber}</span>
-                                    <span className="admin-history-player-name">{assignment.playerName}</span>
-                                    <strong>{assignment.roleNameFa}</strong>
-                                    <span className={"admin-history-team " + (assignment.team === "mafia" ? "mafia" : assignment.team === "independent" ? "independent" : "citizen")}>
-                                      {assignment.team === "mafia" ? "مافیا" : assignment.team === "independent" ? "مستقل" : "شهروند"}
-                                    </span>
-                                  </div>
-                                ))}
-                            </div>
-                          </div>
-                        )}
-                      </article>
-                    );
-                  })}
+                        ))}
+                      </div>
+                    </article>
+                  ))}
                 </div>
               )}
 
+              {historyRecords.length > 3 && (
+                <p className="admin-history-overview-note">۳ بازی اخیر از {historyRecords.length} بازی بارگذاری‌شده نمایش داده می‌شود.</p>
+              )}
               {historyNextCursor && (
-                <div className="admin-history-more">
+                <div className="admin-history-overview-footer">
                   <button className="admin-outline-button" onClick={() => void loadHistory(true)} disabled={historyLoading}>
-                    {historyLoading ? "در حال دریافت…" : "نمایش بازی‌های قدیمی‌تر"}
+                    {historyLoading ? "در حال دریافت…" : "بارگذاری بازی‌های قدیمی‌تر"}
                     <ChevronDown size={15} />
                   </button>
                 </div>
