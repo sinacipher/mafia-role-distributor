@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { cache } from "react";
-import { SCENARIOS, type AppContentConfig, type ScenarioConfig } from "@/lib/scenarios";
+import { getRoleImageKey, SCENARIOS, type AppContentConfig, type ScenarioConfig } from "@/lib/scenarios";
 
 const CONFIG_CACHE_TTL_MS = 10_000;
 
