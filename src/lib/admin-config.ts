@@ -121,6 +121,8 @@ export function validateAppConfig(input: unknown): AppContentConfig {
       legacyRoleImageKeys.set(`${role.id}::${role.nameFa}`, getRoleImageKey(role));
     }
   }
+  // Also migrate a canonical image saved under the former standalone ID.
+  legacyRoleImageKeys.set("protector", "bodyguard");
 
   const roleImages: Record<string, string> = {};
   // Keep already-canonical keys and custom role identities first.
@@ -359,7 +361,8 @@ const ROLE_IMAGE_ALIASES: Record<string, string[]> = {
   "yaghi": ["یاغی"],
   "guide": ["راهنما"],
   "lawyer": ["وکیل"],
-  "bodyguard": ["محافظ", "بادیگارد"],
+  "bodyguard": ["محافظ", "بادیگارد", "bodyguard", "protector"],
+  "protector": ["محافظ", "بادیگارد", "bodyguard"],
   "minelayer": ["مین گذار", "مین‌گذار"],
   "shadow-mafia": ["مافیای سایه", "مافیا سایه"],
   "avenger": ["انتقام جو", "انتقام‌جو"],
