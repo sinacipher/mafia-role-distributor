@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { ArrowRight, ClipboardList, Eye, EyeOff, LockKeyhole, Shield, Shuffle, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createAssignments, secureShuffle, type Assignment, type Player } from "@/lib/distribution";
 import { getRoleImageKey, getScenarioDeckOptions, TARGET_HANDOFF_KEY, type ScenarioConfig, type TargetHandoff } from "@/lib/scenarios";
 
@@ -11,6 +11,7 @@ type Screen = "start" | "reveal" | "choose-scenario" | "done";
 type DistributionMode = "sequential" | "player-choice";
 
 const LAST_DEAL_PREFIX = "naghshyar.last-deal.v1.";
+const HOME_PRELOADED_ASSETS_KEY = "rb.preloaded-assets.v1";
 
 function createDefaultPlayers(count: number): Player[] {
   return Array.from({ length: count }, (_, index) => ({
@@ -47,6 +48,11 @@ export default function ScenarioGame({
   const router = useRouter();
   const deckOptions = getScenarioDeckOptions(scenario);
   const [selectedPlayerCount, setSelectedPlayerCount] = useState(scenario.deck.length);
+  const [assetLoadCount, setAssetLoadCount] = useState(0);
+  const [readyScenarioId, setReadyScenarioId] = useState<string | null>(null);
+  const [imageAspectRatios, setImageAspectRatios] = useState<Record<string, number>>({});
+  const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
+  const loadedAssetSourcesRef = useRef<Set<string>>(new Set());
   const [hydrated, setHydrated] = useState(false);
   const [handoff, setHandoff] = useState<TargetHandoff | null>(null);
   const [screen, setScreen] = useState<Screen>("start");
@@ -74,7 +80,81 @@ export default function ScenarioGame({
   );
   // A Target handoff represents the same ten players, so larger optional Bazpors decks are unavailable.
   const availableDeckOptions = handoff ? deckOptions.filter((option) => option.playerCount === 10) : deckOptions;
-  const selectedDeckOption = availableDeckOptions.find((option) => option.playerCount === selectedPlayerCount) ?? availableDeckOptions[0] ?? deckOptions[0]!;
+  const selectedDeckOption = availableDeckOptions.find((option) => option.playerCount === selectedPlayerCount) ?? availableDeckOptions[0] ?? deckOptions[0]!
+
+  // Preload every role artwork available in this scenario before displaying the setup.
+  const assetPreloadSources = useMemo(() => {
+    const assets = new Map<string, { src: string; width: number; height: number; sizes: string; quality: number }>();
+    const add = (src: string | undefined, width: number, height: number, sizes: string, quality: number) => {
+      if (src && !assets.has(src)) assets.set(src, { src, width, height, sizes, quality });
+    };
+
+    add(scenarioImage, 720, 480, "(max-width: 600px) calc(100vw - 56px), 720px", 45);
+    add(siteBannerImage || "/brand-full.svg", 440, 248, "(max-width: 600px) 264px, 270px", 48);
+    add(hiddenRoleBackgroundImage || "/fox-icon.svg?v=3", 360, 440, "330px", 45);
+    scenario.roles.forEach((role) => {
+      add(roleImages[getRoleImageKey(role)], 360, 440, "330px", 52);
+    });
+
+    return Array.from(assets.values());
+  }, [scenario.roles, roleImages, scenarioImage, siteBannerImage, hiddenRoleBackgroundImage]);
+
+  useEffect(() => {
+    let homeCache: Record<string, { width: number; height: number }> = {};
+    try {
+      const raw = window.sessionStorage.getItem(HOME_PRELOADED_ASSETS_KEY);
+      if (raw) {
+        const parsed: unknown = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          homeCache = parsed as Record<string, { width: number; height: number }>;
+        }
+      }
+    } catch {
+      homeCache = {};
+    }
+
+    const cachedAssets = assetPreloadSources.filter((asset) => {
+      const dimensions = homeCache[asset.src];
+      return Boolean(dimensions && dimensions.width > 0 && dimensions.height > 0);
+    });
+    const cachedSources = new Set(cachedAssets.map((asset) => asset.src));
+    loadedAssetSourcesRef.current = cachedSources;
+
+    const ratios: Record<string, number> = {};
+    cachedAssets.forEach((asset) => {
+      const dimensions = homeCache[asset.src];
+      if (dimensions) ratios[asset.src] = dimensions.width / dimensions.height;
+    });
+    setImageAspectRatios(ratios);
+    setAssetLoadCount(cachedSources.size);
+    setReadyScenarioId(cachedSources.size >= assetPreloadSources.length ? scenario.id : null);
+  }, [scenario.id, assetPreloadSources]);
+
+  function markAssetPreloaded(src: string, naturalWidth?: number, naturalHeight?: number) {
+    if (loadedAssetSourcesRef.current.has(src)) return;
+    loadedAssetSourcesRef.current.add(src);
+
+    if (naturalWidth && naturalHeight && naturalWidth > 0 && naturalHeight > 0) {
+      setImageAspectRatios((current) => ({ ...current, [src]: naturalWidth / naturalHeight }));
+    }
+
+    const count = loadedAssetSourcesRef.current.size;
+    setAssetLoadCount(count);
+    if (count >= assetPreloadSources.length) setReadyScenarioId(scenario.id);
+  }
+
+  const assetsReady = readyScenarioId === scenario.id;
+  const assetLoadPercent = assetPreloadSources.length
+    ? Math.round((assetLoadCount / assetPreloadSources.length) * 100)
+    : 100;
+;
+
+  useEffect(() => {
+    const updateViewport = () => setViewportSize({ width: window.innerWidth, height: window.innerHeight });
+    updateViewport();
+    window.addEventListener("resize", updateViewport);
+    return () => window.removeEventListener("resize", updateViewport);
+  }, []);
 
   useEffect(() => {
     setSelectedPlayerCount(scenario.deck.length);
@@ -116,29 +196,24 @@ export default function ScenarioGame({
     : Math.min(totalToReveal, currentIndex + (roleVisible ? 1 : 0));
   const progress = totalToReveal > 0 ? (completedCount / totalToReveal) * 100 : 0;
   const currentRoleImage = currentAssignment ? roleImages[getRoleImageKey(currentAssignment.role)] : undefined;
-  // Warm only the next likely role images. Loading the entire deck at once
-  // competes with the currently displayed image and slows first paint.
-  const roleImageWarmupAssignments = assignments
-    ? (distributionMode === "player-choice"
-        ? (roleVisible && activeCardIndex !== null
-            ? cardOrder
-                .filter((_, index) => index !== activeCardIndex && !pickedCardIndexes.includes(index))
-                .slice(0, 1)
-                .map((assignmentIndex) => assignments[assignmentIndex])
-            : cardOrder.slice(0, 1).map((cardIndex) => assignments[cardIndex]))
-        : revealOrder
-            .slice(
-              currentIndex + (roleVisible ? 1 : 0),
-              currentIndex + (roleVisible ? 1 : 0) + 2,
-            )
-            .map((assignmentIndex) => assignments[assignmentIndex]))
-    : [];
-  const roleImagePreloadSources = Array.from(new Set(
-    roleImageWarmupAssignments
-      .filter((assignment): assignment is Assignment => Boolean(assignment))
-      .map((assignment) => roleImages[getRoleImageKey(assignment.role)])
-      .filter((image): image is string => Boolean(image)),
-  ));
+  const currentRoleAspectRatio = currentRoleImage ? imageAspectRatios[currentRoleImage] : undefined;
+  const detailCardStyle = currentRoleAspectRatio && viewportSize.height > 0
+    ? (() => {
+        const maxHeight = viewportSize.width <= 600
+          ? viewportSize.height * 0.46
+          : Math.min(620, viewportSize.height * 0.58);
+        const maxWidth = Math.min(
+          viewportSize.width <= 600 ? 360 : 420,
+          viewportSize.width - (viewportSize.width <= 600 ? 30 : 40),
+          maxHeight * currentRoleAspectRatio,
+        );
+        return {
+          width: `${maxWidth}px`,
+          height: `${maxWidth / currentRoleAspectRatio}px`,
+          aspectRatio: String(currentRoleAspectRatio),
+        };
+      })()
+    : undefined;
   // Preserve the actual opening order: player-choice follows card-pick order,
   // while sequential mode follows the randomized reveal queue.
   const openedRoleSequence: Assignment[] = assignments
@@ -278,8 +353,44 @@ export default function ScenarioGame({
     setScreen("start");
   }
 
-  if (!hydrated) {
-    return <div className="app-shell"><div className="loading-state">در حال آماده‌سازی…</div></div>;
+  if (!hydrated || !assetsReady) {
+    return (
+      <div className="app-shell asset-loading-screen">
+        <div className="asset-preload-stash" aria-hidden="true">
+          {assetPreloadSources.map((asset) => (
+            <Image
+              key={asset.src}
+              src={asset.src}
+              alt=""
+              width={asset.width}
+              height={asset.height}
+              sizes={asset.sizes}
+              quality={asset.quality}
+              loading="eager"
+              onLoad={(event) => markAssetPreloaded(asset.src, event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)}
+              onError={() => markAssetPreloaded(asset.src)}
+            />
+          ))}
+        </div>
+        <div className="asset-loading-panel" role="status" aria-live="polite">
+          <span className="asset-loading-symbol" aria-hidden="true">◇</span>
+          <p className="eyebrow">RUBAZI CLUB</p>
+          <h1>در حال آماده‌سازی نقش‌ها</h1>
+          <p>{scenario.nameFa} · تصاویر و کارت‌ها در حال بارگذاری هستند.</p>
+          <div
+            className="asset-loading-track"
+            role="progressbar"
+            aria-label="پیشرفت بارگذاری تصاویر"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={assetLoadPercent}
+          >
+            <span style={{ width: assetLoadPercent + "%" }} />
+          </div>
+          <small>{assetLoadCount} از {assetPreloadSources.length} تصویر آماده شد</small>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -297,7 +408,6 @@ export default function ScenarioGame({
             loading="eager"
             fetchPriority="auto"
           />
-          <span className="mobile-brand-name">روبازی کلاب</span>
         </button>
         {screen === "reveal" && assignments && (
           <button
@@ -320,25 +430,8 @@ export default function ScenarioGame({
             <ClipboardList size={16} /> <span>خلاصه نقش‌ها</span>
           </button>
         )}
-        <button className="text-button mobile-back-button" onClick={returnHome}><ArrowRight size={17} /><span>بازگشت</span></button>
+        <button className="text-button" onClick={returnHome}>بازگشت</button>
       </header>
-
-      {roleImagePreloadSources.length > 0 && (
-        <div className="role-image-preload-cache" aria-hidden="true">
-          {roleImagePreloadSources.map((src) => (
-            <Image
-              key={src}
-              src={src}
-              alt=""
-              fill
-              sizes="330px"
-              quality={48}
-              loading="eager"
-              fetchPriority="low"
-            />
-          ))}
-        </div>
-      )}
 
       <main className="game-main">
         <div className="game-screen-transition">
@@ -356,7 +449,6 @@ export default function ScenarioGame({
                   fetchPriority="high"
                 />
               )}
-              <p className="mobile-screen-label">تنظیم دست</p>
               <p className="eyebrow">{scenario.nameEn.toUpperCase()}</p>
               <h1>{scenario.nameFa}</h1>
               {handoff && <div className="handoff-note"><LockKeyhole size={16} /><span>پدرخوانده برای بازیکن {handoff.reservedPlayerIndex + 1} نمایش داده شده است.</span></div>}
@@ -412,10 +504,6 @@ export default function ScenarioGame({
             <section key="sequential-reveal" className="reveal-section">
               <div className="progress-header"><span>پخش نقش‌ها</span><strong>{completedCount} / {totalToReveal}</strong></div>
               <div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div>
-              <div className="mobile-player-focus">
-                <h2>بازیکن {currentPlayerIndex + 1}</h2>
-                <p>{roleVisible ? "نقش را بخوانید، سپس آن را پنهان کنید." : "گوشی را به این بازیکن بدهید."}</p>
-              </div>
               <div className="sequential-card-stage">
                 <button
                   type="button"
@@ -484,34 +572,19 @@ export default function ScenarioGame({
           )}
 
           {screen === "reveal" && distributionMode === "player-choice" && assignments && (
-            <section
-              key="player-choice"
-              className="reveal-section pick-deck-section"
-            >
-              <div className="progress-header">
-                <span>انتخاب کارت توسط بازیکنان</span>
-                <strong>{completedCount} / {totalToReveal}</strong>
-              </div>
-              <div className="progress-track">
-                <div className="progress-fill" style={{ width: `${progress}%` }} />
-              </div>
-              <div className="mobile-player-focus">
-                <h2>بازیکن {roleVisible ? (activePickerIndex ?? pickedCardIndexes.length) + 1 : pickedCardIndexes.length + 1}</h2>
-                <p>{roleVisible ? "نقش را بخوانید، سپس آن را پنهان کنید." : "یکی از کارت‌های باقی‌مانده را انتخاب کنید."}</p>
-              </div>
-              <p className="pick-deck-hint">
-                {roleVisible
-                  ? "برای بازگشت به مجموعه کارت‌ها، روی تصویر نقش یا دکمه زیر بزنید."
-                  : `بازیکن ${pickedCardIndexes.length + 1} از میان کارت‌های باقی‌مانده یک کارت را انتخاب کند.`}
-              </p>
-
-              {roleVisible && currentAssignment && activeCardIndex !== null && (
+            roleVisible && currentAssignment && activeCardIndex !== null ? (
+              <section key="selected-role-detail" className="reveal-section pick-deck-section selected-role-detail-page">
                 <div className="pick-role-reveal">
-                  <div className="sequential-card-stage pick-role-reveal-stage">
-                    <button type="button" className="role-card-tap-target sequential-role-card revealed-role" onClick={hideAndContinue} aria-label="پنهان کردن نقش و ادامه انتخاب">
-                    <div className="reveal-role-image-frame">
-                      {currentRoleImage ? (
-                        <Image
+                  <div className="sequential-card-stage pick-role-reveal-stage" style={detailCardStyle}>
+                    <button
+                      type="button"
+                      className="role-card-tap-target sequential-role-card revealed-role"
+                      onClick={hideAndContinue}
+                      aria-label="بازگشت به فهرست کارت‌ها"
+                    >
+                      <div className="reveal-role-image-frame">
+                        {currentRoleImage ? (
+                          <Image
                             className="role-portrait"
                             src={currentRoleImage}
                             alt={currentAssignment.role.nameFa}
@@ -521,56 +594,70 @@ export default function ScenarioGame({
                             loading="eager"
                             fetchPriority="high"
                           />
-                      ) : (
-                        <span className="role-card-emblem"><Eye size={30} strokeWidth={1.5} /></span>
-                      )}
-                    </div>
-                    <div className="revealed-role-details">
-                      <strong>{currentAssignment.role.nameFa}</strong>
-                      <span className={`team-pill ${currentAssignment.role.team === "mafia" ? "mafia-pill" : currentAssignment.role.team === "independent" ? "independent-pill" : "citizen-pill"}`}>
-                        {currentAssignment.role.team === "mafia" ? "مافیا" : currentAssignment.role.team === "independent" ? "مستقل" : "شهروند"}
-                      </span>
-                    </div>
+                        ) : (
+                          <span className="role-card-emblem"><Eye size={30} strokeWidth={1.5} /></span>
+                        )}
+                      </div>
+                      <div className="revealed-role-details">
+                        <strong>{currentAssignment.role.nameFa}</strong>
+                        <span className={"team-pill " + (currentAssignment.role.team === "mafia" ? "mafia-pill" : currentAssignment.role.team === "independent" ? "independent-pill" : "citizen-pill")}>
+                          {currentAssignment.role.team === "mafia" ? "مافیا" : currentAssignment.role.team === "independent" ? "مستقل" : "شهروند"}
+                        </span>
+                      </div>
                     </button>
                   </div>
-                  <button className="secondary-button full-button reveal-action" onClick={hideAndContinue}>
-                    <EyeOff size={16} /> {scenario.id === "target" && currentAssignment.role.id === "godfather" ? "پنهان کردن و انتخاب سناریو" : "پنهان کردن نقش و ادامه"}
+                  <button type="button" className="secondary-button full-button reveal-action" onClick={hideAndContinue}>
+                    بازگشت به کارت‌ها
                   </button>
                 </div>
-              )}
-
-              {!roleVisible && (
-                <div className="pick-card-grid">
+              </section>
+            ) : (
+              <section key="player-choice" className="reveal-section pick-deck-section">
+                <div className="progress-header">
+                  <span>انتخاب کارت توسط بازیکنان</span>
+                  <strong dir="ltr">{completedCount} / {totalToReveal}</strong>
+                </div>
+                <div className="progress-track">
+                  <div className="progress-fill" style={{ width: progress + "%" }} />
+                </div>
+                <p className="pick-deck-hint">
+                  بازیکن {pickedCardIndexes.length + 1} از میان کارت‌های باقی‌مانده یک کارت را انتخاب کند.
+                </p>
+                <div className="pick-card-grid pick-card-grid-mobile">
                   {cardOrder.map((assignmentIndex, cardIndex) => {
-                  const isPicked = pickedCardIndexes.includes(cardIndex);
-                  const isActive = activeCardIndex === cardIndex && roleVisible;
-                  return (
-                    <button key={`pick-card-${cardIndex}`} type="button" className={`pick-role-card ${isPicked ? "picked" : isActive ? "active" : ""}`} onClick={() => chooseRoleCard(cardIndex)} disabled={isPicked || activeCardIndex !== null || imagesLoading} aria-label={isPicked
-                        ? `کارت ${cardIndex + 1} قبلاً انتخاب شده است`
-                        : isActive
-                          ? "کارت انتخاب شده"
-                          : `بازیکن ${pickedCardIndexes.length + 1} کارت ${cardIndex + 1} را انتخاب کند`}>
-                      {isPicked || isActive ? (
-                        <span className="pick-card-status">{isPicked ? "انتخاب شد" : "در حال نمایش"}</span>
-                      ) : (
-                        <>
-                          <Image
-                            src={hiddenRoleBackgroundImage || "/fox-icon.svg?v=3"}
-                            alt=""
-                            fill
-                            sizes="(max-width: 600px) 128px, (max-width: 900px) 180px, 210px"
-                            quality={42}
-                            loading="eager"
-                          />
-                          <span>انتخاب کارت</span>
-                        </>
-                      )}
-                    </button>
-                  );
+                    const isPicked = pickedCardIndexes.includes(cardIndex);
+                    return (
+                      <button
+                        key={"pick-card-" + cardIndex}
+                        type="button"
+                        className={"pick-role-card" + (isPicked ? " picked" : "")}
+                        onClick={() => chooseRoleCard(cardIndex)}
+                        disabled={isPicked || imagesLoading}
+                        aria-label={isPicked
+                          ? "کارت " + (cardIndex + 1) + " قبلاً انتخاب شده است"
+                          : "بازیکن " + (pickedCardIndexes.length + 1) + " کارت " + (cardIndex + 1) + " را انتخاب کند"}
+                      >
+                        {isPicked ? (
+                          <span className="pick-card-status">انتخاب شد</span>
+                        ) : (
+                          <>
+                            <Image
+                              src={hiddenRoleBackgroundImage || "/fox-icon.svg?v=3"}
+                              alt=""
+                              fill
+                              sizes="(max-width: 600px) 128px, (max-width: 900px) 180px, 210px"
+                              quality={42}
+                              loading="eager"
+                            />
+                            <span>انتخاب کارت</span>
+                          </>
+                        )}
+                      </button>
+                    );
                   })}
                 </div>
-              )}
-            </section>
+              </section>
+            )
           )}
 
           {screen === "choose-scenario" && (
