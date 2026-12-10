@@ -29,9 +29,14 @@ export interface AppContentConfig {
 const role = (id: string, nameFa: string, team: Team): RoleDefinition => ({ id, nameFa, team });
 
 export function getRoleImageKey(item: Pick<RoleDefinition, "id" | "nameFa">): string {
-  // Scenario-specific Hannibal is a distinct character, even though its deck
-  // reuses the godfather ID for the leader handoff mechanics.
+  // Hannibal has its own character artwork even though the game logic reuses
+  // the godfather ID for the leader handoff mechanics.
   if (item.id === "godfather" && item.nameFa.trim() === "هانیبال") return "hannibal";
+
+  // "محافظ" and "بادیگارد" are the same role across Representative,
+  // Mythic, and Dentist. Keep the scenario role IDs intact, but share artwork.
+  if (item.id === "protector" || item.id === "bodyguard") return "bodyguard";
+
   // All other copies of a role share one image across every scenario.
   return item.id;
 }
