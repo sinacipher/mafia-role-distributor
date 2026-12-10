@@ -4583,3 +4583,168 @@ body {
     padding-bottom: max(28px, env(safe-area-inset-bottom));
   }
 }
+
+
+/* History: one-glance compact archive. No nested or page-level scrolling. */
+.admin-main:has(.admin-history-page) {
+  overflow: hidden;
+}
+.admin-history-page {
+  min-height: 0;
+  overflow: hidden !important;
+  padding-bottom: 0;
+}
+.admin-history-toolbar {
+  margin-bottom: 12px;
+  align-items: center;
+}
+.admin-history-toolbar h2 { margin: 3px 0 4px; }
+.admin-history-toolbar p { font-size: 11px; line-height: 1.55; }
+.admin-history-overview {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.admin-history-overview-card {
+  min-width: 0;
+  overflow: hidden;
+  padding: 10px 12px;
+  border: 1px solid rgba(255,244,237,.1);
+  border-radius: 15px;
+  background: linear-gradient(135deg, rgba(255,255,255,.05), rgba(255,255,255,.018));
+}
+.admin-history-overview-head {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.admin-history-overview-head .admin-history-mark {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 10px;
+}
+.admin-history-overview-title {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: grid;
+  gap: 3px;
+}
+.admin-history-overview-title strong {
+  overflow: hidden;
+  color: #f2ede7;
+  font-size: 12px;
+  font-weight: 850;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-history-overview-title small {
+  color: rgba(239,233,226,.5);
+  font-size: 9px;
+}
+.admin-history-overview-count,
+.admin-history-overview-mode {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 1px solid rgba(255,244,237,.08);
+  border-radius: 8px;
+  color: rgba(239,233,226,.72);
+  background: rgba(255,255,255,.035);
+  font-size: 9px;
+  white-space: nowrap;
+}
+.admin-history-overview-assignments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.admin-history-overview-assignment {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border: 1px solid rgba(255,244,237,.07);
+  border-radius: 8px;
+  background: rgba(0,0,0,.16);
+  color: rgba(239,233,226,.72);
+  font-size: 10px;
+  line-height: 1.35;
+}
+.admin-history-overview-assignment b {
+  color: #eeb18d;
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-history-overview-assignment strong {
+  max-width: 72px;
+  overflow: hidden;
+  color: rgba(239,233,226,.52);
+  font-size: 9px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-history-overview-assignment > span {
+  color: #f2ede7;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.admin-history-overview-note {
+  margin: 8px 0 0;
+  color: rgba(239,233,226,.42);
+  font-size: 9px;
+  text-align: center;
+}
+.admin-history-overview-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+.admin-history-overview-footer .admin-outline-button {
+  min-height: 34px;
+  padding: 7px 12px;
+  font-size: 10px;
+}
+@media (max-width: 680px) {
+  .admin-main:has(.admin-history-page) {
+    overflow: hidden !important;
+    height: 100dvh;
+    min-height: 0;
+  }
+  .admin-history-page {
+    height: auto;
+    max-height: 100%;
+    overflow: hidden !important;
+    padding: 0 0 4px;
+  }
+  .admin-history-toolbar {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  .admin-history-toolbar > div { min-width: 0; }
+  .admin-history-toolbar h2 { font-size: 16px; }
+  .admin-history-toolbar p { font-size: 9px; line-height: 1.45; }
+  .admin-history-toolbar > button {
+    flex: 0 0 auto;
+    min-height: 34px;
+    padding: 7px 9px;
+    font-size: 9px;
+  }
+  .admin-history-overview { gap: 7px; }
+  .admin-history-overview-card { padding: 8px; border-radius: 12px; }
+  .admin-history-overview-head { gap: 7px; margin-bottom: 6px; }
+  .admin-history-overview-head .admin-history-mark { width: 28px; height: 28px; flex-basis: 28px; }
+  .admin-history-overview-title strong { font-size: 10px; }
+  .admin-history-overview-title small { font-size: 8px; }
+  .admin-history-overview-count,
+  .admin-history-overview-mode { padding: 4px 5px; font-size: 8px; }
+  .admin-history-overview-assignments { gap: 4px; }
+  .admin-history-overview-assignment { gap: 4px; padding: 3px 5px; font-size: 9px; }
+  .admin-history-overview-assignment strong { max-width: 54px; }
+  .admin-history-overview-footer { margin-top: 7px; }
+}
