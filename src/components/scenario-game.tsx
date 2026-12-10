@@ -285,17 +285,34 @@ export default function ScenarioGame({
     setHistorySaveState("saving");
     setHistorySaveError("");
 
+    const historyAssignments = distributionMode === "player-choice"
+      ? [...pickedCardIndexes, ...(activeCardIndex === null ? [] : [activeCardIndex])]
+          .map((cardIndex, index) => {
+            const assignmentIndex = cardOrder[cardIndex];
+            const assignment = assignmentIndex === undefined ? undefined : assignments[assignmentIndex];
+            if (!assignment) throw new Error("اطلاعات یکی از کارت‌های انتخاب‌شده پیدا نشد.");
+            return {
+              playerNumber: index + 1,
+              playerName: `بازیکن ${index + 1}`,
+              roleId: assignment.role.id,
+            };
+          })
+      : assignments.map((assignment, index) => {
+          const playerNumber = Number(assignment.playerId.match(/(\\d+)$/)?.[1]) || index + 1;
+          return {
+            playerNumber,
+            playerName: assignment.playerName === "بازیکن"
+              ? `بازیکن ${playerNumber}`
+              : assignment.playerName,
+            roleId: assignment.role.id,
+          };
+        });
+
     const payload = {
       id: historyDealIdRef.current,
       scenarioId: scenario.id,
       distributionMode,
-      assignments: assignments.map((assignment, index) => ({
-        playerNumber: index + 1,
-        playerName: assignment.playerName === "بازیکن"
-          ? `بازیکن ${index + 1}`
-          : assignment.playerName,
-        roleId: assignment.role.id,
-      })),
+      assignments: historyAssignments,
     };
 
     try {
