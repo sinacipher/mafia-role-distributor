@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createAssignments, secureShuffle, type Assignment, type Player } from "@/lib/distribution";
 import { getRoleImageKey, getScenarioDeckOptions, TARGET_HANDOFF_KEY, type ScenarioConfig, type TargetHandoff } from "@/lib/scenarios";
-import type { DistributionMode } from "@/lib/distribution-history-types";
 
 type Screen = "start" | "reveal" | "choose-scenario" | "done";
 type DistributionMode = "sequential" | "player-choice";
