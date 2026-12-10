@@ -1,7 +1,6 @@
 import { cache } from "react";
 import { SCENARIOS, type AppContentConfig, type ScenarioConfig } from "@/lib/scenarios";
 
-const CONFIG_PATH = "admin/site-config.json";
 const CONFIG_CACHE_TTL_MS = 10_000;
 
 let processConfigCache: { config: AppContentConfig; expiresAt: number } | null = null;
