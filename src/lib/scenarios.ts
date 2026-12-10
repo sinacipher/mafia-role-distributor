@@ -23,6 +23,7 @@ export interface AppContentConfig {
   hiddenRoleBackgroundImage?: string;
   siteBannerImage?: string;
   siteBackgroundImage?: string;
+  disabledRoleImages?: string[];
 }
 
 const role = (id: string, nameFa: string, team: Team): RoleDefinition => ({ id, nameFa, team });
