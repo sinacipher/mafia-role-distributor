@@ -4025,1158 +4025,272 @@ body {
 }
 
 
-
-/* ==========================================================
-   RUBAZI CLUB — Figma mobile redesign
-   Mobile-only visual system. Desktop styles remain untouched.
-   ========================================================== */
-.mobile-brand-short,
-.mobile-brand-title,
-.mobile-brand-name,
-.mobile-screen-label,
-.mobile-player-focus,
-.mobile-home-hero,
-.mobile-scenario-count,
-.mobile-privacy-note {
-  display: none;
+/* Scenario asset loading and the dedicated role-detail page. */
+.asset-loading-screen,
+.scenario-route-loading {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  padding: 24px;
+}
+.asset-preload-stash {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: .001;
+  pointer-events: none;
+}
+.asset-preload-stash img {
+  width: 1px !important;
+  height: 1px !important;
+}
+.asset-loading-panel,
+.scenario-loading-card {
+  width: min(420px, 100%);
+  padding: 38px 28px;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(27, 33, 42, .97), rgba(17, 22, 30, .98));
+  box-shadow: 0 28px 90px rgba(0,0,0,.28);
+  text-align: center;
+}
+.asset-loading-symbol {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  color: var(--gold-light);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  background: rgba(230,111,50,.08);
+  font-size: 30px;
+  animation: asset-loading-turn 1.8s ease-in-out infinite;
+}
+.asset-loading-panel .eyebrow { margin-bottom: 8px; }
+.asset-loading-panel h1,
+.scenario-loading-card h1 {
+  margin: 0;
+  font-size: clamp(20px, 4vw, 26px);
+  font-weight: 850;
+}
+.asset-loading-panel > p:not(.eyebrow),
+.scenario-loading-card > p:not(.eyebrow) {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.9;
+}
+.asset-loading-track {
+  height: 6px;
+  margin-top: 24px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgba(255,255,255,.09);
+}
+.asset-loading-track > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #fff5ef, var(--gold));
+  transition: width .2s ease;
+}
+.asset-loading-panel > small {
+  display: block;
+  margin-top: 11px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.scenario-loading-spinner {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 22px;
+  display: block;
+  border: 3px solid rgba(230,111,50,.18);
+  border-top-color: var(--gold-light);
+  border-radius: 50%;
+  animation: asset-loading-turn .8s linear infinite;
+}
+.selected-role-detail-page {
+  min-height: min(680px, calc(100dvh - 210px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.selected-role-detail-page .pick-role-reveal {
+  width: min(420px, 100%);
+  margin: 0 auto;
+}
+.selected-role-detail-page .pick-role-reveal-stage { margin: 0 auto; }
+.selected-role-detail-page .reveal-action {
+  width: 100%;
+  min-height: 54px;
+  margin: 16px auto 0;
+}
+@media (max-width: 600px) {
+  .asset-loading-panel,
+  .scenario-loading-card { padding: 32px 20px; }
+  .selected-role-detail-page {
+    min-height: calc(100dvh - 190px);
+    padding: 8px 0 20px;
+  }
+  .selected-role-detail-page .pick-role-reveal { width: 100%; }
+  .selected-role-detail-page .pick-role-reveal-stage {
+    width: min(360px, 46dvh, calc(100vw - 30px));
+    height: min(360px, 46dvh, calc(100vw - 30px));
+  }
+  .selected-role-detail-page .pick-role-reveal > .revealed-role {
+    width: min(360px, 46dvh, calc(100vw - 30px));
+  }
+  .selected-role-detail-page .reveal-action {
+    min-height: 54px;
+    margin-top: 14px;
+    font-size: 13px;
+  }
+}
+@keyframes asset-loading-turn {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .asset-loading-symbol,
+  .scenario-loading-spinner { animation: none; }
+  .asset-loading-track > span { transition: none; }
 }
 
+
+/* Mobile all-cards layout: use the full screen width and fit the complete deck without an inner scrollbar. */
 @media (max-width: 600px) {
-  :root {
-    color-scheme: dark;
-    --background: #161532;
-    --surface: #232047;
-    --surface-raised: #2b2465;
-    --border: rgba(174,157,255,.19);
-    --border-strong: rgba(174,157,255,.42);
-    --text: #f8f4ff;
-    --muted: #c6bfe4;
-    --gold: #f5f878;
-    --gold-light: #f5f878;
-    --red: #f0a6b0;
-    --green: #c6f5dd;
+  .app-shell .game-main {
+    min-height: 0;
+    padding: 6px 0 max(8px, env(safe-area-inset-bottom));
+    overflow: hidden;
   }
-
-  html, body {
-    min-height: 100%;
-    background: #161532 !important;
-    color: #f8f4ff;
-    overscroll-behavior-x: none;
-  }
-
-  body::before, body::after { display: none !important; content: none !important; }
-  .site-background-layer { display: none !important; }
-
-  .app-shell {
-    width: calc(100% - 40px);
-    max-width: 520px;
-    min-height: 100dvh;
-    padding-bottom: max(14px, env(safe-area-inset-bottom));
-  }
-
-  .app-shell .topbar,
-  .app-shell .topbar.topbar-home,
-  .app-shell .topbar.topbar-with-back {
-    position: relative;
-    top: auto; left: auto; right: auto;
-    z-index: 20;
+  .app-shell .game-screen-transition {
     width: 100%;
-    height: 62px;
-    min-height: 62px;
-    flex: 0 0 62px;
+    height: 100%;
+    min-height: 0;
+  }
+  .app-shell .pick-deck-section {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    padding: 4px 12px 8px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 6px 0;
-    margin: 0;
-    border: 0;
-    border-bottom: 1px solid rgba(174,157,255,.11);
-    background: #161532;
-    box-shadow: none;
-    transform: none;
-  }
-
-  .app-shell .topbar .brand,
-  .app-shell .topbar.topbar-home .brand,
-  .app-shell .topbar.topbar-with-back .brand {
-    position: static;
-    top: auto; left: auto; right: auto;
-    width: auto;
-    height: 42px;
-    min-width: 0;
-    max-width: 52%;
-    flex: 1 1 auto;
-    display: inline-flex;
-    align-items: center;
+    flex-direction: column;
     justify-content: flex-start;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    transform: none;
+    overflow: hidden;
   }
-
-  .app-shell .topbar .brand-full-logo { display: none !important; }
-
-  .mobile-brand-short {
-    display: inline-flex;
-    align-items: center;
-    min-height: 24px;
-    padding: 4px 8px;
-    color: #ae9dff;
-    border-radius: 8px;
-    background: #2b2465;
-    font: 800 10px/1 Inter, sans-serif;
-    letter-spacing: .4px;
-    white-space: nowrap;
-  }
-
-  .mobile-brand-title {
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-    color: #f8f4ff;
-    font-size: 15px;
-    font-weight: 900;
-    white-space: nowrap;
-  }
-
-  .mobile-brand-mark {
-    width: 34px;
-    height: 34px;
-    display: grid;
-    place-items: center;
-    color: #161532;
-    border-radius: 11px;
-    background: #f5f878;
-    font-size: 25px;
-    line-height: 1;
-  }
-
-  .app-shell .topbar.topbar-with-back .brand {
-    order: 3;
-    max-width: none;
+  .app-shell .pick-deck-section .progress-header {
+    min-height: 30px;
     flex: 0 0 auto;
-    justify-content: flex-end;
-  }
-
-  .mobile-brand-name {
-    display: inline;
-    color: #f8f4ff;
-    font-size: 15px;
-    font-weight: 900;
-    white-space: nowrap;
-  }
-
-  .app-shell .topbar.topbar-with-back > .mobile-back-button,
-  .app-shell .topbar.topbar-with-back > .text-button:not(.shuffle-again-button) {
-    position: static;
-    order: 1;
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    flex: 0 0 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0;
-    padding: 0;
-    color: #f8f4ff;
-    border: 1px solid rgba(174,157,255,.1);
-    border-radius: 13px;
-    background: #232047;
-    box-shadow: none;
-    font-size: 0;
-    transform: none;
-  }
-
-  .app-shell .mobile-back-button span { display: none; }
-  .app-shell .topbar.topbar-with-back > .mobile-back-button svg { width: 19px; height: 19px; }
-
-  .app-shell .topbar.topbar-with-back > .shuffle-again-button:not(.role-summary-button),
-  .app-shell .topbar.topbar-with-back > .shuffle-again-button.role-summary-button {
-    position: static;
-    order: 2;
-    width: auto;
-    height: 40px;
-    min-width: 0;
-    min-height: 40px;
-    flex: 0 1 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 0 10px;
-    color: #ae9dff;
-    border: 1px solid rgba(174,157,255,.15);
-    border-radius: 11px;
-    background: #232047;
-    font-size: 10px;
-    font-weight: 800;
-    transform: none;
-  }
-
-  .app-shell .topbar.topbar-with-back > .shuffle-again-button svg { width: 14px; height: 14px; }
-  .app-shell .topbar.topbar-with-back > .shuffle-again-button span { display: inline; }
-
-  .app-shell .home-main {
-    flex: 1;
-    padding: 8px 0 26px;
-    animation: none;
-  }
-
-  .app-shell .mobile-home-hero {
-    position: relative;
-    min-height: 193px;
-    margin: 0 0 18px;
-    padding: 16px 15px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 5px;
-    overflow: hidden;
-    border: 1px solid rgba(174,157,255,.1);
-    border-radius: 23px;
-    background: #2b2465;
-  }
-
-  .mobile-hero-copy {
-    position: relative;
-    z-index: 2;
-    width: 53%;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    text-align: right;
-  }
-
-  .mobile-hero-copy > span {
-    margin-bottom: 8px;
-    color: #f5f878;
-    font-size: 11px;
-    font-weight: 800;
-  }
-
-  .mobile-hero-copy h2 {
-    margin: 0;
-    color: #f8f4ff;
-    font-size: clamp(24px, 7vw, 29px);
-    font-weight: 950;
-    line-height: 1.55;
-    letter-spacing: -.5px;
-  }
-
-  .mobile-hero-copy p {
-    margin: 8px 0 0;
-    color: #c6bfe4;
-    font-size: 10px;
-    line-height: 1.8;
-  }
-
-  .mobile-hero-art {
-    position: relative;
-    width: 44%;
-    height: 160px;
-    flex: 0 0 44%;
-  }
-
-  .mobile-art-card {
-    position: absolute;
-    top: 8px;
-    width: 112px;
-    height: 148px;
-    border: 2px solid #ae9dff;
-    border-radius: 13px;
-    background: #161532;
-    box-shadow: 0 9px 18px rgba(0,0,0,.2);
-  }
-
-  .mobile-art-card-back { left: 3px; transform: rotate(-13deg); opacity: .8; }
-  .mobile-art-card-front {
-    left: 24px;
-    display: grid;
-    place-items: center;
-    transform: rotate(9deg);
-    background: #232047;
-  }
-
-  .mobile-art-card-front img { width: 86px; height: 86px; object-fit: contain; }
-
-  .app-shell .home-heading {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 0 10px;
-    margin: 0 0 12px;
-  }
-
-  .app-shell .home-heading > .eyebrow,
-  .app-shell .home-heading > p:last-child { display: none; }
-
-  .mobile-scenario-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: fit-content;
-    min-height: 24px;
-    margin: 0;
-    padding: 4px 9px;
-    color: #ae9dff;
-    border-radius: 8px;
-    background: #2b2465;
-    font-size: 10px;
-    font-weight: 800;
-    white-space: nowrap;
-  }
-
-  .app-shell .home-heading h1 {
-    margin: 0;
-    color: #f8f4ff;
-    font-size: 23px;
-    line-height: 1.5;
-    font-weight: 900;
-  }
-
-  .app-shell .scenario-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0,1fr));
-    gap: 8px;
-  }
-
-  .app-shell a.scenario-card,
-  .app-shell .scenario-card {
-    min-width: 0;
-    min-height: 103px;
-    height: auto;
-    padding: 10px 9px 11px;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 0;
-    overflow: hidden;
-    border: 1px solid rgba(174,157,255,.16);
-    border-radius: 15px;
-    background: #232047;
-    box-shadow: none;
-    text-align: right;
-    text-decoration: none;
-    transition: transform .14s ease, border-color .14s ease, background .14s ease;
-  }
-
-  .app-shell .scenario-card::before,
-  .app-shell .scenario-card-image { display: none !important; }
-  .app-shell .scenario-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin: 0 0 7px;
-  }
-
-  .app-shell .scenario-icon {
-    width: 28px;
-    height: 28px;
-    display: grid;
-    place-items: center;
-    color: #ae9dff;
-    border: 0;
-    border-radius: 10px;
-    background: #2b2465;
-  }
-
-  .app-shell .scenario-icon svg { width: 16px; height: 16px; }
-  .app-shell .scenario-arrow { width: 12px; height: 12px; color: #ae9dff; }
-
-  .app-shell .scenario-card > strong {
-    display: block;
-    margin: 0;
-    color: #f8f4ff;
-    font-size: clamp(10px, 3vw, 12px);
-    font-weight: 850;
-    line-height: 1.6;
-    text-shadow: none;
-    overflow-wrap: anywhere;
-  }
-
-  .app-shell .scenario-name-en { display: none; }
-  .app-shell .scenario-meta-mobile {
-    display: block;
-    margin-top: 5px;
-    color: #c6bfe4;
-    font-size: 9px;
-    line-height: 1.4;
-  }
-  .app-shell .scenario-card-foot { display: none; }
-  .app-shell .scenario-card-target .scenario-icon { color: #161532; background: #f5f878; }
-
-  .app-shell .scenario-card:active {
-    transform: scale(.975);
-    border-color: rgba(245,248,120,.55);
-    background: #2b2465;
-  }
-
-  .mobile-privacy-note {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-height: 43px;
-    margin-top: 17px;
-    padding: 8px 12px;
-    color: #c6bfe4;
-    border: 1px solid rgba(174,157,255,.15);
-    border-radius: 12px;
-    background: #232047;
-    font-size: 10px;
-  }
-
-  /* Setup screen */
-  .app-shell > .game-main {
-    width: 100%;
-    min-height: 0;
-    flex: 1;
-    padding: 10px 0 max(82px, calc(env(safe-area-inset-bottom) + 72px));
-    margin: 0;
-  }
-
-  .app-shell .game-screen-transition { width: 100%; min-height: 100%; }
-  .app-shell .game-start-panel,
-  .app-shell .flow-panel,
-  .app-shell .choose-panel {
-    position: relative;
-    width: 100%;
-    max-width: none;
-    min-height: 0;
-    margin: 0;
-    padding: 9px 0 20px;
-    overflow: visible;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    text-align: right;
-  }
-
-  .app-shell .scenario-setup-background,
-  .app-shell .scenario-setup-panel::before { display: none !important; }
-
-  .mobile-screen-label {
-    display: block;
-    width: fit-content;
-    margin: 0 0 5px auto;
-    padding: 4px 9px;
-    color: #ae9dff;
-    border-radius: 8px;
-    background: #2b2465;
-    font-size: 10px;
-    font-weight: 800;
-  }
-
-  .app-shell .game-start-panel > .eyebrow {
-    margin: 10px 0 0;
-    color: #f8f4ff;
-    font-size: 27px;
-    font-weight: 950;
-    letter-spacing: 0;
-    line-height: 1.5;
-  }
-
-  .app-shell .game-start-panel h1 {
-    margin: 0;
-    color: #f8f4ff;
-    font-size: 27px;
-    font-weight: 950;
-    line-height: 1.55;
-  }
-
-  .app-shell .game-start-panel .handoff-note {
-    margin-top: 14px;
-    justify-content: flex-start;
-    padding: 12px;
-    color: #c6bfe4;
-    border-color: rgba(174,157,255,.15);
-    border-radius: 13px;
-    background: #232047;
-    text-align: right;
-  }
-
-  .app-shell .player-count-selector { margin-top: 23px; text-align: right; }
-
-  .app-shell .player-count-selector > p,
-  .app-shell .distribution-mode-selector > p {
-    margin: 0 0 10px;
-    color: #f8f4ff;
-    font-size: 13px;
-    font-weight: 850;
-  }
-
-  .app-shell .player-count-options {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0,1fr));
-    gap: 8px;
-  }
-
-  .app-shell .player-count-option {
-    min-width: 0;
-    min-height: 84px;
-    padding: 9px 5px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border: 1px solid rgba(174,157,255,.17);
-    border-radius: 14px;
-    background: #232047;
-    text-align: center;
-  }
-
-  .app-shell .player-count-option strong {
-    color: #f8f4ff;
-    font-size: 22px;
-    font-weight: 900;
-  }
-
-  .app-shell .player-count-option span {
-    max-width: 100%;
-    overflow: hidden;
-    color: #c6bfe4;
-    font-size: 9px;
-    line-height: 1.5;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .app-shell .player-count-option.selected {
-    border-color: rgba(245,248,120,.58);
-    background: #2b2465;
-    box-shadow: inset 0 0 0 1px rgba(245,248,120,.12);
-  }
-
-  .app-shell .player-count-option.selected strong { color: #f5f878; }
-
-  .app-shell .player-count-option.selected span {
-    padding: 3px 7px;
-    color: #161532;
-    border-radius: 7px;
-    background: #f5f878;
-    font-weight: 900;
-  }
-
-  .app-shell .distribution-mode-selector {
-    margin-top: 25px;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent !important;
-    box-shadow: none;
-  }
-
-  .app-shell .distribution-mode-options { display: grid; grid-template-columns: 1fr; gap: 9px; }
-
-  .app-shell .distribution-mode-option {
-    position: relative;
-    min-height: 62px;
-    padding: 12px 45px 12px 14px;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 4px;
-    border: 1px solid rgba(174,157,255,.16);
-    border-radius: 15px;
-    background: #232047;
-    text-align: right;
-  }
-
-  .app-shell .distribution-mode-option::before {
-    position: absolute;
-    top: 50%;
-    right: 12px;
-    width: 20px;
-    height: 20px;
-    display: grid;
-    place-items: center;
-    border: 1px solid #ae9dff;
-    border-radius: 50%;
-    color: transparent;
-    content: "✓";
-    font-size: 13px;
-    font-weight: 900;
-    transform: translateY(-50%);
-  }
-
-  .app-shell .distribution-mode-option.selected::before {
-    color: #161532;
-    border-color: #f5f878;
-    background: #f5f878;
-  }
-
-  .app-shell .distribution-mode-option .mode-choice-waterline { display: none !important; }
-  .app-shell .distribution-mode-option strong { color: #f8f4ff; font-size: 13px; font-weight: 850; }
-  .app-shell .distribution-mode-option > span:not(.mode-choice-waterline) { color: #c6bfe4; font-size: 10px; line-height: 1.7; }
-
-  .app-shell .start-distribution-button {
-    position: fixed;
-    z-index: 30;
-    right: 20px;
-    bottom: max(18px, env(safe-area-inset-bottom));
-    left: 20px;
-    width: auto;
-    min-height: 54px;
-    margin: 0;
-    padding: 0 18px;
-    color: #161532;
-    border: 0;
-    border-radius: 15px;
-    background: #f5f878;
-    box-shadow: 0 10px 28px rgba(0,0,0,.22);
-    font-size: 14px;
-    font-weight: 950;
-  }
-
-  .app-shell .start-distribution-button svg { width: 18px; height: 18px; }
-  .app-shell .start-distribution-button:active { transform: scale(.985); }
-
-  /* Shared progress + reveal layouts */
-  .app-shell .reveal-section {
-    width: 100%;
-    max-width: none;
-    min-height: calc(100dvh - 82px);
-    max-height: none;
-    margin: 0;
-    padding: 4px 0 14px;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 0;
-    overflow: visible;
-  }
-
-  .app-shell .reveal-section > .progress-header,
-  .app-shell .pick-deck-section > .progress-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    color: #c6bfe4;
-    font-size: 11px;
-    font-weight: 750;
-  }
-
-  .app-shell .progress-header strong { color: #f5f878; font-size: 11px; }
-  .app-shell .progress-track { height: 4px; margin-top: 8px; border-radius: 8px; background: #2b2465; }
-  .app-shell .progress-fill { border-radius: inherit; background: #f5f878; transition: width .25s ease; }
-
-  .mobile-player-focus {
-    display: block;
-    margin: 18px 0 0;
-    text-align: center;
-  }
-
-  .mobile-player-focus h2 {
-    margin: 0;
-    color: #f8f4ff;
-    font-size: 27px;
-    font-weight: 950;
-    line-height: 1.45;
-  }
-
-  .mobile-player-focus p { margin: 2px 0 0; color: #c6bfe4; font-size: 12px; line-height: 1.8; }
-
-  .app-shell .sequential-card-stage {
-    width: 100%;
-    height: auto;
-    min-height: 0;
-    flex: 1 1 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 14px 0;
-    padding: 0;
-  }
-
-  .app-shell .reveal-section:not(.pick-deck-section) > .role-card-tap-target,
-  .app-shell .reveal-section:not(.pick-deck-section) .hidden-role-card {
-    width: min(286px, 38dvh, calc(100vw - 76px));
-    height: auto;
-    aspect-ratio: .82 / 1;
-    margin: 0;
-    border: 1px solid rgba(174,157,255,.7);
-    border-radius: 24px;
-    background: #2b2465;
-    box-shadow: 0 16px 40px rgba(0,0,0,.24);
-  }
-
-  .app-shell .reveal-section:not(.pick-deck-section) .hidden-role-portrait {
-    object-fit: contain;
-    padding: 18px;
-    opacity: .92;
-  }
-
-  .app-shell .reveal-section:not(.pick-deck-section) .hidden-role-copy {
-    position: absolute;
-    z-index: 2;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-    padding: 22px 14px;
-    background: linear-gradient(180deg, transparent 42%, rgba(22,21,50,.92));
-    text-align: center;
-  }
-
-  .app-shell .hidden-role-copy strong { color: #f8f4ff; font-size: 18px; font-weight: 900; }
-  .app-shell .hidden-role-copy span { color: #c6bfe4; font-size: 10px; line-height: 1.7; }
-
-  .app-shell .reveal-section:not(.pick-deck-section) > .revealed-role {
-    position: relative;
-    width: min(286px, 38dvh, calc(100vw - 76px));
-    height: auto;
-    aspect-ratio: .82 / 1;
-    overflow: hidden;
-    border: 5px solid #c6f5dd;
-    border-radius: 24px;
-    background: #c6f5dd;
-    box-shadow: none;
-  }
-
-  .app-shell .reveal-section:not(.pick-deck-section) > .revealed-role .reveal-role-image-frame {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-    border-radius: 18px;
-    background: #c6f5dd;
-  }
-
-  .app-shell .reveal-section:not(.pick-deck-section) > .revealed-role .role-portrait {
-    object-fit: contain !important;
-    object-position: center center !important;
-    padding: 8px;
-  }
-
-  .app-shell .reveal-section:not(.pick-deck-section) > .revealed-role .revealed-role-details {
-    position: absolute;
-    z-index: 3;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    min-height: 56px;
-    padding: 9px 8px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    border-radius: 0 0 17px 17px;
-    background: linear-gradient(180deg, transparent, rgba(198,245,221,.96) 24%);
-  }
-
-  .app-shell .reveal-section:not(.pick-deck-section) > .revealed-role .revealed-role-details > strong {
-    color: #161532;
-    font-size: 14px;
-    font-weight: 950;
-    line-height: 1.3;
-  }
-
-  .app-shell .reveal-section:not(.pick-deck-section) .team-pill {
-    padding: 4px 9px;
-    color: #161532;
-    border: 0;
-    border-radius: 8px;
-    background: #d7f4e3;
-    font-size: 9px;
-    font-weight: 850;
-  }
-
-  .app-shell .reveal-section:not(.pick-deck-section) > .reveal-action {
-    position: relative;
-    width: 100%;
-    min-height: 55px;
-    margin: 0 0 max(10px, env(safe-area-inset-bottom));
-    padding: 0 14px;
-    flex: 0 0 auto;
-    color: #161532;
-    border: 0;
-    border-radius: 15px;
-    background: #f5f878;
-    font-size: 13px;
-    font-weight: 950;
-  }
-
-  .app-shell .reveal-section:not(.pick-deck-section) > .reveal-action.secondary-button {
-    color: #f8f4ff;
-    border: 1px solid rgba(174,157,255,.2);
-    background: #232047;
-  }
-
-  /* Player-choice deck and reveal */
-  .app-shell .pick-deck-section { width: 100%; min-height: calc(100dvh - 82px); padding: 4px 0 14px; }
-  .app-shell .pick-deck-section .mobile-player-focus { margin-top: 14px; }
-  .app-shell .pick-deck-hint { display: none; }
-
-  .app-shell .pick-deck-section .pick-card-grid {
-    width: 100%;
-    max-width: 100%;
-    max-height: min(62dvh, 570px);
-    margin: 14px 0 0;
-    padding: 2px 0 12px;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0,1fr));
-    grid-auto-rows: clamp(94px, 13dvh, 112px);
-    align-content: start;
-    gap: 8px;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-  }
-
-  .app-shell .pick-deck-section .pick-role-card {
-    width: 100%;
-    min-width: 0;
-    min-height: 0;
-    height: 100%;
-    aspect-ratio: .82 / 1;
-    border: 1px solid rgba(174,157,255,.38);
-    border-radius: 13px;
-    background: #2b2465;
-    box-shadow: none;
-  }
-
-  .app-shell .pick-deck-section .pick-role-card > img { object-fit: contain; padding: 7px; }
-  .app-shell .pick-deck-section .pick-role-card::after {
-    inset: 65% 0 0;
-    background: linear-gradient(180deg, transparent, rgba(22,21,50,.92));
-  }
-
-  .app-shell .pick-deck-section .pick-role-card > span {
-    right: 2px; bottom: 6px; left: 2px;
-    color: #f8f4ff;
-    font-size: 9px;
-    font-weight: 850;
-  }
-
-  .app-shell .pick-deck-section .pick-role-card.picked { opacity: .45; filter: grayscale(.85); }
-  .app-shell .pick-deck-section .pick-role-reveal { width: 100%; margin: 17px auto 0; }
-
-  .app-shell .pick-deck-section .pick-role-reveal-stage {
-    width: 100%;
-    height: auto;
-    margin: 0 auto;
-    display: flex;
-    justify-content: center;
-  }
-
-  .app-shell .pick-deck-section .pick-role-reveal .sequential-role-card {
-    width: min(286px, 38dvh, calc(100vw - 76px));
-    height: auto;
-    aspect-ratio: .82 / 1;
-    overflow: hidden;
-    border: 5px solid #c6f5dd;
-    border-radius: 24px;
-    background: #c6f5dd;
-  }
-
-  .app-shell .pick-deck-section .pick-role-reveal .reveal-role-image-frame {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    max-height: none;
-    border: 0;
-    border-radius: 18px;
-    background: #c6f5dd;
-  }
-
-  .app-shell .pick-deck-section .pick-role-reveal .role-portrait { object-fit: contain !important; padding: 8px; }
-
-  .app-shell .pick-deck-section .pick-role-reveal .revealed-role-details {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    min-height: 56px;
-    margin: 0;
-    padding: 9px 8px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    background: linear-gradient(180deg, transparent, rgba(198,245,221,.96) 24%);
-  }
-
-  .app-shell .pick-deck-section .pick-role-reveal .revealed-role-details > strong {
-    color: #161532;
-    font-size: 14px;
-    font-weight: 950;
-  }
-
-  .app-shell .pick-deck-section .pick-role-reveal .team-pill {
-    color: #161532;
-    border: 0;
-    background: #d7f4e3;
-  }
-
-  .app-shell .pick-deck-section .pick-role-reveal .reveal-action {
-    min-height: 54px;
-    margin-top: 12px;
-    color: #f8f4ff;
-    border: 1px solid rgba(174,157,255,.2);
-    border-radius: 14px;
-    background: #232047;
-  }
-
-  /* Target handoff and completion */
-  .app-shell .flow-panel.done-panel {
-    width: 100%;
-    min-height: 0;
-    max-height: none;
-    margin: 8px 0 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    overflow: visible;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    text-align: right;
-  }
-
-  .app-shell .flow-panel.done-panel > .done-mark {
-    width: 56px;
-    height: 56px;
-    margin: 8px 0 16px auto;
-    color: #161532;
-    border: 0;
-    border-radius: 14px;
-    background: #f5f878;
-  }
-
-  .app-shell .flow-panel.done-panel > .eyebrow {
-    margin: 4px 0 8px;
-    color: #ae9dff;
-    font-size: 9px;
-  }
-
-  .app-shell .flow-panel.done-panel h1 {
-    margin: 0;
-    color: #f8f4ff;
-    font-size: 26px;
-    line-height: 1.5;
-    font-weight: 950;
-  }
-
-  .app-shell .flow-panel.done-panel > .handoff-note {
-    margin-top: 17px;
-    padding: 13px;
-    justify-content: flex-start;
-    color: #c6bfe4;
-    border: 1px solid rgba(174,157,255,.16);
-    border-radius: 14px;
-    background: #232047;
-    text-align: right;
-    line-height: 1.9;
-  }
-
-  .app-shell .scenario-choice-list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 9px;
-    margin-top: 16px;
-  }
-
-  .app-shell .scenario-choice-list .full-button {
-    min-height: 53px;
-    margin: 0;
-    color: #f8f4ff;
-    border: 1px solid rgba(174,157,255,.18);
-    border-radius: 15px;
-    background: #232047;
-  }
-
-  .app-shell .flow-panel.done-panel > .primary-button,
-  .app-shell .flow-panel.done-panel > .secondary-button {
-    min-height: 54px;
-    margin: 11px 0 0;
-    border-radius: 15px;
-    font-size: 13px;
-    font-weight: 900;
-  }
-
-  .app-shell .flow-panel.done-panel > .primary-button { color: #161532; background: #f5f878; }
-  .app-shell .flow-panel.done-panel > .secondary-button {
-    color: #f8f4ff;
-    border-color: rgba(174,157,255,.2);
-    background: #232047;
-  }
-
-  /* In-app confirmations and the role summary become native-feeling full-screen sheets. */
-  .shuffle-confirm-backdrop {
-    z-index: 80;
-    padding: 16px;
-    align-items: end;
-    background: rgba(10,9,29,.82);
-    backdrop-filter: none;
-  }
-
-  .shuffle-confirm-dialog {
-    width: 100%;
-    max-height: min(82dvh, 740px);
-    padding: 22px 18px;
-    overflow: auto;
-    color: #f8f4ff;
-    border: 1px solid rgba(174,157,255,.2);
-    border-radius: 23px;
-    background: #232047;
-    box-shadow: 0 20px 65px rgba(0,0,0,.4);
-  }
-
-  .shuffle-confirm-dialog .eyebrow { color: #ae9dff; }
-  .shuffle-confirm-dialog h2 { color: #f8f4ff; font-size: 23px; font-weight: 950; }
-  .shuffle-confirm-dialog > p:not(.eyebrow) { color: #c6bfe4; font-size: 12px; line-height: 2; }
-  .shuffle-confirm-actions { display: grid; grid-template-columns: 1fr; gap: 9px; }
-  .shuffle-confirm-actions button { min-height: 52px; border-radius: 14px; font-size: 12px; }
-  .shuffle-confirm-actions .primary-button { color: #161532; border: 0; background: #f5f878; }
-  .shuffle-confirm-actions .secondary-button {
-    color: #f8f4ff;
-    border: 1px solid rgba(174,157,255,.2);
-    background: #2b2465;
-  }
-
-  .role-summary-dialog {
-    width: 100%;
-    max-height: 88dvh;
-    padding: 18px 14px;
-    display: flex;
-    flex-direction: column;
+    font-size: clamp(13px, 3.2vw, 16px);
     gap: 12px;
   }
-
-  .role-summary-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-  .role-summary-heading h2 { margin: 0; color: #f8f4ff; font-size: 21px; line-height: 1.5; }
-  .role-summary-heading p:not(.eyebrow) { margin: 4px 0 0; color: #c6bfe4; font-size: 10px; line-height: 1.7; }
-
-  .role-summary-close {
-    width: 38px; height: 38px; flex: 0 0 38px;
-    display: grid; place-items: center;
-    color: #f8f4ff;
-    border: 1px solid rgba(174,157,255,.18);
-    border-radius: 11px;
-    background: #2b2465;
+  .app-shell .pick-deck-section .progress-header strong {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-size: clamp(17px, 4vw, 21px);
+    white-space: nowrap;
   }
-
-  .role-summary-list {
+  .app-shell .pick-deck-section .progress-track {
+    height: 6px;
+    flex: 0 0 6px;
+    margin-top: 7px;
+  }
+  .app-shell .pick-deck-section .pick-deck-hint {
+    flex: 0 0 auto;
+    margin: 8px 0 10px;
+    font-size: clamp(10px, 2.8vw, 12px);
+    line-height: 1.6;
+  }
+  .app-shell .pick-deck-section .pick-card-grid.pick-card-grid-mobile {
+    width: 100%;
+    max-width: 680px;
+    height: auto;
+    max-height: none;
     min-height: 0;
     flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    grid-template-columns: none;
-    gap: 5px;
-    overflow-y: auto;
-    padding-right: 1px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: clamp(88px, calc((100dvh - 330px) / 5), 200px);
+    align-content: center;
+    align-items: stretch;
+    justify-items: stretch;
+    gap: clamp(7px, 1.4vw, 11px);
+    margin: 0 auto;
+    padding: 0 2px 4px;
+    overflow: visible;
   }
-
-  .role-summary-row {
-    min-height: 38px;
-    padding: 5px 8px;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    border: 1px solid rgba(174,157,255,.12);
-    border-radius: 10px;
-    background: #2b2465;
-  }
-
-  .role-summary-order {
-    width: 24px;
-    height: 24px;
-    flex: 0 0 24px;
-    display: grid;
-    place-items: center;
-    color: #161532;
-    border-radius: 7px;
-    background: #3a3278;
-    font-size: 10px;
-  }
-
-  .role-summary-name {
+  .app-shell .pick-deck-section .pick-role-card {
+    width: 100%;
+    height: 100%;
     min-width: 0;
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    color: #f8f4ff;
-    font-size: 11px;
-    font-weight: 800;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+    border-radius: clamp(10px, 2vw, 15px);
   }
-
-  .role-summary-name .team-pill {
-    padding: 3px 7px;
-    color: #f8f4ff;
-    border: 0;
-    border-radius: 7px;
-    background: #3a3278;
-    font-size: 9px;
+  .app-shell .pick-deck-section .pick-role-card > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover !important;
+    object-position: center center;
   }
-
-  .role-summary-dialog > .full-button {
-    min-height: 48px;
-    margin: 0;
-    flex: 0 0 auto;
-    color: #f8f4ff;
-    border: 1px solid rgba(174,157,255,.18);
-    border-radius: 13px;
-    background: #2b2465;
+  .app-shell .pick-deck-section .pick-role-card > span {
+    right: 4px;
+    bottom: 6px;
+    left: 4px;
+    font-size: clamp(9px, 2.5vw, 12px);
+    line-height: 1.35;
+    text-shadow: 0 2px 8px rgba(0,0,0,.9);
   }
-
-  .role-summary-backdrop { align-items: center; }
-
-  /* Compact motion only. */
-  .app-shell .game-screen-transition > .game-start-panel,
-  .app-shell .game-screen-transition > .reveal-section,
-  .app-shell .game-screen-transition > .flow-panel {
-    animation: rb-mobile-panel-enter .2s ease-out both;
-  }
-
-  .app-shell button,
-  .app-shell a {
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-  }
-
-  .app-shell .primary-button:active,
-  .app-shell .secondary-button:active,
-  .app-shell .distribution-mode-option:active,
-  .app-shell .player-count-option:active { transform: scale(.985); }
 }
 
-@media (max-width: 380px) {
-  .app-shell { width: calc(100% - 28px); }
-  .app-shell .mobile-home-hero { min-height: 176px; padding: 13px 10px; }
-  .mobile-hero-copy h2 { font-size: 23px; }
-  .mobile-hero-art { transform: scale(.9); transform-origin: left center; }
-  .app-shell .scenario-card { min-height: 98px; padding-inline: 7px; }
-  .app-shell .game-start-panel > .eyebrow,
-  .app-shell .game-start-panel h1 { font-size: 24px; }
-  .app-shell .pick-deck-section .pick-card-grid { grid-auto-rows: clamp(88px, 12.5dvh, 104px); gap: 7px; }
+/* Role detail: the artwork fills the entire card and both labels are readable at arm's length. */
+.app-shell .selected-role-detail-page .pick-role-reveal > .revealed-role .role-portrait {
+  object-fit: cover !important;
+  object-position: center center !important;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .app-shell .mobile-home-hero,
-  .app-shell .scenario-card,
-  .app-shell .game-screen-transition > * {
-    animation: none !important;
-    transition: none !important;
+.app-shell .selected-role-detail-page .pick-role-reveal > .revealed-role .revealed-role-details {
+  min-height: clamp(112px, 17dvh, 150px);
+  padding: 42px 18px 18px;
+  gap: 12px;
+}
+.app-shell .selected-role-detail-page .pick-role-reveal > .revealed-role .revealed-role-details > strong {
+  font-size: clamp(30px, 5dvh, 44px);
+  line-height: 1.25;
+  font-weight: 950;
+}
+.app-shell .selected-role-detail-page .pick-role-reveal > .revealed-role .team-pill {
+  min-height: 36px;
+  padding: 7px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(14px, 2.2dvh, 18px);
+  font-weight: 850;
+  border-radius: 999px;
+}
+@media (max-width: 600px) {
+  .app-shell .selected-role-detail-page .pick-role-reveal > .revealed-role .revealed-role-details {
+    min-height: 112px;
+    padding: 38px 14px 16px;
+    gap: 10px;
+  }
+  .app-shell .selected-role-detail-page .pick-role-reveal > .revealed-role .revealed-role-details > strong {
+    font-size: clamp(30px, 4.8dvh, 40px);
+  }
+  .app-shell .selected-role-detail-page .pick-role-reveal > .revealed-role .team-pill {
+    min-height: 34px;
+    padding: 6px 18px;
+    font-size: clamp(14px, 2.4dvh, 17px);
   }
 }
