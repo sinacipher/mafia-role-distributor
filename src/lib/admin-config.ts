@@ -24,6 +24,7 @@ export function defaultAppConfig(): AppContentConfig {
     })),
     roleImages: {},
     scenarioImages: {},
+    disabledRoleImages: [],
   };
 }
 
@@ -134,6 +135,9 @@ export function validateAppConfig(input: unknown): AppContentConfig {
     typeof source.siteBackgroundImage === "string" && source.siteBackgroundImage.startsWith("https://")
       ? source.siteBackgroundImage
       : undefined;
+  const disabledRoleImages = Array.isArray(source.disabledRoleImages)
+    ? [...new Set(source.disabledRoleImages.filter((key): key is string => typeof key === "string" && key.length <= 160))]
+    : [];
 
   return {
     scenarios,
@@ -142,6 +146,7 @@ export function validateAppConfig(input: unknown): AppContentConfig {
     ...(hiddenRoleBackgroundImage ? { hiddenRoleBackgroundImage } : {}),
     ...(siteBannerImage ? { siteBannerImage } : {}),
     ...(siteBackgroundImage ? { siteBackgroundImage } : {}),
+    disabledRoleImages,
   };
 }
 
