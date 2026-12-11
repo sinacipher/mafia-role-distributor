@@ -278,7 +278,11 @@ export default function ScenarioGame({
       setHistorySaveState("idle");
       setHistorySaveError("");
     } catch {
-      window.sessionStorage.removeItem(NEGOTIATOR_GAME_KEY);
+      try {
+        window.sessionStorage.removeItem(NEGOTIATOR_GAME_KEY);
+      } catch {
+        /* Session storage may be blocked; continue with a fresh game. */
+      }
     }
   }, [isNegotiator, scenario]);
 
@@ -286,7 +290,11 @@ export default function ScenarioGame({
   useEffect(() => {
     if (!hydrated || !isNegotiator) return;
     if (screen !== "reveal" || !assignments || !historyDealIdRef.current) {
-      window.sessionStorage.removeItem(NEGOTIATOR_GAME_KEY);
+      try {
+        window.sessionStorage.removeItem(NEGOTIATOR_GAME_KEY);
+      } catch {
+        /* Storage is optional; clear attempts must never interrupt the game. */
+      }
       return;
     }
 
@@ -671,7 +679,7 @@ export default function ScenarioGame({
             fetchPriority="auto"
           />
         </button>
-        {isNegotiator && (
+        {isNegotiator && screen !== "done" && (
           <button
             type="button"
             className="text-button phase3-sound-toggle"
