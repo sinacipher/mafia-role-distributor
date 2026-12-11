@@ -1033,7 +1033,7 @@ export default function ScenarioGame({
           )}
 
           {screen === "reveal" && distributionMode === "sequential" && currentAssignment && currentPlayerIndex !== undefined && (
-            <section key="sequential-reveal" className={`reveal-section ${scenario.id === "negotiator" && roleVisible ? "negotiator-role-reveal-layout" : ""}`}>
+            <section key="sequential-reveal" className={`reveal-section ${roleVisible ? "shared-role-reveal-layout" : ""}`}>
               <div className="progress-header">
                 <span>پخش نقش‌ها</span>
                 <strong dir="ltr" aria-live="polite" aria-atomic="true" key={completedCount}>{completedCount} / {totalToReveal}</strong>
@@ -1049,7 +1049,7 @@ export default function ScenarioGame({
               >
                 <div className="progress-fill" style={{ width: `${progress}%` }} />
               </div>
-              {scenario.id === "negotiator" && roleVisible && (
+              {roleVisible && (
                 <h2 className="selected-role-scenario-title">سناریو {scenario.nameFa}</h2>
               )}
               <div className="sequential-card-stage">
@@ -1121,8 +1121,8 @@ export default function ScenarioGame({
 
           {screen === "reveal" && distributionMode === "player-choice" && assignments && (
             roleVisible && currentAssignment && activeCardIndex !== null ? (
-              <section key="selected-role-detail" className={`reveal-section pick-deck-section selected-role-detail-page ${scenario.id === "negotiator" ? "negotiator-role-reveal-layout" : ""}`}>
-                {scenario.id === "negotiator" && (
+              <section key="selected-role-detail" className={`reveal-section pick-deck-section selected-role-detail-page ${"shared-role-reveal-layout"}`}>
+                {true && (
                   <>
                     <div className="progress-header">
                       <span>پخش نقش‌ها</span>
