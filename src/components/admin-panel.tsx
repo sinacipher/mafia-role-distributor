@@ -65,10 +65,8 @@ export default function AdminPanel() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [historyRecords, setHistoryRecords] = useState<DistributionHistoryRecord[]>([]);
-  const [historyNextCursor, setHistoryNextCursor] = useState<string | null>(null);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState("");
-  const [expandedHistoryId, setExpandedHistoryId] = useState<string | null>(null);
 
   async function loadAdminConfig(): Promise<boolean> {
     setChecking(true);
@@ -96,17 +94,12 @@ export default function AdminPanel() {
     void loadAdminConfig();
   }, []);
 
-  async function loadHistory(append = false) {
+  async function loadHistory() {
     if (historyLoading) return;
-    const cursor = append ? historyNextCursor : null;
-    if (append && !cursor) return;
     setHistoryLoading(true);
     setHistoryError("");
     try {
-      const url = cursor
-        ? `/api/distribution-history?cursor=${encodeURIComponent(cursor)}`
-        : "/api/distribution-history";
-      const response = await fetch(url, { cache: "no-store" });
+      const response = await fetch("/api/distribution-history", { cache: "no-store" });
       const result = await response.json();
       if (!response.ok) {
         if (response.status === 401) setAuthenticated(false);
@@ -115,11 +108,7 @@ export default function AdminPanel() {
       const records = Array.isArray(result.records)
         ? result.records as DistributionHistoryRecord[]
         : [];
-      setHistoryRecords((current) => {
-        const combined = append ? [...current, ...records] : records;
-        return Array.from(new Map(combined.map((record) => [record.id, record])).values());
-      });
-      setHistoryNextCursor(typeof result.nextCursor === "string" ? result.nextCursor : null);
+      setHistoryRecords(Array.from(new Map(records.map((record) => [record.id, record])).values()));
     } catch (caught) {
       setHistoryError(caught instanceof Error ? caught.message : "دریافت تاریخچه بازی‌ها انجام نشد.");
     } finally {
@@ -728,9 +717,9 @@ export default function AdminPanel() {
                 <div>
                   <span className="admin-kicker">COMPLETED DEALS</span>
                   <h2>آرشیو پخش نقش‌ها</h2>
-                  <p>۱۰ بازی آخر؛ برای دیدن تمام سوابق داخل این فهرست پیمایش کنید.</p>
+                  <p>سه بازی آخر؛ تاریخ، نام سناریو و نقش هر صندلی همیشه نمایش داده می‌شود.</p>
                 </div>
-                <button className="admin-outline-button" onClick={() => void loadHistory(false)} disabled={historyLoading}>
+                <button className="admin-outline-button" onClick={() => void loadHistory()} disabled={historyLoading}>
                   <RefreshCw size={15} className={historyLoading ? "admin-history-spin" : ""} />
                   {historyLoading ? "در حال دریافت…" : "به‌روزرسانی"}
                 </button>
@@ -748,20 +737,13 @@ export default function AdminPanel() {
                 </div>
               ) : (
                 <div className="admin-history-overview">
-                  {historyRecords.slice(0, 10).map((record) => {
+                  {historyRecords.slice(0, 3).map((record) => {
                     const assignments = Array.isArray(record.assignments)
-                      ? record.assignments.slice().sort((a, b) => a.playerNumber - b.playerNumber)
+                      ? record.assignments.slice().sort((left, right) => left.playerNumber - right.playerNumber)
                       : [];
-                    const isExpanded = expandedHistoryId === record.id;
                     return (
-                      <article className={`admin-history-overview-card ${isExpanded ? "is-expanded" : ""}`} key={record.id}>
-                        <button
-                          type="button"
-                          className="admin-history-overview-trigger"
-                          aria-expanded={isExpanded}
-                          aria-controls={`history-details-${record.id}`}
-                          onClick={() => setExpandedHistoryId((current) => current === record.id ? null : record.id)}
-                        >
+                      <article className="admin-history-overview-card is-expanded" key={record.id}>
+                        <div className="admin-history-overview-trigger">
                           <span className="admin-history-overview-head">
                             <span className="admin-history-mark"><Swords size={16} /></span>
                             <span className="admin-history-overview-title">
@@ -769,50 +751,33 @@ export default function AdminPanel() {
                               <small>{formatHistoryDate(record.completedAt)}</small>
                             </span>
                             <span className="admin-history-overview-count">{record.playerCount} بازیکن</span>
-                            <span className="admin-history-overview-mode">{record.distributionMode === "sequential" ? "ردیفی" : "انتخاب کارت"}</span>
-                            <ChevronDown size={17} className="admin-history-expand-icon" />
                           </span>
-                          <span className="admin-history-open-hint">{isExpanded ? "برای بستن جزئیات لمس کنید" : "برای مشاهده ترتیب صندلی‌ها و نقش‌ها لمس کنید"}</span>
-                        </button>
-                        {isExpanded && (
-                          <div className="admin-history-details" id={`history-details-${record.id}`}>
-                            <div className="admin-history-details-heading">
-                              <strong>جزئیات بازی · {record.scenarioNameFa}</strong>
-                              <span>{assignments.length} از {record.playerCount} بازیکن</span>
-                            </div>
-                            {assignments.length > 0 ? (
-                              <div className="admin-history-details-list">
-                                {assignments.map((assignment) => (
-                                  <div className="admin-history-detail-row" key={assignment.playerNumber}>
-                                    <span className="admin-history-detail-number">{assignment.playerNumber}</span>
-                                    <strong className="admin-history-detail-player">{assignment.playerName || `بازیکن ${assignment.playerNumber}`}</strong>
-                                    <span className="admin-history-detail-role">{assignment.roleNameFa}</span>
-                                    <span className={`admin-history-detail-team ${assignment.team}`}>
-                                      {assignment.team === "mafia" ? "مافیا" : assignment.team === "independent" ? "مستقل" : "شهروند"}
-                                    </span>
-                                  </div>
-                                ))}
-                              </div>
-                            ) : (
-                              <p className="admin-history-no-details">این سابقه فقط اطلاعات کلی بازی را دارد و فهرست نقش‌ها در زمان ثبت ذخیره نشده است.</p>
-                            )}
+                        </div>
+                        <div className="admin-history-details">
+                          <div className="admin-history-details-heading">
+                            <strong>صندلی‌ها و نقش‌ها</strong>
+                            <span>{assignments.length} از {record.playerCount} بازیکن</span>
                           </div>
-                        )}
+                          {assignments.length > 0 ? (
+                            <div className="admin-history-details-list">
+                              {assignments.map((assignment) => (
+                                <div className="admin-history-detail-row" key={assignment.playerNumber}>
+                                  <span className="admin-history-detail-number">{assignment.playerNumber}</span>
+                                  <strong className="admin-history-detail-player">{assignment.playerName || `بازیکن ${assignment.playerNumber}`}</strong>
+                                  <span className="admin-history-detail-role">{assignment.roleNameFa}</span>
+                                  <span className={`admin-history-detail-team ${assignment.team}`}>
+                                    {assignment.team === "mafia" ? "مافیا" : assignment.team === "independent" ? "مستقل" : "شهروند"}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="admin-history-no-details">این سابقه قدیمی، فهرست نقش‌ها را در زمان ثبت ذخیره نکرده است.</p>
+                          )}
+                        </div>
                       </article>
                     );
                   })}
-                </div>
-              )}
-
-              {historyRecords.length > 10 && (
-                <p className="admin-history-overview-note">۱۰ بازی اخیر از {historyRecords.length} بازی بارگذاری‌شده نمایش داده می‌شود.</p>
-              )}
-              {historyNextCursor && (
-                <div className="admin-history-overview-footer">
-                  <button className="admin-outline-button" onClick={() => void loadHistory(true)} disabled={historyLoading}>
-                    {historyLoading ? "در حال دریافت…" : "بارگذاری بازی‌های قدیمی‌تر"}
-                    <ChevronDown size={15} />
-                  </button>
                 </div>
               )}
             </motion.section>
