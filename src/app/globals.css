@@ -4766,3 +4766,143 @@ body {
   color: #fffaf6;
   text-shadow: 0 2px 9px rgba(0, 0, 0, .62);
 }
+
+/* Hacker-only full-screen reveal test. The surrounding frame carries the team color. */
+.app-shell .role-fullscreen-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  padding:
+    max(8px, env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+  display: grid;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(190, 19, 39, .62), transparent 54%),
+    linear-gradient(145deg, #720513 0%, #370008 55%, #160004 100%);
+}
+
+.app-shell .role-fullscreen-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 105, 119, .58);
+  border-radius: clamp(12px, 2.4vw, 26px);
+  color: #fff;
+  background: #450009;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 0 42px rgba(0, 0, 0, .38), 0 0 32px rgba(181, 0, 25, .2);
+}
+
+.app-shell .role-fullscreen-image {
+  z-index: 0;
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+
+.app-shell .role-fullscreen-image-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, .72);
+  background: radial-gradient(circle, #851126, #260006 76%);
+}
+
+.app-shell .role-fullscreen-scrim {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(12, 0, 2, .04) 36%, rgba(15, 0, 3, .2) 58%, rgba(12, 0, 2, .92) 100%),
+    linear-gradient(90deg, rgba(75, 0, 12, .12), transparent 35%, transparent 65%, rgba(75, 0, 12, .12));
+}
+
+.app-shell .role-fullscreen-details {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 88px 20px max(24px, env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.app-shell .role-fullscreen-details > strong {
+  color: #fff2f3;
+  font-size: clamp(42px, 8vw, 76px);
+  line-height: 1.2;
+  font-weight: 950;
+  text-shadow: 0 3px 20px rgba(0, 0, 0, .85), 0 0 28px rgba(232, 23, 53, .55);
+}
+
+.app-shell .role-fullscreen-team {
+  min-height: 42px;
+  padding: 8px 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 192, 199, .48);
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(135deg, #df1834, #8e0018);
+  box-shadow: 0 8px 28px rgba(115, 0, 18, .4);
+  font-size: clamp(16px, 2.5vw, 21px);
+  font-weight: 900;
+}
+
+.app-shell .role-fullscreen-details > small {
+  color: rgba(255, 245, 246, .85);
+  font-size: clamp(11px, 1.7vw, 14px);
+  line-height: 1.7;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .95);
+}
+
+.app-shell .role-fullscreen-card:focus-visible {
+  outline: 3px solid #ff8795;
+  outline-offset: -5px;
+}
+
+@media (max-width: 600px) {
+  .app-shell .role-fullscreen-reveal {
+    padding:
+      max(6px, env(safe-area-inset-top))
+      max(6px, env(safe-area-inset-right))
+      max(6px, env(safe-area-inset-bottom))
+      max(6px, env(safe-area-inset-left));
+  }
+  .app-shell .role-fullscreen-card { border-radius: 14px; }
+  .app-shell .role-fullscreen-details {
+    padding: 76px 14px max(22px, env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+  .app-shell .role-fullscreen-details > strong {
+    font-size: clamp(42px, 12vw, 58px);
+  }
+  .app-shell .role-fullscreen-team {
+    min-height: 38px;
+    padding: 7px 23px;
+    font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .role-fullscreen-card { scroll-behavior: auto; }
+}
+
