@@ -663,7 +663,7 @@ export default function ScenarioGame({
                 </button>
               )}
             </section>
-            )}
+            )
           )}
 
           {screen === "reveal" && distributionMode === "player-choice" && assignments && (
