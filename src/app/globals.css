@@ -5761,3 +5761,94 @@ body:has(.app-shell[data-game-theme="garnet"]) {
     font-size: 21px;
   }
 }
+
+
+/* Negotiator reveal composition: progress, scenario title, role image, bottom action. */
+.app-shell .negotiator-role-reveal-layout {
+  box-sizing: border-box;
+  min-height: calc(100dvh - 190px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+.app-shell .negotiator-role-reveal-layout .selected-role-scenario-title {
+  width: 100%;
+  margin: clamp(18px, 2.8dvh, 28px) 0 0;
+  color: var(--text);
+  font-size: clamp(21px, 5.2vw, 26px);
+  font-weight: 900;
+  line-height: 1.35;
+  text-align: center;
+  letter-spacing: 0;
+}
+.app-shell .negotiator-role-reveal-layout:not(.selected-role-detail-page) .sequential-card-stage {
+  margin: clamp(18px, 2.8dvh, 28px) auto 54px;
+  align-self: center;
+  flex: 0 0 auto;
+}
+.app-shell .negotiator-role-reveal-layout:not(.selected-role-detail-page) > .reveal-action {
+  width: 100%;
+  min-height: 54px;
+  margin: auto 0 0;
+  flex: 0 0 auto;
+}
+.app-shell .selected-role-detail-page.negotiator-role-reveal-layout {
+  min-height: calc(100dvh - 190px);
+  padding: 0 0 16px;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+.app-shell .selected-role-detail-page.negotiator-role-reveal-layout .pick-role-reveal {
+  width: 100%;
+  max-width: 420px;
+  min-height: 0;
+  flex: 1 1 auto;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+.app-shell .selected-role-detail-page.negotiator-role-reveal-layout .pick-role-reveal-stage {
+  margin: clamp(18px, 2.8dvh, 28px) auto 54px;
+  flex: 0 0 auto;
+}
+.app-shell .selected-role-detail-page.negotiator-role-reveal-layout .pick-role-reveal .reveal-action {
+  width: 100%;
+  min-height: 54px;
+  margin: auto 0 0;
+  flex: 0 0 auto;
+}
+@media (max-width: 600px) {
+  .app-shell .negotiator-role-reveal-layout {
+    min-height: calc(100dvh - 190px);
+  }
+  .app-shell .negotiator-role-reveal-layout .selected-role-scenario-title {
+    margin-top: 16px;
+    font-size: 22px;
+  }
+  .app-shell .negotiator-role-reveal-layout:not(.selected-role-detail-page) .sequential-card-stage {
+    margin-top: 18px;
+    margin-bottom: 54px;
+    width: min(350px, 43dvh, calc(100vw - 42px));
+    height: min(350px, 43dvh, calc(100vw - 42px));
+  }
+  .app-shell .selected-role-detail-page.negotiator-role-reveal-layout .pick-role-reveal-stage {
+    margin-top: 18px;
+    margin-bottom: 54px;
+  }
+  .app-shell .selected-role-detail-page.negotiator-role-reveal-layout .pick-role-reveal .reveal-action {
+    min-height: 54px;
+    font-size: 13px;
+  }
+}
+@media (max-height: 680px) and (max-width: 600px) {
+  .app-shell .negotiator-role-reveal-layout {
+    min-height: auto;
+  }
+  .app-shell .negotiator-role-reveal-layout:not(.selected-role-detail-page) .sequential-card-stage {
+    width: min(300px, 34dvh, calc(100vw - 42px));
+    height: min(300px, 34dvh, calc(100vw - 42px));
+  }
+}
