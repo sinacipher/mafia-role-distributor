@@ -22,14 +22,35 @@ export async function POST(request: Request) {
     }
   }
 
+  let input: unknown;
   try {
     const rawBody = await request.text();
     if (rawBody.length > 20_000) {
       return NextResponse.json({ error: "حجم اطلاعات بازی بیش از حد مجاز است." }, { status: 413 });
     }
-    const input: unknown = JSON.parse(rawBody);
-    const config = await readAppConfig();
-    const record = validateDistributionHistorySubmission(input, config);
+    input = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json({ error: "اطلاعات درخواست معتبر نیست." }, { status: 400 });
+  }
+
+  let config: Awaited<ReturnType<typeof readAppConfig>>;
+  try {
+    config = await readAppConfig();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "تنظیمات سناریو در دسترس نیست.";
+    console.error("[distribution-history] Config read failed:", message);
+    return NextResponse.json({ error: message }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
+
+  let record;
+  try {
+    record = validateDistributionHistorySubmission(input, config);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "اطلاعات بازی معتبر نیست.";
+    return NextResponse.json({ error: message }, { status: 400 });
+  }
+
+  try {
     await saveDistributionHistoryRecord(record);
     return NextResponse.json({ ok: true, id: record.id }, {
       status: 201,
@@ -37,7 +58,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "ذخیره سابقه بازی انجام نشد.";
-    console.error("[distribution-history] Save failed:", message);
+    console.error("[distribution-history] Cloud storage failed:", message);
     return NextResponse.json({ error: message }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }
@@ -55,6 +76,7 @@ export async function GET(request: Request) {
     return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "دریافت تاریخچه بازی‌ها انجام نشد.";
+    console.error("[distribution-history] History read failed:", message);
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
