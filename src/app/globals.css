@@ -5916,12 +5916,13 @@ body:has(.app-shell[data-game-theme="garnet"]) {
 
 
 /* Expandable admin game-history cards */
-.admin-history-overview-card.expanded {
+.admin-history-overview-card[open] {
   border-color: rgba(235,145,95,.38);
   background: linear-gradient(145deg, rgba(235,145,95,.075), rgba(255,255,255,.018));
 }
 .admin-history-overview-trigger {
   display: block;
+  list-style: none;
   width: 100%;
   padding: 0;
   border: 0;
@@ -5930,6 +5931,7 @@ body:has(.app-shell[data-game-theme="garnet"]) {
   text-align: inherit;
   cursor: pointer;
 }
+.admin-history-overview-trigger::-webkit-details-marker { display: none; }
 .admin-history-overview-trigger:focus-visible {
   outline: 2px solid rgba(235,145,95,.85);
   outline-offset: 4px;
@@ -5943,7 +5945,7 @@ body:has(.app-shell[data-game-theme="garnet"]) {
   color: rgba(239,233,226,.58);
   transition: transform .2s ease, color .2s ease;
 }
-.admin-history-overview-card.expanded .admin-history-expand-icon {
+.admin-history-overview-card[open] .admin-history-expand-icon {
   transform: rotate(180deg);
   color: #eeb18d;
 }
@@ -6053,4 +6055,14 @@ body:has(.app-shell[data-game-theme="garnet"]) {
   .admin-history-detail-number { width: 22px; height: 22px; }
   .admin-history-detail-player, .admin-history-detail-role { font-size: 9px; }
   .admin-history-detail-team { padding: 3px 5px; font-size: 8px; }
+}
+
+.admin-history-no-details {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid rgba(255,244,237,.08);
+  border-radius: 9px;
+  color: rgba(239,233,226,.58);
+  font-size: 11px;
+  text-align: center;
 }
