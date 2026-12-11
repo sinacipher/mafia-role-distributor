@@ -704,6 +704,7 @@ export default function ScenarioGame({
       }
 
       historyDealIdRef.current = dealId;
+      setHistorySaved(false);
       setAssignments(nextAssignments);
       setRevealOrder(secureShuffle(Array.from({ length: nextAssignments.length }, (_, index) => index)));
       setCardOrder(secureShuffle(Array.from({ length: nextAssignments.length }, (_, index) => index)));
@@ -1005,6 +1006,7 @@ export default function ScenarioGame({
 
       <main id="game-main" className="game-main" tabIndex={-1}>
         {historySaving && <div className="game-history-save-status" role="status" aria-live="polite">در حال ثبت قطعی نتیجه بازی و نقش بازیکنان…</div>}
+        {screen === "done" && historySaved && <div className="game-history-save-success" role="status">نتیجه بازی و تمام نقش‌های بازیکنان با موفقیت در تاریخچه مدیریت ذخیره شد.</div>}
         {error && <div className="game-history-save-error" role="alert">{error}</div>}
         <div className="game-screen-transition">
           {screen === "start" && (
