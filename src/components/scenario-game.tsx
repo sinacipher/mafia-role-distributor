@@ -865,8 +865,8 @@ export default function ScenarioGame({
     const finalSequentialReveal = currentIndex === totalToReveal - 1;
     playGameSound(finalSequentialReveal ? "complete" : "select");
     triggerGameHaptic(finalSequentialReveal ? [18, 42, 18] : 9);
-    setRoleVisible(false);
     if (scenario.id === "target" && currentAssignment?.role.id === "godfather") {
+      setRoleVisible(false);
       const targetPlayerNumber = Number(currentAssignment.playerId.split("-").pop()) || (currentPlayerIndex ?? 0) + 1;
       try {
         await saveCompletedDeal(targetPlayerNumber);
@@ -877,9 +877,12 @@ export default function ScenarioGame({
       }
       return;
     }
-    if (currentIndex === totalToReveal - 1) {
+    if (finalSequentialReveal) {
+      // Keep the final role visible while history is saved. Hiding it first
+      // temporarily changed the progress calculation from 10/10 back to 9/10.
       try {
         await saveCompletedDeal();
+        setRoleVisible(false);
         setScreen("done");
       } catch {
         setRoleVisible(true);
@@ -887,6 +890,7 @@ export default function ScenarioGame({
       }
       return;
     }
+    setRoleVisible(false);
     setCurrentIndex((index) => index + 1);
   }
 
