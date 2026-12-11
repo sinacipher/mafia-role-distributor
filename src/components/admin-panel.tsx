@@ -118,7 +118,7 @@ export default function AdminPanel() {
 
   useEffect(() => {
     if (authenticated && tab === "history" && historyRecords.length === 0 && !historyLoading) {
-      void loadHistory(false);
+      void loadHistory();
     }
   }, [authenticated, tab]);
 
