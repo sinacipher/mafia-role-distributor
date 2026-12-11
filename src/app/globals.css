@@ -5860,3 +5860,44 @@ body:has(.app-shell[data-game-theme="garnet"]) {
     height: min(300px, 34dvh, calc(100vw - 42px));
   }
 }
+
+
+/* Explicit grid rows keep the Negotiator sequential title above its role image. */
+.app-shell .reveal-section.negotiator-role-reveal-layout:not(.pick-deck-section) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  gap: clamp(7px, 1.1dvh, 12px);
+}
+.app-shell .reveal-section.negotiator-role-reveal-layout:not(.pick-deck-section) > .selected-role-scenario-title {
+  grid-row: 3;
+  align-self: end;
+  margin: clamp(16px, 2.4dvh, 24px) 0 0;
+}
+.app-shell .reveal-section.negotiator-role-reveal-layout:not(.pick-deck-section) .sequential-card-stage {
+  grid-row: 4;
+  align-self: center;
+  margin: 0 auto;
+}
+.app-shell .reveal-section.negotiator-role-reveal-layout:not(.pick-deck-section) > .reveal-action {
+  grid-row: 5;
+  align-self: end;
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .app-shell .reveal-section.negotiator-role-reveal-layout:not(.pick-deck-section) {
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  }
+  .app-shell .reveal-section.negotiator-role-reveal-layout:not(.pick-deck-section) > .selected-role-scenario-title {
+    grid-row: 3;
+    margin: 16px 0 0;
+  }
+  .app-shell .reveal-section.negotiator-role-reveal-layout:not(.pick-deck-section) .sequential-card-stage {
+    grid-row: 4;
+    margin: 0 auto;
+  }
+  .app-shell .reveal-section.negotiator-role-reveal-layout:not(.pick-deck-section) > .reveal-action {
+    grid-row: 5;
+    margin: 0;
+  }
+}
