@@ -455,7 +455,7 @@ export default function ScenarioGame({
   }
 
   return (
-      <div className={`app-shell ${screen === "reveal" && roleVisible && currentAssignment ? currentAssignment.role.team === "independent" ? "role-reveal-active role-reveal-neutral" : currentAssignment.role.team === "mafia" ? "role-reveal-active role-reveal-mafia" : "role-reveal-active role-reveal-citizen" : ""}`}>
+      <div className={`app-shell ${scenario.id === "negotiator" ? "negotiator-phase1" : ""} ${screen === "reveal" && roleVisible && currentAssignment ? currentAssignment.role.team === "independent" ? "role-reveal-active role-reveal-neutral" : currentAssignment.role.team === "mafia" ? "role-reveal-active role-reveal-mafia" : "role-reveal-active role-reveal-citizen" : ""}`}>
       <header className={`topbar topbar-with-back ${screen === "reveal" || screen === "done" ? "topbar-with-shuffle" : ""}`}>
         <button className="brand" onClick={returnHome} aria-label="بازگشت به RB Rubazi club">
           <Image
@@ -563,7 +563,7 @@ export default function ScenarioGame({
 
           {screen === "reveal" && distributionMode === "sequential" && currentAssignment && currentPlayerIndex !== undefined && (
             <section key="sequential-reveal" className="reveal-section">
-              <div className="progress-header"><span>پخش نقش‌ها</span><strong>{completedCount} / {totalToReveal}</strong></div>
+              <div className="progress-header"><span>پخش نقش‌ها</span><strong key={scenario.id === "negotiator" ? completedCount : "stable"}>{completedCount} / {totalToReveal}</strong></div>
               <div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div>
               <div className="sequential-card-stage">
                 <button
@@ -676,7 +676,7 @@ export default function ScenarioGame({
               <section key="player-choice" className={`reveal-section pick-deck-section ${scenario.id === "bazpors" ? "bazpors-pick-deck" : ""}`}>
                 <div className="progress-header">
                   <span>انتخاب کارت توسط بازیکنان</span>
-                  <strong dir="ltr">{completedCount} / {totalToReveal}</strong>
+                  <strong dir="ltr" key={scenario.id === "negotiator" ? completedCount : "stable"}>{completedCount} / {totalToReveal}</strong>
                 </div>
                 <div className="progress-track">
                   <div className="progress-fill" style={{ width: progress + "%" }} />
