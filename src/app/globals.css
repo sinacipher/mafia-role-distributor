@@ -4960,47 +4960,53 @@ body:has(.app-shell.role-reveal-active.role-reveal-neutral)::before {
   border-color: rgba(242,246,252,.5);
 }
 
-/* Bazpors-only mobile test: four wider columns, taller cards and a centered final row. */
+/* Bazpors-only mobile layout: three full-width cards per row, with count-aware final rows. */
 @media (max-width: 600px) {
   .app-shell .bazpors-pick-deck {
+    width: calc(100vw - 20px) !important;
+    max-width: 560px !important;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
     padding-right: 0 !important;
     padding-left: 0 !important;
   }
   .app-shell .bazpors-pick-deck .pick-card-grid.pick-card-grid-mobile {
-    width: min(100%, 314px) !important;
-    max-width: 314px !important;
-    height: min(549px, 100%) !important;
+    width: 100% !important;
+    max-width: 560px !important;
+    height: min(549px, calc(100dvh - 275px)) !important;
     max-height: 549px !important;
     min-height: 0 !important;
     flex: 1 1 0 !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
     grid-auto-rows: minmax(0, 1fr) !important;
+    grid-auto-flow: row !important;
     align-content: stretch !important;
     align-items: stretch !important;
     justify-items: stretch !important;
-    gap: 2px !important;
+    gap: 5px !important;
     margin: 0 auto !important;
     padding: 0 !important;
     overflow: visible !important;
   }
   .app-shell .bazpors-pick-deck .pick-role-card {
+    grid-column: span 4 !important;
     width: 100% !important;
     height: 100% !important;
     min-width: 0 !important;
     min-height: 0 !important;
     max-height: none !important;
     aspect-ratio: auto !important;
+    border-radius: 12px !important;
   }
-  .app-shell .bazpors-pick-deck .pick-role-card:nth-child(9):nth-last-child(2) {
-    grid-column: 2 !important;
+  /* Ten-card deck: center the single card in row four. */
+  .app-shell .bazpors-pick-deck .pick-card-grid:has(.pick-role-card:nth-child(10):last-child) .pick-role-card:nth-child(10) {
+    grid-column: 5 / span 4 !important;
   }
-  .app-shell .bazpors-pick-deck .pick-role-card:nth-child(10):last-child {
-    grid-column: 3 !important;
-  }
-  .app-shell .bazpors-pick-deck .pick-role-card:nth-child(13):last-child {
-    grid-column: 2 / span 2 !important;
-    width: 50% !important;
-    justify-self: center !important;
+  /* Thirteen-card deck: only its fourth row uses four equal cards. */
+  .app-shell .bazpors-pick-deck .pick-card-grid:has(.pick-role-card:nth-child(13):last-child) .pick-role-card:nth-child(n+10) {
+    grid-column: span 3 !important;
   }
   .app-shell .bazpors-pick-deck .pick-role-card > img {
     width: 100% !important;
