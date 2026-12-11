@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: message }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 
-  let record;
+  let record: ReturnType<typeof validateDistributionHistorySubmission>;
   try {
     record = validateDistributionHistorySubmission(input, config);
   } catch (error) {
