@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ArrowRight, CheckCircle2, ClipboardList, Eye, EyeOff, LockKeyhole, Shield, Shuffle, Volume2, VolumeX, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createAssignments, secureShuffle, type Assignment, type Player } from "@/lib/distribution";
+import { createAssignments, createAssignmentsFromRoleOrder, secureShuffle, validateRoleOrder, type Assignment, type Player } from "@/lib/distribution";
 import { getRoleImageKey, getScenarioDeckOptions, TARGET_HANDOFF_KEY, type GameExperienceConfig, type ScenarioConfig, type TargetHandoff } from "@/lib/scenarios";
 
 type Screen = "start" | "reveal" | "choose-scenario" | "done";
@@ -13,12 +13,16 @@ type DistributionMode = "sequential" | "player-choice";
 const LAST_DEAL_PREFIX = "naghshyar.last-deal.v1.";
 const HOME_PRELOADED_ASSETS_KEY = "rb.preloaded-assets.v1";
 const GAME_STATE_KEY_PREFIX = "rb.game-state.v2.";
+const DURABLE_GAME_STATE_KEY_PREFIX = "rb.game-recovery.v1.";
+const RECOVERY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const SOUND_PREFERENCE_KEY_PREFIX = "rb.game-sound.v1.";
 const LEGACY_NEGOTIATOR_GAME_KEY = "rb.negotiator-phase3-game.v1";
 const LEGACY_NEGOTIATOR_SOUND_KEY = "rb.negotiator-phase3-sound.v1";
 
 type SavedGame = {
-  version: 1;
+  version: 1 | 2;
+  savedAt?: number;
+  screen?: "reveal" | "choose-scenario";
   scenarioId: string;
   roleIds: string[];
   distributionMode: DistributionMode;
@@ -26,6 +30,8 @@ type SavedGame = {
   currentIndex: number;
   cardOrder: number[];
   pickedCardIndexes: number[];
+  activeCardIndex?: number | null;
+  activePickerIndex?: number | null;
   dealId: string;
 };
 
@@ -37,28 +43,41 @@ function isIndexPermutation(value: unknown, length: number): value is number[] {
 }
 
 function isSavedGame(value: unknown, scenario: ScenarioConfig): value is SavedGame {
-  if (!value || typeof value !== "object") return false;
-  const saved = value as Partial<SavedGame>;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const saved = value as Record<string, unknown>;
   if (
-    saved.version !== 1 ||
+    (saved.version !== 1 && saved.version !== 2) ||
     saved.scenarioId !== scenario.id ||
     !Array.isArray(saved.roleIds)
   ) return false;
 
+  if (saved.version === 2) {
+    if (
+      typeof saved.savedAt !== "number" ||
+      !Number.isFinite(saved.savedAt) ||
+      saved.savedAt > Date.now() + 60_000 ||
+      Date.now() - saved.savedAt > RECOVERY_TTL_MS
+    ) return false;
+  }
+
+  const savedScreen = saved.screen === undefined ? "reveal" : saved.screen;
+  if (savedScreen !== "reveal" && savedScreen !== "choose-scenario") return false;
+
   // Bazpors supports multiple deck sizes; validate against the exact saved deck size.
-  const count = saved.roleIds.length;
+  const roleIds = saved.roleIds as unknown[];
+  const count = roleIds.length;
   const expectedDeck = getScenarioDeckOptions(scenario).find((option) => option.playerCount === count)?.deck;
   if (
     !expectedDeck ||
-    !saved.roleIds.every((id) => typeof id === "string" && scenario.roles.some((role) => role.id === id)) ||
+    !roleIds.every((id) => typeof id === "string" && scenario.roles.some((role) => role.id === id)) ||
     (saved.distributionMode !== "sequential" && saved.distributionMode !== "player-choice") ||
     !isIndexPermutation(saved.revealOrder, count) ||
     !Number.isInteger(saved.currentIndex) ||
-    (saved.currentIndex ?? -1) < 0 ||
-    (saved.currentIndex ?? count) >= count ||
+    (saved.currentIndex as number) < 0 ||
+    (saved.currentIndex as number) >= count ||
     !isIndexPermutation(saved.cardOrder, count) ||
     !Array.isArray(saved.pickedCardIndexes) ||
-    !saved.pickedCardIndexes.every((index) => Number.isInteger(index) && index >= 0 && index < count) ||
+    !saved.pickedCardIndexes.every((index) => Number.isInteger(index) && (index as number) >= 0 && (index as number) < count) ||
     new Set(saved.pickedCardIndexes).size !== saved.pickedCardIndexes.length ||
     saved.pickedCardIndexes.length >= count ||
     (saved.distributionMode === "sequential" && saved.pickedCardIndexes.length !== 0) ||
@@ -70,8 +89,37 @@ function isSavedGame(value: unknown, scenario: ScenarioConfig): value is SavedGa
   const expected = new Map<string, number>();
   const actual = new Map<string, number>();
   expectedDeck.forEach((id) => expected.set(id, (expected.get(id) ?? 0) + 1));
-  saved.roleIds.forEach((id) => actual.set(id, (actual.get(id) ?? 0) + 1));
-  return expected.size === actual.size && Array.from(expected.entries()).every(([id, amount]) => actual.get(id) === amount);
+  (roleIds as string[]).forEach((id) => actual.set(id, (actual.get(id) ?? 0) + 1));
+  if (
+    expected.size !== actual.size ||
+    Array.from(expected.entries()).some(([id, amount]) => actual.get(id) !== amount)
+  ) return false;
+
+  if (savedScreen === "choose-scenario") {
+    if (scenario.id !== "target") return false;
+    if (saved.distributionMode === "sequential") {
+      const assignmentIndex = (saved.revealOrder as number[])[saved.currentIndex as number];
+      if ((roleIds as string[])[assignmentIndex] !== "godfather") return false;
+    } else {
+      const activeCardIndex = saved.activeCardIndex;
+      const activePickerIndex = saved.activePickerIndex;
+      if (
+        typeof activeCardIndex !== "number" ||
+        !Number.isInteger(activeCardIndex) ||
+        activeCardIndex < 0 ||
+        (activeCardIndex as number) >= count ||
+        typeof activePickerIndex !== "number" ||
+        !Number.isInteger(activePickerIndex) ||
+        activePickerIndex < 0 ||
+        (activePickerIndex as number) >= count ||
+        !(saved.pickedCardIndexes as number[]).includes(activeCardIndex as number)
+      ) return false;
+      const assignmentIndex = (saved.cardOrder as number[])[activeCardIndex as number];
+      if ((roleIds as string[])[assignmentIndex] !== "godfather") return false;
+    }
+  }
+
+  return true;
 }
 
 function createDefaultPlayers(count: number): Player[] {
@@ -110,6 +158,7 @@ export default function ScenarioGame({
 }) {
   const router = useRouter();
   const gameStorageKey = GAME_STATE_KEY_PREFIX + scenario.id;
+  const durableGameStorageKey = DURABLE_GAME_STATE_KEY_PREFIX + scenario.id;
   const soundPreferenceKey = SOUND_PREFERENCE_KEY_PREFIX + scenario.id;
   const phase4Active = experience
     ? experience.phase4ScenarioIds.includes(scenario.id)
@@ -130,6 +179,7 @@ export default function ScenarioGame({
   const [revealOrder, setRevealOrder] = useState<number[]>([]);
   const [roleVisible, setRoleVisible] = useState(false);
   const [imagesLoading, setImagesLoading] = useState(false);
+  const [isDistributing, setIsDistributing] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const audioContextRef = useRef<AudioContext | null>(null);
   const [distributionMode, setDistributionMode] = useState<DistributionMode>("sequential");
@@ -241,80 +291,121 @@ export default function ScenarioGame({
     try {
       if (scenario.id === "target") {
         window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
+        window.localStorage.removeItem(TARGET_HANDOFF_KEY);
         setHandoff(null);
       } else {
-        const raw = window.sessionStorage.getItem(TARGET_HANDOFF_KEY);
-        if (raw) {
-          const parsed: unknown = JSON.parse(raw);
-          if (isTargetHandoff(parsed, scenario.id)) setHandoff(parsed);
-          else window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
+        const handoffCandidates = [
+          window.sessionStorage.getItem(TARGET_HANDOFF_KEY),
+          window.localStorage.getItem(TARGET_HANDOFF_KEY),
+        ];
+        let restoredHandoff: TargetHandoff | null = null;
+        for (const raw of handoffCandidates) {
+          if (!raw) continue;
+          try {
+            const parsed: unknown = JSON.parse(raw);
+            if (isTargetHandoff(parsed, scenario.id)) {
+              restoredHandoff = parsed;
+              break;
+            }
+          } catch {
+            // Try the other storage location before discarding the handoff.
+          }
+        }
+        if (restoredHandoff) {
+          setHandoff(restoredHandoff);
+        } else {
+          window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
+          window.localStorage.removeItem(TARGET_HANDOFF_KEY);
         }
       }
     } catch {
-      window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
+      try {
+        window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
+      } catch {
+        /* Storage may be blocked; a new game remains available. */
+      }
     }
     setHydrated(true);
   }, [scenario.id]);
 
-  /* Restore an unfinished deal in every scenario without restoring an exposed role face. */
+  /* Restore the current deal from tab storage first, then durable device storage. */
   useEffect(() => {
-    try {
-      const legacyRaw = scenario.id === "negotiator"
-        ? window.sessionStorage.getItem(LEGACY_NEGOTIATOR_GAME_KEY)
-        : null;
-      const raw = window.sessionStorage.getItem(gameStorageKey) ?? legacyRaw;
-      if (!raw) return;
-      const parsed: unknown = JSON.parse(raw);
-      if (!isSavedGame(parsed, scenario)) {
-        window.sessionStorage.removeItem(gameStorageKey);
-        if (scenario.id === "negotiator") window.sessionStorage.removeItem(LEGACY_NEGOTIATOR_GAME_KEY);
-        return;
-      }
+    const candidates: Array<{ kind: "session" | "local"; key: string }> = [
+      { kind: "session", key: gameStorageKey },
+      { kind: "local", key: durableGameStorageKey },
+      ...(scenario.id === "negotiator"
+        ? [{ kind: "session" as const, key: LEGACY_NEGOTIATOR_GAME_KEY }]
+        : []),
+    ];
 
+    let restored: SavedGame | null = null;
+    for (const candidate of candidates) {
+      try {
+        const storage = candidate.kind === "session" ? window.sessionStorage : window.localStorage;
+        const raw = storage.getItem(candidate.key);
+        if (!raw) continue;
+        const parsed: unknown = JSON.parse(raw);
+        if (isSavedGame(parsed, scenario)) {
+          restored = parsed;
+          break;
+        }
+        storage.removeItem(candidate.key);
+      } catch {
+        // A blocked storage area must not prevent checking the other one.
+      }
+    }
+
+    if (!restored) return;
+
+    try {
       const rolesById = new Map(scenario.roles.map((role) => [role.id, role]));
-      const restoredAssignments: Assignment[] = parsed.roleIds.map((roleId, index) => ({
+      const restoredAssignments: Assignment[] = restored.roleIds.map((roleId, index) => ({
         playerId: `player-${index + 1}`,
         playerName: "بازیکن",
         role: rolesById.get(roleId)!,
       }));
+      const restoredScreen = restored.screen ?? "reveal";
 
       setSelectedPlayerCount(restoredAssignments.length);
       setAssignments(restoredAssignments);
-      setDistributionMode(parsed.distributionMode);
-      setRevealOrder(parsed.revealOrder);
-      setCurrentIndex(parsed.currentIndex);
-      setCardOrder(parsed.cardOrder);
-      setPickedCardIndexes(parsed.pickedCardIndexes);
-      setActiveCardIndex(null);
-      setActivePickerIndex(null);
+      setDistributionMode(restored.distributionMode);
+      setRevealOrder(restored.revealOrder);
+      setCurrentIndex(restored.currentIndex);
+      setCardOrder(restored.cardOrder);
+      setPickedCardIndexes(restored.pickedCardIndexes);
+      setActiveCardIndex(restoredScreen === "choose-scenario" ? restored.activeCardIndex ?? null : null);
+      setActivePickerIndex(restoredScreen === "choose-scenario" ? restored.activePickerIndex ?? null : null);
+      // Never restore a visible role face after a reload or browser restart.
       setRoleVisible(false);
-      setScreen("reveal");
-      historyDealIdRef.current = parsed.dealId;
-      if (scenario.id === "negotiator") window.sessionStorage.removeItem(LEGACY_NEGOTIATOR_GAME_KEY);
+      setScreen(restoredScreen);
+      historyDealIdRef.current = restored.dealId;
+      if (scenario.id === "negotiator") {
+        try { window.sessionStorage.removeItem(LEGACY_NEGOTIATOR_GAME_KEY); } catch { /* Ignore legacy cleanup failures. */ }
+      }
     } catch {
       try {
         window.sessionStorage.removeItem(gameStorageKey);
-        if (scenario.id === "negotiator") window.sessionStorage.removeItem(LEGACY_NEGOTIATOR_GAME_KEY);
+        window.localStorage.removeItem(durableGameStorageKey);
       } catch {
-        /* Session storage may be blocked; continue with a fresh game. */
+        /* A fresh deal is still available if storage cannot be cleared. */
       }
     }
-  }, [scenario.id, scenario, gameStorageKey]);
+  }, [scenario.id, scenario, gameStorageKey, durableGameStorageKey]);
 
-  /* Keep only the in-progress deal for the current scenario in this tab. */
+  /* Persist every recoverable step to both the current tab and durable storage. */
   useEffect(() => {
     if (!hydrated) return;
-    if (screen !== "reveal" || !assignments || !historyDealIdRef.current) {
-      try {
-        window.sessionStorage.removeItem(gameStorageKey);
-      } catch {
-        /* Storage is optional; clear attempts must never interrupt the game. */
-      }
+    const recoverable = screen === "reveal" || screen === "choose-scenario";
+    if (!recoverable || !assignments || !historyDealIdRef.current) {
+      try { window.sessionStorage.removeItem(gameStorageKey); } catch { /* Storage is optional. */ }
+      try { window.localStorage.removeItem(durableGameStorageKey); } catch { /* Storage is optional. */ }
       return;
     }
 
     const saved: SavedGame = {
-      version: 1,
+      version: 2,
+      savedAt: Date.now(),
+      screen,
       scenarioId: scenario.id,
       roleIds: assignments.map((assignment) => assignment.role.id),
       distributionMode,
@@ -322,14 +413,28 @@ export default function ScenarioGame({
       currentIndex,
       cardOrder,
       pickedCardIndexes,
+      activeCardIndex: screen === "choose-scenario" ? activeCardIndex : null,
+      activePickerIndex: screen === "choose-scenario" ? activePickerIndex : null,
       dealId: historyDealIdRef.current,
     };
-    try {
-      window.sessionStorage.setItem(gameStorageKey, JSON.stringify(saved));
-    } catch {
-      /* Storage may be disabled or full; the live game continues unaffected. */
-    }
-  }, [hydrated, gameStorageKey, scenario.id, screen, assignments, distributionMode, revealOrder, currentIndex, cardOrder, pickedCardIndexes]);
+    const serialized = JSON.stringify(saved);
+    try { window.sessionStorage.setItem(gameStorageKey, serialized); } catch { /* Tab storage is optional. */ }
+    try { window.localStorage.setItem(durableGameStorageKey, serialized); } catch { /* Durable storage may be full or disabled. */ }
+  }, [
+    hydrated,
+    gameStorageKey,
+    durableGameStorageKey,
+    scenario.id,
+    screen,
+    assignments,
+    distributionMode,
+    revealOrder,
+    currentIndex,
+    cardOrder,
+    pickedCardIndexes,
+    activeCardIndex,
+    activePickerIndex,
+  ]);
 
   useEffect(() => {
     try {
@@ -497,38 +602,101 @@ export default function ScenarioGame({
     triggerGameHaptic(22);
   }
 
+  function clearCurrentGameRecovery() {
+    try { window.sessionStorage.removeItem(gameStorageKey); } catch { /* Storage is optional. */ }
+    try { window.localStorage.removeItem(durableGameStorageKey); } catch { /* Storage is optional. */ }
+  }
+
   function returnHome() {
-    window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
-    window.sessionStorage.removeItem(gameStorageKey);
+    try { window.sessionStorage.removeItem(TARGET_HANDOFF_KEY); } catch { /* Storage is optional. */ }
+    try { window.localStorage.removeItem(TARGET_HANDOFF_KEY); } catch { /* Storage is optional. */ }
+    clearCurrentGameRecovery();
     router.push("/");
   }
 
-  function startGame() {
+  async function startGame() {
+    if (isDistributing) return;
+    setIsDistributing(true);
+    setError("");
+
     try {
       let previousRoleOrder: string[] | undefined;
-      const previousRaw = window.localStorage.getItem(LAST_DEAL_PREFIX + scenario.id);
-      if (previousRaw) {
-        try {
+      try {
+        const previousRaw = window.localStorage.getItem(LAST_DEAL_PREFIX + scenario.id);
+        if (previousRaw) {
           const parsed: unknown = JSON.parse(previousRaw);
-          if (Array.isArray(parsed) && parsed.every((roleId) => typeof roleId === "string")) previousRoleOrder = parsed;
-        } catch {
-          window.localStorage.removeItem(LAST_DEAL_PREFIX + scenario.id);
+          if (Array.isArray(parsed) && parsed.every((roleId) => typeof roleId === "string")) {
+            previousRoleOrder = parsed;
+          }
         }
+      } catch {
+        // Previous-deal memory is optional and never blocks a new deal.
       }
-      const selectedScenario = { ...scenario, deck: selectedDeckOption.deck };
-      const nextAssignments = createAssignments(
-        selectedScenario,
-        createDefaultPlayers(selectedScenario.deck.length),
-        scenario.id === "target" ? null : handoff,
-        globalThis.crypto,
-        previousRoleOrder,
-      );
 
-      window.localStorage.setItem(
-        LAST_DEAL_PREFIX + scenario.id,
-        JSON.stringify(nextAssignments.map((assignment) => assignment.role.id)),
-      );
-      historyDealIdRef.current = window.crypto.randomUUID();
+      const selectedScenario = { ...scenario, deck: [...selectedDeckOption.deck] };
+      const players = createDefaultPlayers(selectedScenario.deck.length);
+      const selectedHandoff = scenario.id === "target" ? null : handoff;
+      let nextAssignments: Assignment[];
+      let dealId = "";
+
+      let response: Response | null = null;
+      try {
+        response = await fetch("/api/distribute", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            scenarioId: scenario.id,
+            playerCount: selectedScenario.deck.length,
+            handoff: selectedHandoff,
+            previousRoleOrder,
+          }),
+          cache: "no-store",
+        });
+      } catch {
+        // Offline PWA use remains supported through the same strict Web Crypto shuffle.
+      }
+
+      if (response) {
+        const result = await response.json().catch(() => null) as
+          | { roleIds?: unknown; dealId?: unknown; error?: unknown }
+          | null;
+        if (!response.ok) {
+          throw new Error(typeof result?.error === "string" ? result.error : "سرور نتوانست نقش‌ها را توزیع کند.");
+        }
+        if (
+          !result ||
+          !Array.isArray(result.roleIds) ||
+          !result.roleIds.every((roleId) => typeof roleId === "string") ||
+          typeof result.dealId !== "string" ||
+          result.dealId.length < 8
+        ) {
+          throw new Error("پاسخ سرور برای توزیع نقش‌ها معتبر نیست.");
+        }
+        validateRoleOrder(selectedScenario, result.roleIds, selectedHandoff?.reservedPlayerIndex);
+        nextAssignments = createAssignmentsFromRoleOrder(selectedScenario, players, result.roleIds, selectedHandoff);
+        dealId = result.dealId;
+      } else {
+        // Offline fallback: Web Crypto is mandatory; Math.random is never used.
+        nextAssignments = createAssignments(
+          selectedScenario,
+          players,
+          selectedHandoff,
+          globalThis.crypto,
+          previousRoleOrder,
+        );
+        dealId = globalThis.crypto.randomUUID();
+      }
+
+      try {
+        window.localStorage.setItem(
+          LAST_DEAL_PREFIX + scenario.id,
+          JSON.stringify(nextAssignments.map((assignment) => assignment.role.id)),
+        );
+      } catch {
+        // Previous-deal memory is optional.
+      }
+
+      historyDealIdRef.current = dealId;
       setAssignments(nextAssignments);
       setRevealOrder(secureShuffle(Array.from({ length: nextAssignments.length }, (_, index) => index)));
       setCardOrder(secureShuffle(Array.from({ length: nextAssignments.length }, (_, index) => index)));
@@ -539,11 +707,12 @@ export default function ScenarioGame({
       setCurrentIndex(0);
       setRoleVisible(false);
       setImagesLoading(false);
-      setError("");
       setScreen("reveal");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "توزیع نقش انجام نشد.");
       setImagesLoading(false);
+    } finally {
+      setIsDistributing(false);
     }
   }
 
@@ -673,14 +842,18 @@ export default function ScenarioGame({
       reservedPlayerIndex: currentPlayerIndex,
       reservedRoleId: "godfather",
     };
-    window.sessionStorage.setItem(TARGET_HANDOFF_KEY, JSON.stringify(nextHandoff));
+    const serializedHandoff = JSON.stringify(nextHandoff);
+    try { window.sessionStorage.setItem(TARGET_HANDOFF_KEY, serializedHandoff); } catch { /* Best-effort tab copy. */ }
+    try { window.localStorage.setItem(TARGET_HANDOFF_KEY, serializedHandoff); } catch { /* Durable handoff is best-effort. */ }
+    clearCurrentGameRecovery();
     router.push("/scenario/" + scenarioId);
   }
 
   function restart() {
-    window.sessionStorage.removeItem(gameStorageKey);
+    clearCurrentGameRecovery();
     if (handoff) {
-      window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
+      try { window.sessionStorage.removeItem(TARGET_HANDOFF_KEY); } catch { /* Storage is optional. */ }
+      try { window.localStorage.removeItem(TARGET_HANDOFF_KEY); } catch { /* Storage is optional. */ }
       router.push("/scenario/target");
       return;
     }
@@ -853,8 +1026,8 @@ export default function ScenarioGame({
                 </div>
               </div>
               {error && <p className="inline-error">{error}</p>}
-              <button className="primary-button full-button start-distribution-button" onClick={startGame} disabled={imagesLoading}>
-                {imagesLoading ? "در حال آماده‌سازی تصاویر…" : "پخش نقش‌ها"} <ArrowRight size={17} />
+              <button className="primary-button full-button start-distribution-button" onClick={startGame} disabled={imagesLoading || isDistributing}>
+                {isDistributing ? "در حال بُر زدن و بررسی نقش‌ها…" : imagesLoading ? "در حال آماده‌سازی تصاویر…" : "پخش نقش‌ها"} <ArrowRight size={17} />
               </button>
             </section>
           )}

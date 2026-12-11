@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildGameDeck, createAssignments, secureRandomInt, secureShuffle, validateScenario } from "./distribution.ts";
+import { buildGameDeck, createAssignments, createAssignmentsFromRoleOrder, secureRandomInt, secureShuffle, validateRoleOrder, validateScenario } from "./distribution.ts";
 import { SCENARIOS, TARGET_DECK, getScenario, getScenarioDeckOptions } from "./scenarios.ts";
 
 const players = Array.from({ length: 10 }, (_, index) => ({
@@ -26,7 +26,7 @@ function sequenceCrypto(values: number[]): Crypto {
   } as Crypto;
 }
 
-test("catalogue contains the five 10-player scenarios", () => {
+test("catalogue contains all nine scenarios and validates every base deck", () => {
   assert.deepEqual(SCENARIOS.map((scenario) => scenario.id), [
     "negotiator", "bazpors", "nomayandeh", "takavar", "hannibal",
     "mythic", "dentist", "target", "classic",
@@ -214,6 +214,10 @@ test("scenario decks preserve each scenario's specified team totals", () => {
       assert.equal(mafia, 3);
       assert.equal(citizens, 8);
       assert.equal(independent, 1);
+    } else if (scenario.id === "hannibal") {
+      assert.equal(mafia, 2);
+      assert.equal(citizens, 7);
+      assert.equal(independent, 1);
     } else {
       assert.equal(mafia, 3, `${scenario.nameFa} Mafia count`);
       assert.equal(citizens, 7, `${scenario.nameFa} Citizen count`);
@@ -334,4 +338,71 @@ test("assignment rejects a roster with the wrong size or duplicate player IDs", 
     name: `بازیکن ${index + 1}`,
   }));
   assert.throws(() => createAssignments(mythic, players12.slice(0, 10)));
+});
+
+
+test("every scenario and every supported player-count option distributes the exact configured deck", () => {
+  for (const scenario of SCENARIOS) {
+    for (const option of getScenarioDeckOptions(scenario)) {
+      const selectedScenario = { ...scenario, deck: option.deck };
+      const roster = Array.from({ length: option.playerCount }, (_, index) => ({
+        id: `player-${index + 1}`,
+        name: `بازیکن ${index + 1}`,
+      }));
+      const assignments = createAssignments(selectedScenario, roster);
+      const assignedRoleIds = assignments.map((item) => item.role.id);
+
+      assert.equal(assignments.length, option.playerCount, `${scenario.id} / ${option.playerCount} players`);
+      assert.equal(new Set(assignments.map((item) => item.playerId)).size, option.playerCount);
+      assert.deepEqual(counts(assignedRoleIds), counts(option.deck), `${scenario.id} role multiset`);
+      assert.doesNotThrow(() => validateRoleOrder(selectedScenario, assignedRoleIds));
+    }
+  }
+});
+
+test("each supported scenario preserves the Target Godfather handoff position", () => {
+  for (const scenario of SCENARIOS.filter((item) => item.id !== "target" && item.deck.includes("godfather"))) {
+    for (const option of getScenarioDeckOptions(scenario)) {
+      const selectedScenario = { ...scenario, deck: option.deck };
+      const roster = Array.from({ length: option.playerCount }, (_, index) => ({
+        id: `player-${index + 1}`,
+        name: `بازیکن ${index + 1}`,
+      }));
+      const reservedPlayerIndex = Math.min(4, option.playerCount - 1);
+      const handoff = {
+        scenarioId: scenario.id,
+        reservedPlayerIndex,
+        reservedRoleId: "godfather" as const,
+      };
+      const assignments = createAssignments(selectedScenario, roster, handoff);
+
+      assert.equal(assignments[reservedPlayerIndex]!.role.id, "godfather");
+      assert.deepEqual(counts(assignments.map((item) => item.role.id)), counts(option.deck));
+    }
+  }
+});
+
+test("server role orders are converted only when they match the full configured deck", () => {
+  const scenario = getScenario("negotiator")!;
+  const validOrder = [...scenario.deck];
+  const assignments = createAssignmentsFromRoleOrder(scenario, players, validOrder);
+  assert.equal(assignments.length, scenario.deck.length);
+  assert.deepEqual(counts(assignments.map((item) => item.role.id)), counts(scenario.deck));
+
+  assert.throws(() => validateRoleOrder(scenario, validOrder.slice(1)));
+  assert.throws(() => validateRoleOrder(scenario, [...validOrder.slice(1), "missing-role"]));
+  assert.throws(() => validateRoleOrder(scenario, [...validOrder.slice(1), "godfather"]));
+  assert.throws(() => validateRoleOrder(scenario, validOrder, 0));
+  assert.throws(() => createAssignmentsFromRoleOrder(scenario, players.slice(0, 9), validOrder));
+});
+
+test("cryptographic randomness fails closed when Web Crypto is unavailable", () => {
+  assert.throws(
+    () => secureRandomInt(2, {} as Crypto),
+    /مولد تصادفی امن/,
+  );
+  assert.throws(
+    () => secureShuffle(["one", "two"], {} as Crypto),
+    /مولد تصادفی امن/,
+  );
 });
