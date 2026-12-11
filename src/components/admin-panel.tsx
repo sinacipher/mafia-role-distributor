@@ -748,28 +748,53 @@ export default function AdminPanel() {
                 </div>
               ) : (
                 <div className="admin-history-overview">
-                  {historyRecords.slice(0, 10).map((record) => (
-                    <article className="admin-history-overview-card" key={record.id}>
-                      <div className="admin-history-overview-head">
-                        <span className="admin-history-mark"><Swords size={16} /></span>
-                        <div className="admin-history-overview-title">
-                          <strong>{record.scenarioNameFa}</strong>
-                          <small>{formatHistoryDate(record.completedAt)}</small>
-                        </div>
-                        <span className="admin-history-overview-count">{record.playerCount} بازیکن</span>
-                        <span className="admin-history-overview-mode">{record.distributionMode === "sequential" ? "ردیفی" : "انتخاب کارت"}</span>
-                      </div>
-                      <div className="admin-history-overview-assignments">
-                        {record.assignments.slice().sort((a, b) => a.playerNumber - b.playerNumber).map((assignment) => (
-                          <span className="admin-history-overview-assignment" key={assignment.playerNumber}>
-                            <b>{assignment.playerNumber}</b>
-                            <strong>{assignment.playerName || `بازیکن ${assignment.playerNumber}`}</strong>
-                            <span>{assignment.roleNameFa}</span>
+                  {historyRecords.slice(0, 10).map((record) => {
+                    const expanded = expandedHistoryId === record.id;
+                    const assignments = record.assignments.slice().sort((a, b) => a.playerNumber - b.playerNumber);
+                    return (
+                      <article className={expanded ? "admin-history-overview-card expanded" : "admin-history-overview-card"} key={record.id}>
+                        <button
+                          className="admin-history-overview-trigger"
+                          type="button"
+                          aria-expanded={expanded}
+                          aria-controls={`history-details-${record.id}`}
+                          onClick={() => setExpandedHistoryId((current) => current === record.id ? null : record.id)}
+                        >
+                          <span className="admin-history-overview-head">
+                            <span className="admin-history-mark"><Swords size={16} /></span>
+                            <span className="admin-history-overview-title">
+                              <strong>{record.scenarioNameFa}</strong>
+                              <small>{formatHistoryDate(record.completedAt)}</small>
+                            </span>
+                            <span className="admin-history-overview-count">{record.playerCount} بازیکن</span>
+                            <span className="admin-history-overview-mode">{record.distributionMode === "sequential" ? "ردیفی" : "انتخاب کارت"}</span>
+                            <ChevronDown size={17} className="admin-history-expand-icon" />
                           </span>
-                        ))}
-                      </div>
-                    </article>
-                  ))}
+                          <span className="admin-history-open-hint">{expanded ? "بستن جزئیات" : "برای مشاهده جزئیات بازی لمس کنید"}</span>
+                        </button>
+                        {expanded && (
+                          <div className="admin-history-details" id={`history-details-${record.id}`}>
+                            <div className="admin-history-details-heading">
+                              <strong>ترکیب کامل بازیکنان و نقش‌ها</strong>
+                              <span>{assignments.length} بازیکن</span>
+                            </div>
+                            <div className="admin-history-details-list">
+                              {assignments.map((assignment) => (
+                                <div className="admin-history-detail-row" key={assignment.playerNumber}>
+                                  <span className="admin-history-detail-number">{assignment.playerNumber}</span>
+                                  <strong className="admin-history-detail-player">{assignment.playerName || `بازیکن ${assignment.playerNumber}`}</strong>
+                                  <span className="admin-history-detail-role">{assignment.roleNameFa}</span>
+                                  <span className={`admin-history-detail-team ${assignment.team}`}>
+                                    {assignment.team === "mafia" ? "مافیا" : assignment.team === "independent" ? "مستقل" : "شهروند"}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
                 </div>
               )}
 
