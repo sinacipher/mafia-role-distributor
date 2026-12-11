@@ -4836,3 +4836,92 @@ body:has(.app-shell.role-reveal-active.role-reveal-citizen) {
     font-size: 18px !important;
   }
 }
+
+
+/* Animated team atmosphere when a role is revealed. */
+body {
+  isolation: isolate;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(22, 111, 211, .34), transparent 62%),
+    radial-gradient(ellipse at 12% 12%, rgba(0, 76, 158, .22), transparent 42%),
+    linear-gradient(145deg, #071321 0%, #080b12 58%, #071727 100%);
+  transition: opacity .62s cubic-bezier(.2,.75,.25,1);
+}
+body:has(.app-shell.role-reveal-active)::before {
+  opacity: 1;
+}
+body:has(.app-shell.role-reveal-active.role-reveal-mafia)::before {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(190, 13, 43, .38), transparent 62%),
+    radial-gradient(ellipse at 12% 12%, rgba(124, 0, 22, .25), transparent 42%),
+    linear-gradient(145deg, #19080e 0%, #10080c 58%, #1a080d 100%);
+}
+.app-shell.role-reveal-active {
+  position: relative;
+  z-index: 1;
+  animation: team-atmosphere-enter .72s cubic-bezier(.16,1,.3,1) both;
+}
+.app-shell.role-reveal-active .reveal-role-image-frame {
+  transform-origin: 50% 58%;
+  animation: role-card-reveal-in .82s cubic-bezier(.16,1,.3,1) both;
+}
+.app-shell.role-reveal-active .revealed-role-details {
+  animation: role-details-rise .62s .16s cubic-bezier(.16,1,.3,1) both;
+}
+.app-shell.role-reveal-active .revealed-role-details .team-pill {
+  animation: team-pill-pop .58s .3s cubic-bezier(.16,1,.3,1) both;
+}
+.app-shell.role-reveal-active .reveal-action {
+  animation: reveal-action-rise .52s .24s cubic-bezier(.16,1,.3,1) both;
+}
+.app-shell.role-reveal-active.role-reveal-mafia {
+  --reveal-accent: #ff4058;
+  --reveal-accent-soft: rgba(230, 24, 55, .28);
+  --reveal-accent-border: rgba(255, 75, 96, .72);
+}
+.app-shell.role-reveal-active.role-reveal-citizen {
+  --reveal-accent: #45a5ff;
+  --reveal-accent-soft: rgba(48, 139, 255, .28);
+  --reveal-accent-border: rgba(82, 171, 255, .72);
+}
+@keyframes team-atmosphere-enter {
+  0% { filter: saturate(.72); }
+  55% { filter: saturate(1.24); }
+  100% { filter: saturate(1); }
+}
+@keyframes role-card-reveal-in {
+  0% { opacity: 0; transform: perspective(900px) rotateX(10deg) scale(.88); filter: blur(9px) brightness(.65); }
+  58% { opacity: 1; transform: perspective(900px) rotateX(-2deg) scale(1.025); filter: blur(0) brightness(1.18); }
+  100% { opacity: 1; transform: perspective(900px) rotateX(0) scale(1); filter: blur(0) brightness(1); }
+}
+@keyframes role-details-rise {
+  0% { opacity: 0; transform: translateY(17px); filter: blur(5px); }
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes team-pill-pop {
+  0% { opacity: 0; transform: translateY(8px) scale(.86); }
+  70% { opacity: 1; transform: translateY(-2px) scale(1.045); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes reveal-action-rise {
+  0% { opacity: 0; transform: translateY(9px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before { transition: none; }
+  .app-shell.role-reveal-active,
+  .app-shell.role-reveal-active .reveal-role-image-frame,
+  .app-shell.role-reveal-active .revealed-role-details,
+  .app-shell.role-reveal-active .revealed-role-details .team-pill,
+  .app-shell.role-reveal-active .reveal-action {
+    animation: none !important;
+  }
+}
