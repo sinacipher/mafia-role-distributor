@@ -522,6 +522,7 @@ export default function AdminPanel() {
             <h1>{tab === "overview" ? "مرکز کنترل" : tab === "scenarios" ? "مدیریت سناریوها" : tab === "images" ? "کتابخانه تصاویر نقش‌ها" : tab === "history" ? "تاریخچه پخش نقش‌ها" : tab === "experience" ? "تجربه بازی و افکت‌ها" : "برند و ظاهر سایت"}</h1>
           </div>
           <div className="admin-header-actions">
+            {tab !== "history" && <button className="admin-history-shortcut" type="button" onClick={() => { setTab("history"); void loadHistory(false); }}><ClipboardList size={15} />تاریخچه بازی‌ها</button>}
             <a className="admin-quiet-button" href="/">مشاهده سایت <ArrowLeft size={15} /></a>
             <button className="admin-save-button" onClick={saveConfig} disabled={saving}><Save size={16} />{saving ? "در حال ذخیره…" : "ذخیره همه تغییرات"}</button>
           </div>
