@@ -6,7 +6,7 @@ import type {
 } from "@/lib/distribution-history-types";
 
 const HISTORY_FOLDER = "rb-game-history";
-const HISTORY_PAGE_SIZE = 30;
+const HISTORY_PAGE_SIZE = 100;
 
 type CloudinaryCredentials = {
   cloudName: string;
@@ -57,9 +57,6 @@ export function validateDistributionHistorySubmission(
   }
   if (typeof source.scenarioId !== "string" || !/^[a-z0-9][a-z0-9-]{1,39}$/.test(source.scenarioId)) {
     throw new Error("سناریوی بازی معتبر نیست.");
-  }
-  if (source.scenarioId === "target") {
-    throw new Error("مرحله تارگت به‌تنهایی یک توزیع کامل نیست.");
   }
   if (source.distributionMode !== "sequential" && source.distributionMode !== "player-choice") {
     throw new Error("روش پخش نقش‌ها معتبر نیست.");
