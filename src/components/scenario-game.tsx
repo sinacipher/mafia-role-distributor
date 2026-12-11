@@ -1121,9 +1121,7 @@ export default function ScenarioGame({
 
           {screen === "reveal" && distributionMode === "player-choice" && assignments && (
             roleVisible && currentAssignment && activeCardIndex !== null ? (
-              <section key="selected-role-detail" className={`reveal-section pick-deck-section selected-role-detail-page ${"shared-role-reveal-layout"}`}>
-                {true && (
-                  <>
+              <section key="selected-role-detail" className="reveal-section pick-deck-section selected-role-detail-page shared-role-reveal-layout">
                     <div className="progress-header">
                       <span>پخش نقش‌ها</span>
                       <strong dir="ltr" aria-live="polite" aria-atomic="true">{completedCount} / {totalToReveal}</strong>
@@ -1140,8 +1138,6 @@ export default function ScenarioGame({
                       <div className="progress-fill" style={{ width: progress + "%" }} />
                     </div>
                     <h2 className="selected-role-scenario-title">سناریو {scenario.nameFa}</h2>
-                  </>
-                )}
                 <div className="pick-role-reveal">
                   <div className="sequential-card-stage pick-role-reveal-stage" style={detailCardStyle}>
                     <button
