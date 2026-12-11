@@ -6068,22 +6068,18 @@ body:has(.app-shell[data-game-theme="garnet"]) {
 }
 
 
-.game-history-save-status,
-.game-history-save-success,
 .game-history-save-error {
   width: min(100% - 32px, 760px);
   margin: 14px auto;
   padding: 13px 16px;
-  border: 1px solid rgba(255,255,255,.14);
+  border: 1px solid rgba(220,95,95,.55);
   border-radius: 14px;
   background: rgba(15,18,24,.88);
-  color: #f4f2ed;
+  color: #ffd6d6;
   font-size: .92rem;
   line-height: 1.7;
   text-align: center;
 }
-.game-history-save-success { border-color: rgba(83,190,135,.45); }
-.game-history-save-error { border-color: rgba(220,95,95,.55); color: #ffd6d6; }
 
 /* Keep game history directly accessible in the admin header on every screen. */
 .admin-history-shortcut {
