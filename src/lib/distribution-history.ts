@@ -6,7 +6,7 @@ import type {
 } from "@/lib/distribution-history-types";
 
 const HISTORY_FOLDER = "rb-game-history";
-const HISTORY_PAGE_SIZE = 30;
+const HISTORY_PAGE_SIZE = 100;
 
 type CloudinaryCredentials = {
   cloudName: string;
