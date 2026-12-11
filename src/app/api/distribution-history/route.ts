@@ -37,7 +37,8 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "ذخیره سابقه بازی انجام نشد.";
-    return NextResponse.json({ error: message }, { status: 400 });
+    console.error("[distribution-history] Save failed:", message);
+    return NextResponse.json({ error: message }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }
 
