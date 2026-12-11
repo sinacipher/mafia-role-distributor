@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { readAppConfig } from "@/lib/admin-config";
+import PwaRegister from "@/components/pwa-register";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -36,6 +37,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             />
           </div>
         )}
+        <PwaRegister />
         {children}
       </body>
     </html>

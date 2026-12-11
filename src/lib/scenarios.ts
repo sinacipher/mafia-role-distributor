@@ -16,6 +16,13 @@ export interface ScenarioConfig {
   enabled?: boolean;
 }
 
+export type GameTheme = "obsidian" | "midnight" | "garnet";
+
+export interface GameExperienceConfig {
+  theme: GameTheme;
+  phase4ScenarioIds: string[];
+}
+
 export interface AppContentConfig {
   scenarios: ScenarioConfig[];
   roleImages: Record<string, string>;
@@ -24,6 +31,7 @@ export interface AppContentConfig {
   siteBannerImage?: string;
   siteBackgroundImage?: string;
   disabledRoleImages?: string[];
+  experience?: GameExperienceConfig;
 }
 
 const role = (id: string, nameFa: string, team: Team): RoleDefinition => ({ id, nameFa, team });

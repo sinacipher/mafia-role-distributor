@@ -7,6 +7,15 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "shortcuts": [
+    {
+      "name": "پخش نقش‌ها",
+      "short_name": "پخش نقش‌ها",
+      "url": "/",
+      "description": "ورود مستقیم به انتخاب سناریو"
+    }
+  ],
   "background_color": "#080808",
   "theme_color": "#e66f32",
   "icons": [

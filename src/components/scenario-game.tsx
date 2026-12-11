@@ -5,7 +5,7 @@ import { ArrowRight, CheckCircle2, ClipboardList, Eye, EyeOff, LockKeyhole, Shie
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createAssignments, secureShuffle, type Assignment, type Player } from "@/lib/distribution";
-import { getRoleImageKey, getScenarioDeckOptions, TARGET_HANDOFF_KEY, type ScenarioConfig, type TargetHandoff } from "@/lib/scenarios";
+import { getRoleImageKey, getScenarioDeckOptions, TARGET_HANDOFF_KEY, type GameExperienceConfig, type ScenarioConfig, type TargetHandoff } from "@/lib/scenarios";
 
 type Screen = "start" | "reveal" | "choose-scenario" | "done";
 type DistributionMode = "sequential" | "player-choice";
@@ -91,6 +91,7 @@ export default function ScenarioGame({
   hiddenRoleBackgroundImage,
   siteBannerImage,
   scenarioImage,
+  experience,
 }: {
   scenario: ScenarioConfig;
   scenarios: ScenarioConfig[];
@@ -98,9 +99,14 @@ export default function ScenarioGame({
   hiddenRoleBackgroundImage?: string;
   siteBannerImage?: string;
   scenarioImage?: string;
+  experience?: GameExperienceConfig;
 }) {
   const router = useRouter();
   const isNegotiator = scenario.id === "negotiator";
+  const phase4Active = experience
+    ? experience.phase4ScenarioIds.includes(scenario.id)
+    : isNegotiator;
+  const gameTheme = experience?.theme ?? "obsidian";
   const deckOptions = getScenarioDeckOptions(scenario);
   const [selectedPlayerCount, setSelectedPlayerCount] = useState(scenario.deck.length);
   const [assetLoadCount, setAssetLoadCount] = useState(0);
@@ -664,7 +670,7 @@ export default function ScenarioGame({
   }
 
   return (
-      <div className={`app-shell ${scenario.id === "negotiator" ? "negotiator-phase1 negotiator-phase2 negotiator-phase3" : ""} ${screen === "reveal" && roleVisible && currentAssignment ? currentAssignment.role.team === "independent" ? "role-reveal-active role-reveal-neutral" : currentAssignment.role.team === "mafia" ? "role-reveal-active role-reveal-mafia" : "role-reveal-active role-reveal-citizen" : ""}`}>
+      <div className={`app-shell ${scenario.id === "negotiator" ? "negotiator-phase1 negotiator-phase2 negotiator-phase3" : ""} ${phase4Active ? "phase4-active" : ""} ${screen === "reveal" && roleVisible && currentAssignment ? currentAssignment.role.team === "independent" ? "role-reveal-active role-reveal-neutral" : currentAssignment.role.team === "mafia" ? "role-reveal-active role-reveal-mafia" : "role-reveal-active role-reveal-citizen" : ""}`} data-game-theme={gameTheme}>
       <header className={`topbar topbar-with-back ${screen === "reveal" || screen === "done" ? "topbar-with-shuffle" : ""}`}>
         <button className="brand" onClick={returnHome} aria-label="بازگشت به RB Rubazi club">
           <Image
@@ -785,7 +791,7 @@ export default function ScenarioGame({
 
           {screen === "reveal" && distributionMode === "sequential" && currentAssignment && currentPlayerIndex !== undefined && (
             <section key="sequential-reveal" className="reveal-section">
-              <div className="progress-header"><span>پخش نقش‌ها</span><strong key={scenario.id === "negotiator" ? completedCount : "stable"}>{completedCount} / {totalToReveal}</strong></div>
+              <div className="progress-header"><span>پخش نقش‌ها</span><strong dir="ltr" key={scenario.id === "negotiator" ? completedCount : "stable"}>{completedCount} / {totalToReveal}</strong></div>
               <div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div>
               <div className="sequential-card-stage">
                 <button
@@ -964,15 +970,13 @@ export default function ScenarioGame({
             <section key="done" className="flow-panel done-panel">
               <span className="done-mark"><Shield size={24} /></span>
               <h1>پخش نقش‌ها تمام شد</h1>
-              <p className={`distribution-history-status ${historySaveState}`} aria-live="polite">
-                {historySaveState === "saving"
-                  ? "در حال ذخیره سابقه این بازی…"
-                  : historySaveState === "saved"
-                    ? "سابقه کامل این بازی در پنل مدیریت ذخیره شد."
-                    : historySaveState === "error"
-                      ? historySaveError || "ذخیره سابقه بازی انجام نشد."
-                      : ""}
-              </p>
+              {(historySaveState === "saving" || historySaveState === "error") && (
+                <p className={`distribution-history-status ${historySaveState}`} aria-live="polite">
+                  {historySaveState === "saving"
+                    ? "در حال ذخیره سابقه این بازی…"
+                    : historySaveError || "ذخیره سابقه بازی انجام نشد."}
+                </p>
+              )}
               {historySaveState === "error" && (
                 <button className="secondary-button full-button" onClick={() => void saveCompletedDeal()}>
                   تلاش دوباره برای ذخیره سابقه

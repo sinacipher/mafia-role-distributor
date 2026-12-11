@@ -17,6 +17,7 @@ export default async function ScenarioPage({ params }: { params: Promise<{ slug:
       hiddenRoleBackgroundImage={config.hiddenRoleBackgroundImage}
       siteBannerImage={config.siteBannerImage}
       scenarioImage={config.scenarioImages[scenario.id]}
+      experience={config.experience}
     />
   );
 }

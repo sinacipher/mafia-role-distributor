@@ -25,6 +25,7 @@ export function defaultAppConfig(): AppContentConfig {
     roleImages: {},
     scenarioImages: {},
     disabledRoleImages: [],
+    experience: { theme: "obsidian", phase4ScenarioIds: ["negotiator"] },
   };
 }
 
@@ -162,11 +163,23 @@ export function validateAppConfig(input: unknown): AppContentConfig {
         .map((key) => legacyRoleImageKeys.get(key) ?? (key.includes("::") ? "" : key))
         .filter(Boolean))]
     : [];
+  const rawExperience = source.experience && typeof source.experience === "object"
+    ? source.experience
+    : undefined;
+  const theme = rawExperience?.theme === "midnight" || rawExperience?.theme === "garnet"
+    ? rawExperience.theme
+    : "obsidian";
+  const phase4ScenarioIds = Array.isArray(rawExperience?.phase4ScenarioIds)
+    ? [...new Set(rawExperience.phase4ScenarioIds.filter(
+        (id): id is string => typeof id === "string" && scenarioIds.has(id),
+      ))]
+    : (scenarioIds.has("negotiator") ? ["negotiator"] : []);
 
   return {
     scenarios,
     roleImages,
     scenarioImages,
+    experience: { theme, phase4ScenarioIds },
     ...(hiddenRoleBackgroundImage ? { hiddenRoleBackgroundImage } : {}),
     ...(siteBannerImage ? { siteBannerImage } : {}),
     ...(siteBackgroundImage ? { siteBackgroundImage } : {}),

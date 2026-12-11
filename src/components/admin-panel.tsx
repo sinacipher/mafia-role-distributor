@@ -4,12 +4,12 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft, Check, ChevronDown, ChevronUp, CirclePlus, ClipboardList, ImagePlus, LayoutDashboard,
-  LogOut, RefreshCw, Save, Shield, Swords, Trash2, UploadCloud, Users, X,
+  LogOut, RefreshCw, Save, Shield, Sparkles, Swords, Trash2, UploadCloud, Users, X,
 } from "lucide-react";
-import { getRoleImageKey, SCENARIOS, type AppContentConfig, type RoleDefinition, type ScenarioConfig } from "@/lib/scenarios";
+import { getRoleImageKey, SCENARIOS, type AppContentConfig, type GameExperienceConfig, type RoleDefinition, type ScenarioConfig } from "@/lib/scenarios";
 import type { DistributionHistoryRecord } from "@/lib/distribution-history-types";
 
-type Tab = "overview" | "scenarios" | "images" | "branding" | "history";
+type Tab = "overview" | "scenarios" | "images" | "branding" | "experience" | "history";
 
 type BrandingImageKey = "hiddenRoleBackgroundImage" | "siteBannerImage" | "siteBackgroundImage";
 
@@ -36,7 +36,12 @@ function replaceDeckCount(deck: string[], roleId: string, count: number): string
 }
 
 function initialConfig(): AppContentConfig {
-  return { scenarios: SCENARIOS, roleImages: {}, scenarioImages: {} };
+  return {
+    scenarios: SCENARIOS,
+    roleImages: {},
+    scenarioImages: {},
+    experience: { theme: "obsidian", phase4ScenarioIds: ["negotiator"] },
+  };
 }
 
 function formatHistoryDate(value: string): string {
@@ -245,6 +250,17 @@ export default function AdminPanel() {
       [scenarios[from], scenarios[to]] = [scenarios[to]!, scenarios[from]!];
       return { ...current, scenarios };
     });
+  }
+
+  function updateExperience(patch: Partial<GameExperienceConfig>) {
+    setConfig((current) => ({
+      ...current,
+      experience: {
+        theme: current.experience?.theme ?? "obsidian",
+        phase4ScenarioIds: current.experience?.phase4ScenarioIds ?? ["negotiator"],
+        ...patch,
+      },
+    }));
   }
 
   async function saveConfig() {
@@ -492,6 +508,7 @@ export default function AdminPanel() {
           <button className={tab === "scenarios" ? "active" : ""} onClick={() => setTab("scenarios")}><Swords size={18} />سناریوها و نقش‌ها</button>
           <button className={tab === "images" ? "active" : ""} onClick={() => setTab("images")}><ImagePlus size={18} />کتابخانه تصاویر</button>
           <button className={tab === "branding" ? "active" : ""} onClick={() => setTab("branding")}><UploadCloud size={18} />برند و ظاهر</button>
+          <button className={tab === "experience" ? "active" : ""} onClick={() => setTab("experience")}><Sparkles size={18} />تجربه بازی</button>
           <button className={tab === "history" ? "active" : ""} onClick={() => setTab("history")}><ClipboardList size={18} />تاریخچه پخش نقش‌ها</button>
         </nav>
         <div className="admin-sidebar-foot">
@@ -504,7 +521,7 @@ export default function AdminPanel() {
         <header className="admin-header">
           <div>
             <p className="admin-kicker">RUBAZI CLUB / ADMIN</p>
-            <h1>{tab === "overview" ? "مرکز کنترل" : tab === "scenarios" ? "مدیریت سناریوها" : tab === "images" ? "کتابخانه تصاویر نقش‌ها" : tab === "history" ? "تاریخچه پخش نقش‌ها" : "برند و ظاهر سایت"}</h1>
+            <h1>{tab === "overview" ? "مرکز کنترل" : tab === "scenarios" ? "مدیریت سناریوها" : tab === "images" ? "کتابخانه تصاویر نقش‌ها" : tab === "history" ? "تاریخچه پخش نقش‌ها" : tab === "experience" ? "تجربه بازی و افکت‌ها" : "برند و ظاهر سایت"}</h1>
           </div>
           <div className="admin-header-actions">
             <a className="admin-quiet-button" href="/">مشاهده سایت <ArrowLeft size={15} /></a>
@@ -640,6 +657,68 @@ export default function AdminPanel() {
                   ) : <div className="admin-empty">نقشی برای مدیریت تصویر وجود ندارد.</div>}
                 </div>
               </div>
+            </motion.section>
+          )}
+
+          {tab === "experience" && (
+            <motion.section key="experience" className="admin-content" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+              <div className="admin-toolbar">
+                <p>پوسته رنگی سایت و افکت‌های سینمایی فاز چهار را برای هر سناریو تنظیم کنید. تغییرات پس از ذخیره اعمال می‌شوند.</p>
+                <span className="admin-image-counter">PHASE 4 · GAME EXPERIENCE</span>
+              </div>
+              <div className="admin-experience-grid">
+                <section className="admin-experience-card">
+                  <span className="admin-kicker">VISUAL THEME</span>
+                  <h2>پوسته بصری بازی</h2>
+                  <p>یک تم تیره و لوکس برای همه سناریوها انتخاب کنید.</p>
+                  <div className="admin-theme-options">
+                    <label className={`admin-theme-choice ${(config.experience?.theme ?? "obsidian") === "obsidian" ? "selected" : ""}`}>
+                      <input type="radio" name="game-theme" value="obsidian" checked={(config.experience?.theme ?? "obsidian") === "obsidian"} onChange={() => updateExperience({ theme: "obsidian" })} />
+                      <span className="admin-theme-swatch obsidian" />
+                      <span><strong>Obsidian</strong><small>مشکی زغالی · مسی گرم</small></span>
+                    </label>
+                    <label className={`admin-theme-choice ${config.experience?.theme === "midnight" ? "selected" : ""}`}>
+                      <input type="radio" name="game-theme" value="midnight" checked={config.experience?.theme === "midnight"} onChange={() => updateExperience({ theme: "midnight" })} />
+                      <span className="admin-theme-swatch midnight" />
+                      <span><strong>Midnight</strong><small>سرمه‌ای عمیق · آبی یخی</small></span>
+                    </label>
+                    <label className={`admin-theme-choice ${config.experience?.theme === "garnet" ? "selected" : ""}`}>
+                      <input type="radio" name="game-theme" value="garnet" checked={config.experience?.theme === "garnet"} onChange={() => updateExperience({ theme: "garnet" })} />
+                      <span className="admin-theme-swatch garnet" />
+                      <span><strong>Garnet</strong><small>زرشکی تیره · رزگلد</small></span>
+                    </label>
+                  </div>
+                </section>
+
+                <section className="admin-experience-card">
+                  <span className="admin-kicker">SCENARIO MOTION</span>
+                  <h2>افکت‌های سینمایی فاز چهار</h2>
+                  <p>عمق کارت، نورپردازی و بازخورد حرکتی را مستقل از هر سناریو فعال کنید.</p>
+                  <div className="admin-motion-list">
+                    {config.scenarios.filter((scenario) => scenario.id !== "target").map((scenario) => {
+                      const enabled = (config.experience?.phase4ScenarioIds ?? ["negotiator"]).includes(scenario.id);
+                      return (
+                        <label className="admin-motion-row" key={scenario.id}>
+                          <input
+                            type="checkbox"
+                            checked={enabled}
+                            onChange={(event) => {
+                              const current = config.experience?.phase4ScenarioIds ?? ["negotiator"];
+                              const next = event.target.checked
+                                ? [...new Set([...current, scenario.id])]
+                                : current.filter((id) => id !== scenario.id);
+                              updateExperience({ phase4ScenarioIds: next });
+                            }}
+                          />
+                          <span><strong>{scenario.nameFa}</strong><small>{scenario.deck.length} کارت · {scenario.nameEn}</small></span>
+                          <i className={enabled ? "enabled" : ""}>{enabled ? "فعال" : "خاموش"}</i>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </section>
+              </div>
+              <p className="admin-experience-note">پیش‌فرض فقط برای مذاکره‌کننده روشن است؛ سایر سناریوها تا زمان فعال‌سازی دستی بدون افکت‌های فاز چهار باقی می‌مانند.</p>
             </motion.section>
           )}
 
