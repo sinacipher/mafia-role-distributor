@@ -214,6 +214,10 @@ test("scenario decks preserve each scenario's specified team totals", () => {
       assert.equal(mafia, 3);
       assert.equal(citizens, 8);
       assert.equal(independent, 1);
+    } else if (scenario.id === "hannibal") {
+      assert.equal(mafia, 2);
+      assert.equal(citizens, 7);
+      assert.equal(independent, 1);
     } else {
       assert.equal(mafia, 3, `${scenario.nameFa} Mafia count`);
       assert.equal(citizens, 7, `${scenario.nameFa} Citizen count`);
