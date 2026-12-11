@@ -746,7 +746,7 @@ export default function ScenarioGame({
             };
           })
         : distributionMode === "player-choice"
-          ? [...pickedCardIndexes, ...(activeCardIndex === null ? [] : [activeCardIndex])]
+          ? [...new Set([...pickedCardIndexes, ...(activeCardIndex === null ? [] : [activeCardIndex])])]
               .map((cardIndex, index) => {
                 const assignmentIndex = cardOrder[cardIndex];
                 const assignment = assignmentIndex === undefined ? undefined : assignments[assignmentIndex];
@@ -850,7 +850,8 @@ export default function ScenarioGame({
           await saveCompletedDeal(activePickerIndex + 1);
           setScreen("choose-scenario");
         } catch {
-          // Keep the reveal screen open so the history save can be retried.
+          setRoleVisible(true);
+          // Keep the selected role visible so the history save can be retried.
         }
         return;
       }
@@ -859,7 +860,8 @@ export default function ScenarioGame({
           await saveCompletedDeal();
           setScreen("done");
         } catch {
-          // Keep the final reveal screen open so the save can be retried.
+          setRoleVisible(true);
+          // Keep the selected role visible so the history save can be retried.
         }
         return;
       }
@@ -879,7 +881,8 @@ export default function ScenarioGame({
         await saveCompletedDeal(targetPlayerNumber);
         setScreen("choose-scenario");
       } catch {
-        // Keep the reveal screen open so the history save can be retried.
+        setRoleVisible(true);
+        // Keep the selected role visible so the history save can be retried.
       }
       return;
     }
@@ -888,7 +891,8 @@ export default function ScenarioGame({
         await saveCompletedDeal();
         setScreen("done");
       } catch {
-        // Keep the final reveal screen open so the save can be retried.
+        setRoleVisible(true);
+        // Keep the final role visible so the history save can be retried.
       }
       return;
     }
