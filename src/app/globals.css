@@ -5695,3 +5695,51 @@ body:has(.app-shell[data-game-theme="garnet"]) {
   .admin-experience-grid { grid-template-columns: minmax(0, 1fr); }
   .admin-experience-card { padding: 17px; }
 }
+
+
+/* PHASE 5 — accessibility and interaction quality. */
+.skip-to-content {
+  position: fixed;
+  z-index: 10000;
+  top: 10px;
+  left: 10px;
+  padding: 12px 16px;
+  border: 2px solid var(--gold-light);
+  border-radius: 12px;
+  color: #fff;
+  background: #111318;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform .18s ease;
+}
+.skip-to-content:focus { transform: translateY(0); }
+#game-main:focus { outline: none; }
+.app-shell :is(button, a, input, select, textarea, [role="button"]):focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 2px rgba(8,8,8,.85), 0 0 18px color-mix(in srgb, var(--gold-light) 24%, transparent);
+}
+.app-shell .progress-track[role="progressbar"] { position: relative; isolation: isolate; }
+.app-shell .progress-track[role="progressbar"] .progress-fill { pointer-events: none; }
+@media (prefers-contrast: more) {
+  :root { --border: rgba(255,255,255,.34); --muted: #d0d0d0; }
+  .app-shell :is(button, a, input, select, textarea, [role="button"]):focus-visible {
+    outline: 3px solid #fff !important;
+    outline-offset: 4px !important;
+    box-shadow: 0 0 0 2px #000 !important;
+  }
+  .app-shell .progress-track { border: 1px solid rgba(255,255,255,.7); }
+  .admin-experience-card, .admin-theme-choice, .admin-motion-row { border-color: rgba(255,255,255,.35); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
