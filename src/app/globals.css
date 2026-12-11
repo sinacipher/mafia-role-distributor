@@ -4595,6 +4595,18 @@ body {
   overflow: hidden !important;
   padding-bottom: 0;
 }
+.admin-history-overview {
+  max-height: min(68dvh, 760px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(235,145,95,.42) transparent;
+  padding: 2px 5px 8px 2px;
+}
+.admin-history-overview::-webkit-scrollbar { width: 6px; }
+.admin-history-overview::-webkit-scrollbar-thumb { border-radius: 8px; background: rgba(235,145,95,.42); }
 .admin-history-toolbar {
   margin-bottom: 12px;
   align-items: center;
@@ -4736,7 +4748,7 @@ body {
     padding: 7px 9px;
     font-size: 9px;
   }
-  .admin-history-overview { gap: 7px; }
+  .admin-history-overview { max-height: min(68dvh, 680px); gap: 7px; overflow-y: auto; }
   .admin-history-overview-card { padding: 8px; border-radius: 12px; }
   .admin-history-overview-head { gap: 7px; margin-bottom: 6px; }
   .admin-history-overview-head .admin-history-mark { width: 28px; height: 28px; flex-basis: 28px; }
@@ -5745,7 +5757,7 @@ body:has(.app-shell[data-game-theme="garnet"]) {
 }
 
 
-/* Negotiator: align player-picked role reveal with the sequential reveal layout. */
+/* Shared reveal composition for every scenario. */
 .app-shell .selected-role-detail-page .selected-role-scenario-title {
   margin: 18px 0 12px;
   color: var(--text);
@@ -5763,8 +5775,8 @@ body:has(.app-shell[data-game-theme="garnet"]) {
 }
 
 
-/* Negotiator reveal composition: progress, scenario title, role image, bottom action. */
-.app-shell .negotiator-role-reveal-layout {
+/* Shared reveal composition: progress, scenario title, role image, bottom action. */
+.app-shell .shared-role-reveal-layout {
   box-sizing: border-box;
   min-height: calc(100dvh - 190px);
   display: flex;
@@ -5772,7 +5784,7 @@ body:has(.app-shell[data-game-theme="garnet"]) {
   align-items: stretch;
   justify-content: flex-start;
 }
-.app-shell .negotiator-role-reveal-layout .selected-role-scenario-title {
+.app-shell .shared-role-reveal-layout .selected-role-scenario-title {
   width: 100%;
   margin: clamp(18px, 2.8dvh, 28px) 0 0;
   color: var(--text);
@@ -5783,27 +5795,27 @@ body:has(.app-shell[data-game-theme="garnet"]) {
   letter-spacing: 0;
   text-shadow: 0 2px 18px rgba(255,255,255,.12);
 }
-.app-shell .negotiator-role-reveal-layout .selected-role-scenario-title-bottom {
+.app-shell .shared-role-reveal-layout .selected-role-scenario-title-bottom {
   margin: 18px 0 18px;
 }
-.app-shell .negotiator-role-reveal-layout:not(.selected-role-detail-page) .sequential-card-stage {
+.app-shell .shared-role-reveal-layout:not(.selected-role-detail-page) .sequential-card-stage {
   margin: clamp(18px, 2.8dvh, 28px) auto 0;
   align-self: center;
   flex: 0 0 auto;
 }
-.app-shell .negotiator-role-reveal-layout:not(.selected-role-detail-page) > .reveal-action {
+.app-shell .shared-role-reveal-layout:not(.selected-role-detail-page) > .reveal-action {
   width: 100%;
   min-height: 54px;
   margin: auto 0 0;
   flex: 0 0 auto;
 }
-.app-shell .selected-role-detail-page.negotiator-role-reveal-layout {
+.app-shell .selected-role-detail-page.shared-role-reveal-layout {
   min-height: calc(100dvh - 190px);
   padding: 0 0 16px;
   align-items: stretch;
   justify-content: flex-start;
 }
-.app-shell .selected-role-detail-page.negotiator-role-reveal-layout .pick-role-reveal {
+.app-shell .selected-role-detail-page.shared-role-reveal-layout .pick-role-reveal {
   width: 100%;
   max-width: 420px;
   min-height: 0;
@@ -5814,89 +5826,89 @@ body:has(.app-shell[data-game-theme="garnet"]) {
   align-items: center;
   justify-content: flex-start;
 }
-.app-shell .selected-role-detail-page.negotiator-role-reveal-layout .pick-role-reveal-stage {
+.app-shell .selected-role-detail-page.shared-role-reveal-layout .pick-role-reveal-stage {
   margin: clamp(18px, 2.8dvh, 28px) auto 54px;
   flex: 0 0 auto;
 }
-.app-shell .selected-role-detail-page.negotiator-role-reveal-layout .pick-role-reveal .reveal-action {
+.app-shell .selected-role-detail-page.shared-role-reveal-layout .pick-role-reveal .reveal-action {
   width: 100%;
   min-height: 54px;
   margin: auto 0 0;
   flex: 0 0 auto;
 }
 @media (max-width: 600px) {
-  .app-shell .negotiator-role-reveal-layout {
+  .app-shell .shared-role-reveal-layout {
     min-height: calc(100dvh - 190px);
   }
-  .app-shell .negotiator-role-reveal-layout .selected-role-scenario-title {
+  .app-shell .shared-role-reveal-layout .selected-role-scenario-title {
     margin-top: 16px;
     font-size: clamp(25px, 7vw, 29px);
     font-weight: 950;
   }
-  .app-shell .negotiator-role-reveal-layout .selected-role-scenario-title-bottom {
+  .app-shell .shared-role-reveal-layout .selected-role-scenario-title-bottom {
     margin: 16px 0 18px;
   }
-  .app-shell .negotiator-role-reveal-layout:not(.selected-role-detail-page) .sequential-card-stage {
+  .app-shell .shared-role-reveal-layout:not(.selected-role-detail-page) .sequential-card-stage {
     margin-top: 18px;
     margin-bottom: 0;
     width: min(350px, 43dvh, calc(100vw - 42px));
     height: min(350px, 43dvh, calc(100vw - 42px));
   }
-  .app-shell .selected-role-detail-page.negotiator-role-reveal-layout .pick-role-reveal-stage {
+  .app-shell .selected-role-detail-page.shared-role-reveal-layout .pick-role-reveal-stage {
     margin-top: 18px;
     margin-bottom: 54px;
   }
-  .app-shell .selected-role-detail-page.negotiator-role-reveal-layout .pick-role-reveal .reveal-action {
+  .app-shell .selected-role-detail-page.shared-role-reveal-layout .pick-role-reveal .reveal-action {
     min-height: 54px;
     font-size: 13px;
   }
 }
 @media (max-height: 680px) and (max-width: 600px) {
-  .app-shell .negotiator-role-reveal-layout {
+  .app-shell .shared-role-reveal-layout {
     min-height: auto;
   }
-  .app-shell .negotiator-role-reveal-layout:not(.selected-role-detail-page) .sequential-card-stage {
+  .app-shell .shared-role-reveal-layout:not(.selected-role-detail-page) .sequential-card-stage {
     width: min(300px, 34dvh, calc(100vw - 42px));
     height: min(300px, 34dvh, calc(100vw - 42px));
   }
 }
 
 
-/* Explicit grid rows keep the Negotiator sequential title above its role image. */
-.app-shell .reveal-section.negotiator-role-reveal-layout:not(.pick-deck-section) {
+/* Explicit grid rows keep the scenario title above its role image. */
+.app-shell .reveal-section.shared-role-reveal-layout:not(.pick-deck-section) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   gap: clamp(7px, 1.1dvh, 12px);
 }
-.app-shell .reveal-section.negotiator-role-reveal-layout:not(.pick-deck-section) > .selected-role-scenario-title {
+.app-shell .reveal-section.shared-role-reveal-layout:not(.pick-deck-section) > .selected-role-scenario-title {
   grid-row: 3;
   align-self: end;
   margin: clamp(16px, 2.4dvh, 24px) 0 0;
 }
-.app-shell .reveal-section.negotiator-role-reveal-layout:not(.pick-deck-section) .sequential-card-stage {
+.app-shell .reveal-section.shared-role-reveal-layout:not(.pick-deck-section) .sequential-card-stage {
   grid-row: 4;
   align-self: center;
   margin: 0 auto;
 }
-.app-shell .reveal-section.negotiator-role-reveal-layout:not(.pick-deck-section) > .reveal-action {
+.app-shell .reveal-section.shared-role-reveal-layout:not(.pick-deck-section) > .reveal-action {
   grid-row: 5;
   align-self: end;
   margin: 0;
 }
 @media (max-width: 600px) {
-  .app-shell .reveal-section.negotiator-role-reveal-layout:not(.pick-deck-section) {
+  .app-shell .reveal-section.shared-role-reveal-layout:not(.pick-deck-section) {
     grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   }
-  .app-shell .reveal-section.negotiator-role-reveal-layout:not(.pick-deck-section) > .selected-role-scenario-title {
+  .app-shell .reveal-section.shared-role-reveal-layout:not(.pick-deck-section) > .selected-role-scenario-title {
     grid-row: 3;
     margin: 16px 0 0;
   }
-  .app-shell .reveal-section.negotiator-role-reveal-layout:not(.pick-deck-section) .sequential-card-stage {
+  .app-shell .reveal-section.shared-role-reveal-layout:not(.pick-deck-section) .sequential-card-stage {
     grid-row: 4;
     margin: 0 auto;
   }
-  .app-shell .reveal-section.negotiator-role-reveal-layout:not(.pick-deck-section) > .reveal-action {
+  .app-shell .reveal-section.shared-role-reveal-layout:not(.pick-deck-section) > .reveal-action {
     grid-row: 5;
     margin: 0;
   }
