@@ -1109,6 +1109,9 @@ export default function ScenarioGame({
                   )}
                 </button>
               </div>
+              {scenario.id === "negotiator" && roleVisible && (
+                <h2 className="selected-role-scenario-title selected-role-scenario-title-bottom">{scenario.nameFa}</h2>
+              )}
               {!roleVisible ? (
                 <button className="primary-button full-button reveal-action" onClick={revealCurrentRole}>نمایش نقش <Eye size={16} /></button>
               ) : (
