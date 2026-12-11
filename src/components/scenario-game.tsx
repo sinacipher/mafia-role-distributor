@@ -455,7 +455,7 @@ export default function ScenarioGame({
   }
 
   return (
-      <div className={`app-shell ${screen === "reveal" && roleVisible && currentAssignment ? currentAssignment.role.team === "mafia" ? "role-reveal-active role-reveal-mafia" : "role-reveal-active role-reveal-citizen" : ""}`}>
+      <div className={`app-shell ${screen === "reveal" && roleVisible && currentAssignment ? currentAssignment.role.team === "independent" ? "role-reveal-active role-reveal-neutral" : currentAssignment.role.team === "mafia" ? "role-reveal-active role-reveal-mafia" : "role-reveal-active role-reveal-citizen" : ""}`}>
       <header className={`topbar topbar-with-back ${screen === "reveal" || screen === "done" ? "topbar-with-shuffle" : ""}`}>
         <button className="brand" onClick={returnHome} aria-label="بازگشت به RB Rubazi club">
           <Image
@@ -673,7 +673,7 @@ export default function ScenarioGame({
                 </div>
               </section>
             ) : (
-              <section key="player-choice" className="reveal-section pick-deck-section">
+              <section key="player-choice" className={`reveal-section pick-deck-section ${scenario.id === "bazpors" ? "bazpors-pick-deck" : ""}`}>
                 <div className="progress-header">
                   <span>انتخاب کارت توسط بازیکنان</span>
                   <strong dir="ltr">{completedCount} / {totalToReveal}</strong>
