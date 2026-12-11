@@ -132,8 +132,6 @@ export default function ScenarioGame({
   const [shuffleConfirmOpen, setShuffleConfirmOpen] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [error, setError] = useState("");
-  const [historySaveState, setHistorySaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
-  const [historySaveError, setHistorySaveError] = useState("");
   const historyDealIdRef = useRef<string | null>(null);
 
   const targetOptions = scenarios.filter((item) =>
@@ -281,8 +279,6 @@ export default function ScenarioGame({
       setRoleVisible(false);
       setScreen("reveal");
       historyDealIdRef.current = parsed.dealId;
-      setHistorySaveState("idle");
-      setHistorySaveError("");
     } catch {
       try {
         window.sessionStorage.removeItem(NEGOTIATOR_GAME_KEY);
@@ -330,6 +326,52 @@ export default function ScenarioGame({
       setSoundEnabled(false);
     }
   }, [isNegotiator]);
+
+  /* Phase 5: custom dialogs stay keyboard-contained and close with Escape. */
+  useEffect(() => {
+    if (!shuffleConfirmOpen && !summaryOpen) return;
+
+    const dialog = document.querySelector<HTMLElement>(".shuffle-confirm-backdrop [role='dialog']");
+    if (!dialog) return;
+
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusableSelector = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const focusable = () => Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector));
+    (focusable()[0] ?? dialog).focus();
+
+    function handleDialogKeydown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setShuffleConfirmOpen(false);
+        setSummaryOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const controls = focusable();
+      if (controls.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = controls[0]!;
+      const last = controls[controls.length - 1]!;
+      if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleDialogKeydown);
+    return () => {
+      document.removeEventListener("keydown", handleDialogKeydown);
+      previousFocus?.focus();
+    };
+  }, [shuffleConfirmOpen, summaryOpen]);
 
   const currentPlayerIndex = distributionMode === "player-choice"
     ? activePickerIndex ?? undefined
@@ -466,8 +508,6 @@ export default function ScenarioGame({
         JSON.stringify(nextAssignments.map((assignment) => assignment.role.id)),
       );
       historyDealIdRef.current = window.crypto.randomUUID();
-      setHistorySaveState("idle");
-      setHistorySaveError("");
       setAssignments(nextAssignments);
       setRevealOrder(secureShuffle(Array.from({ length: nextAssignments.length }, (_, index) => index)));
       setCardOrder(secureShuffle(Array.from({ length: nextAssignments.length }, (_, index) => index)));
@@ -488,51 +528,61 @@ export default function ScenarioGame({
 
   async function saveCompletedDeal() {
     if (!assignments || !historyDealIdRef.current) return;
-    setHistorySaveState("saving");
-    setHistorySaveError("");
-
-    const historyAssignments = distributionMode === "player-choice"
-      ? [...pickedCardIndexes, ...(activeCardIndex === null ? [] : [activeCardIndex])]
-          .map((cardIndex, index) => {
-            const assignmentIndex = cardOrder[cardIndex];
-            const assignment = assignmentIndex === undefined ? undefined : assignments[assignmentIndex];
-            if (!assignment) throw new Error("اطلاعات یکی از کارت‌های انتخاب‌شده پیدا نشد.");
-            return {
-              playerNumber: index + 1,
-              playerName: `بازیکن ${index + 1}`,
-              roleId: assignment.role.id,
-            };
-          })
-      : assignments.map((assignment, index) => {
-          const playerNumber = Number(assignment.playerId.split("-").pop()) || index + 1;
-          return {
-            playerNumber,
-            playerName: assignment.playerName === "بازیکن"
-              ? `بازیکن ${playerNumber}`
-              : assignment.playerName,
-            roleId: assignment.role.id,
-          };
-        });
-
-    const payload = {
-      id: historyDealIdRef.current,
-      scenarioId: scenario.id,
-      distributionMode,
-      assignments: historyAssignments,
-    };
 
     try {
-      const response = await fetch("/api/distribution-history", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const result = await response.json().catch(() => ({})) as { error?: string };
-      if (!response.ok) throw new Error(result.error || "ذخیره سابقه بازی انجام نشد.");
-      setHistorySaveState("saved");
-    } catch (caught) {
-      setHistorySaveError(caught instanceof Error ? caught.message : "ذخیره سابقه بازی انجام نشد.");
-      setHistorySaveState("error");
+      const historyAssignments = distributionMode === "player-choice"
+        ? [...pickedCardIndexes, ...(activeCardIndex === null ? [] : [activeCardIndex])]
+            .map((cardIndex, index) => {
+              const assignmentIndex = cardOrder[cardIndex];
+              const assignment = assignmentIndex === undefined ? undefined : assignments[assignmentIndex];
+              if (!assignment) return null;
+              return {
+                playerNumber: index + 1,
+                playerName: `بازیکن ${index + 1}`,
+                roleId: assignment.role.id,
+              };
+            })
+            .filter((item): item is { playerNumber: number; playerName: string; roleId: string } => item !== null)
+        : assignments.map((assignment, index) => {
+            const playerNumber = Number(assignment.playerId.split("-").pop()) || index + 1;
+            return {
+              playerNumber,
+              playerName: assignment.playerName === "بازیکن"
+                ? `بازیکن ${playerNumber}`
+                : assignment.playerName,
+              roleId: assignment.role.id,
+            };
+          });
+
+      if (historyAssignments.length !== assignments.length) return;
+
+      const payload = {
+        id: historyDealIdRef.current,
+        scenarioId: scenario.id,
+        distributionMode,
+        assignments: historyAssignments,
+      };
+      const body = JSON.stringify(payload);
+
+      // The deterministic deal ID makes a retry safe: the archive entry is overwritten, not duplicated.
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          const response = await fetch("/api/distribution-history", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body,
+          });
+          if (response.ok) return;
+          if (response.status < 500 && response.status !== 429) return;
+        } catch {
+          if (attempt === 1) return;
+        }
+        if (attempt === 0) {
+          await new Promise((resolve) => window.setTimeout(resolve, 650));
+        }
+      }
+    } catch {
+      // History is written quietly; saving it must never interrupt the role-distribution flow.
     }
   }
 
@@ -615,8 +665,6 @@ export default function ScenarioGame({
     }
     setAssignments(null);
     historyDealIdRef.current = null;
-    setHistorySaveState("idle");
-    setHistorySaveError("");
     setCurrentIndex(0);
     setCardOrder([]);
     setPickedCardIndexes([]);
@@ -671,6 +719,7 @@ export default function ScenarioGame({
 
   return (
       <div className={`app-shell ${scenario.id === "negotiator" ? "negotiator-phase1 negotiator-phase2 negotiator-phase3" : ""} ${phase4Active ? "phase4-active" : ""} ${screen === "reveal" && roleVisible && currentAssignment ? currentAssignment.role.team === "independent" ? "role-reveal-active role-reveal-neutral" : currentAssignment.role.team === "mafia" ? "role-reveal-active role-reveal-mafia" : "role-reveal-active role-reveal-citizen" : ""}`} data-game-theme={gameTheme}>
+      <a className="skip-to-content" href="#game-main">رفتن به محتوای بازی</a>
       <header className={`topbar topbar-with-back ${screen === "reveal" || screen === "done" ? "topbar-with-shuffle" : ""}`}>
         <button className="brand" onClick={returnHome} aria-label="بازگشت به RB Rubazi club">
           <Image
@@ -722,7 +771,7 @@ export default function ScenarioGame({
         <button className="text-button" onClick={returnHome}>بازگشت</button>
       </header>
 
-      <main className="game-main">
+      <main id="game-main" className="game-main" tabIndex={-1}>
         <div className="game-screen-transition">
           {screen === "start" && (
             <section key="start" className="game-start-panel scenario-setup-panel">
@@ -791,8 +840,21 @@ export default function ScenarioGame({
 
           {screen === "reveal" && distributionMode === "sequential" && currentAssignment && currentPlayerIndex !== undefined && (
             <section key="sequential-reveal" className="reveal-section">
-              <div className="progress-header"><span>پخش نقش‌ها</span><strong dir="ltr" key={scenario.id === "negotiator" ? completedCount : "stable"}>{completedCount} / {totalToReveal}</strong></div>
-              <div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div>
+              <div className="progress-header">
+                <span>پخش نقش‌ها</span>
+                <strong dir="ltr" aria-live="polite" aria-atomic="true" key={scenario.id === "negotiator" ? completedCount : "stable"}>{completedCount} / {totalToReveal}</strong>
+              </div>
+              <div
+                className="progress-track"
+                role="progressbar"
+                aria-label="پیشرفت پخش نقش‌ها"
+                aria-valuemin={0}
+                aria-valuemax={totalToReveal}
+                aria-valuenow={completedCount}
+                aria-valuetext={`${completedCount} از ${totalToReveal} نقش`}
+              >
+                <div className="progress-fill" style={{ width: `${progress}%` }} />
+              </div>
               <div className="sequential-card-stage">
                 <button
                   type="button"
@@ -904,9 +966,17 @@ export default function ScenarioGame({
               <section key="player-choice" className={`reveal-section pick-deck-section ${scenario.id === "bazpors" ? "bazpors-pick-deck" : ""}`}>
                 <div className="progress-header">
                   <span>انتخاب کارت توسط بازیکنان</span>
-                  <strong dir="ltr" key={scenario.id === "negotiator" ? completedCount : "stable"}>{completedCount} / {totalToReveal}</strong>
+                  <strong dir="ltr" aria-live="polite" aria-atomic="true" key={scenario.id === "negotiator" ? completedCount : "stable"}>{completedCount} / {totalToReveal}</strong>
                 </div>
-                <div className="progress-track">
+                <div
+                  className="progress-track"
+                  role="progressbar"
+                  aria-label="پیشرفت انتخاب کارت‌ها"
+                  aria-valuemin={0}
+                  aria-valuemax={totalToReveal}
+                  aria-valuenow={completedCount}
+                  aria-valuetext={`${completedCount} از ${totalToReveal} کارت انتخاب شد`}
+                >
                   <div className="progress-fill" style={{ width: progress + "%" }} />
                 </div>
                 <p className="pick-deck-hint">
@@ -970,18 +1040,6 @@ export default function ScenarioGame({
             <section key="done" className="flow-panel done-panel">
               <span className="done-mark"><Shield size={24} /></span>
               <h1>پخش نقش‌ها تمام شد</h1>
-              {(historySaveState === "saving" || historySaveState === "error") && (
-                <p className={`distribution-history-status ${historySaveState}`} aria-live="polite">
-                  {historySaveState === "saving"
-                    ? "در حال ذخیره سابقه این بازی…"
-                    : historySaveError || "ذخیره سابقه بازی انجام نشد."}
-                </p>
-              )}
-              {historySaveState === "error" && (
-                <button className="secondary-button full-button" onClick={() => void saveCompletedDeal()}>
-                  تلاش دوباره برای ذخیره سابقه
-                </button>
-              )}
               <button className="primary-button full-button" onClick={returnHome}>بازگشت به سناریوها <ArrowRight size={16} /></button>
               <button className="secondary-button full-button" onClick={restart}>{handoff ? "شروع دوباره تارگت" : "پخش دوباره"}</button>
             </section>
@@ -992,10 +1050,10 @@ export default function ScenarioGame({
       <>
         {shuffleConfirmOpen && (
           <div className="shuffle-confirm-backdrop">
-            <section className="shuffle-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="shuffle-confirm-title">
+            <section className="shuffle-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="shuffle-confirm-title" aria-describedby="shuffle-confirm-description" tabIndex={-1}>
               <p className="eyebrow">NEW DEAL</p>
               <h2 id="shuffle-confirm-title">بُر زدن دوباره؟</h2>
-              <p>تمام نقش‌های این دست از ابتدا با ترکیب تازه پخش می‌شوند. نقش‌هایی که قبلاً دیده شده‌اند نیز تغییر می‌کنند.</p>
+              <p id="shuffle-confirm-description">تمام نقش‌های این دست از ابتدا با ترکیب تازه پخش می‌شوند. نقش‌هایی که قبلاً دیده شده‌اند نیز تغییر می‌کنند.</p>
               <div className="shuffle-confirm-actions">
                 <button className="secondary-button" type="button" onClick={() => setShuffleConfirmOpen(false)}>
                   انصراف
@@ -1020,12 +1078,12 @@ export default function ScenarioGame({
       <>
         {summaryOpen && screen === "done" && assignments && (
           <div className="shuffle-confirm-backdrop role-summary-backdrop">
-            <section className="shuffle-confirm-dialog role-summary-dialog" role="dialog" aria-modal="true" aria-labelledby="role-summary-title">
+            <section className="shuffle-confirm-dialog role-summary-dialog" role="dialog" aria-modal="true" aria-labelledby="role-summary-title" aria-describedby="role-summary-description" tabIndex={-1}>
               <div className="role-summary-heading">
                 <div>
                   <p className="eyebrow">DEAL SUMMARY</p>
                   <h2 id="role-summary-title">ترتیب نمایش نقش‌ها</h2>
-                  <p>شماره هر بازیکن بر اساس نوبتی است که نقش او باز شده است.</p>
+                  <p id="role-summary-description">شماره هر بازیکن بر اساس نوبتی است که نقش او باز شده است.</p>
                 </div>
                 <button
                   type="button"
