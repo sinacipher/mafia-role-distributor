@@ -4925,3 +4925,87 @@ body:has(.app-shell.role-reveal-active.role-reveal-mafia)::before {
     animation: none !important;
   }
 }
+
+
+/* Independent roles (Dentist and Tarafdar) use a neutral white reveal identity. */
+.app-shell.role-reveal-active.role-reveal-neutral {
+  --reveal-accent: #f4f6fa;
+  --reveal-accent-soft: rgba(238, 243, 250, .22);
+  --reveal-accent-border: rgba(242, 246, 252, .7);
+}
+body:has(.app-shell.role-reveal-active.role-reveal-neutral)::before {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(232, 238, 247, .2), transparent 62%),
+    radial-gradient(ellipse at 12% 12%, rgba(192, 202, 216, .12), transparent 42%),
+    linear-gradient(145deg, #15191f 0%, #0b0d11 58%, #171a20 100%);
+}
+.app-shell.role-reveal-active.role-reveal-neutral .revealed-role-details > strong {
+  color: #f4f6fa !important;
+  text-shadow: 0 0 18px rgba(238,243,250,.2), 0 2px 12px rgba(0,0,0,.72);
+}
+.app-shell.role-reveal-active.role-reveal-neutral .revealed-role-details .team-pill {
+  color: #fff !important;
+  border-color: rgba(242,246,252,.7) !important;
+  background: rgba(238,243,250,.13) !important;
+  box-shadow: 0 0 22px rgba(238,243,250,.18), inset 0 0 14px rgba(255,255,255,.05);
+}
+.app-shell.role-reveal-active.role-reveal-neutral .reveal-role-image-frame {
+  border-color: rgba(242,246,252,.7) !important;
+  box-shadow:
+    0 0 0 1px rgba(238,243,250,.18),
+    0 0 34px rgba(238,243,250,.18),
+    0 24px 70px rgba(0,0,0,.42) !important;
+}
+.app-shell.role-reveal-active.role-reveal-neutral .reveal-action {
+  border-color: rgba(242,246,252,.5);
+}
+
+/* Bazpors-only mobile test: four wider columns, taller cards and a centered final row. */
+@media (max-width: 600px) {
+  .app-shell .bazpors-pick-deck {
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+  }
+  .app-shell .bazpors-pick-deck .pick-card-grid.pick-card-grid-mobile {
+    width: min(100%, 314px) !important;
+    max-width: 314px !important;
+    height: min(549px, 100%) !important;
+    max-height: 549px !important;
+    min-height: 0 !important;
+    flex: 1 1 0 !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-auto-rows: minmax(0, 1fr) !important;
+    align-content: stretch !important;
+    align-items: stretch !important;
+    justify-items: stretch !important;
+    gap: 2px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  .app-shell .bazpors-pick-deck .pick-role-card {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+  }
+  .app-shell .bazpors-pick-deck .pick-role-card:nth-child(9):nth-last-child(2) {
+    grid-column: 2 !important;
+  }
+  .app-shell .bazpors-pick-deck .pick-role-card:nth-child(10):last-child {
+    grid-column: 3 !important;
+  }
+  .app-shell .bazpors-pick-deck .pick-role-card:nth-child(13):last-child {
+    grid-column: 2 / span 2 !important;
+    width: 50% !important;
+    justify-self: center !important;
+  }
+  .app-shell .bazpors-pick-deck .pick-role-card > img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+  }
+}
