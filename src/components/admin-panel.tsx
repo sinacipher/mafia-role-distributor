@@ -40,7 +40,7 @@ function initialConfig(): AppContentConfig {
     scenarios: SCENARIOS,
     roleImages: {},
     scenarioImages: {},
-    experience: { theme: "obsidian", phase4ScenarioIds: ["negotiator"] },
+    experience: { theme: "obsidian", phase4ScenarioIds: SCENARIOS.map((scenario) => scenario.id) },
   };
 }
 
@@ -257,7 +257,7 @@ export default function AdminPanel() {
       ...current,
       experience: {
         theme: current.experience?.theme ?? "obsidian",
-        phase4ScenarioIds: current.experience?.phase4ScenarioIds ?? ["negotiator"],
+        phase4ScenarioIds: current.experience?.phase4ScenarioIds ?? current.scenarios.map((scenario) => scenario.id),
         ...patch,
       },
     }));
@@ -695,15 +695,15 @@ export default function AdminPanel() {
                   <h2>افکت‌های سینمایی فاز چهار</h2>
                   <p>عمق کارت، نورپردازی و بازخورد حرکتی را مستقل از هر سناریو فعال کنید.</p>
                   <div className="admin-motion-list">
-                    {config.scenarios.filter((scenario) => scenario.id !== "target").map((scenario) => {
-                      const enabled = (config.experience?.phase4ScenarioIds ?? ["negotiator"]).includes(scenario.id);
+                    {config.scenarios.map((scenario) => {
+                      const enabled = (config.experience?.phase4ScenarioIds ?? config.scenarios.map((item) => item.id)).includes(scenario.id);
                       return (
                         <label className="admin-motion-row" key={scenario.id}>
                           <input
                             type="checkbox"
                             checked={enabled}
                             onChange={(event) => {
-                              const current = config.experience?.phase4ScenarioIds ?? ["negotiator"];
+                              const current = config.experience?.phase4ScenarioIds ?? config.scenarios.map((item) => item.id);
                               const next = event.target.checked
                                 ? [...new Set([...current, scenario.id])]
                                 : current.filter((id) => id !== scenario.id);
@@ -718,7 +718,7 @@ export default function AdminPanel() {
                   </div>
                 </section>
               </div>
-              <p className="admin-experience-note">پیش‌فرض فقط برای مذاکره‌کننده روشن است؛ سایر سناریوها تا زمان فعال‌سازی دستی بدون افکت‌های فاز چهار باقی می‌مانند.</p>
+              <p className="admin-experience-note">افکت‌های سینمایی به‌صورت پیش‌فرض برای همه سناریوها، از جمله تارگت، فعال هستند و در همین بخش می‌توانید هر سناریو را مستقل تنظیم کنید.</p>
             </motion.section>
           )}
 
