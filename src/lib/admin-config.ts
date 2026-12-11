@@ -362,7 +362,7 @@ const ROLE_IMAGE_ALIASES: Record<string, string[]> = {
   "guide": ["راهنما"],
   "lawyer": ["وکیل"],
   "bodyguard": ["محافظ", "بادیگارد", "bodyguard", "protector"],
-  "protector": ["محافظ", "بادیگارد", "bodyguard"],
+  "protector": ["محافظ", "بادیگارد", "bodyguard", "protector"],
   "minelayer": ["مین گذار", "مین‌گذار"],
   "shadow-mafia": ["مافیای سایه", "مافیا سایه"],
   "avenger": ["انتقام جو", "انتقام‌جو"],
@@ -374,7 +374,6 @@ const ROLE_IMAGE_ALIASES: Record<string, string[]> = {
   "churchill": ["چرچیل"],
   "dexter": ["دکستر"],
   "dentist": ["دنتیست"],
-  "protector": ["محافظ"],
   "fan": ["طرفدار"],
 };
 
