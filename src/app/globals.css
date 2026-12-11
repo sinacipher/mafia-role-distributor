@@ -6112,3 +6112,40 @@ body:has(.app-shell[data-game-theme="garnet"]) {
     flex: 0 0 auto;
   }
 }
+
+
+/* History fix: never clip role rows inside the mobile archive. Let the page scroll naturally. */
+@media (max-width: 680px) {
+  .admin-main:has(.admin-history-page) {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+  }
+  .admin-history-page {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding-bottom: max(28px, env(safe-area-inset-bottom)) !important;
+  }
+  .admin-history-overview {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    contain: none !important;
+  }
+  .admin-history-overview-card {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .admin-history-details,
+  .admin-history-details-list {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .admin-history-detail-row {
+    min-height: 38px;
+  }
+}
