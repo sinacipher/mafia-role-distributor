@@ -5017,20 +5017,20 @@ body:has(.app-shell.role-reveal-active.role-reveal-neutral)::before {
 }
 
 
-/* Bazpors player-choice grid: centered, viewport-width layout (mobile only). */
+/* Shared mobile player-choice grid for every scenario. */
 @media (max-width: 600px) {
-  .app-shell .bazpors-pick-deck {
+  .app-shell .pick-deck-section:not(.selected-role-detail-page) {
     width: 100% !important;
     max-width: none !important;
     position: static !important;
     left: auto !important;
     transform: none !important;
     margin: 0 !important;
-    padding-inline: 0 !important;
+    padding-inline: 12px !important;
     overflow: visible !important;
   }
 
-  .app-shell .bazpors-pick-deck .pick-card-grid.pick-card-grid-mobile {
+  .app-shell .pick-deck-section:not(.selected-role-detail-page) .pick-card-grid.pick-card-grid-mobile {
     width: 100% !important;
     max-width: none !important;
     height: auto !important;
@@ -5050,7 +5050,7 @@ body:has(.app-shell.role-reveal-active.role-reveal-neutral)::before {
     overflow: visible !important;
   }
 
-  .app-shell .bazpors-pick-deck .pick-role-card {
+  .app-shell .pick-deck-section:not(.selected-role-detail-page) .pick-role-card {
     grid-column: span 4 !important;
     width: 100% !important;
     height: auto !important;
@@ -5062,16 +5062,16 @@ body:has(.app-shell.role-reveal-active.role-reveal-neutral)::before {
   }
 
   /* 10 cards: the tenth card sits alone in the exact center. */
-  .app-shell .bazpors-pick-deck .pick-card-grid:has(.pick-role-card:nth-child(10):last-child) .pick-role-card:nth-child(10) {
+  .app-shell .pick-deck-section:not(.selected-role-detail-page) .pick-card-grid:has(.pick-role-card:nth-child(10):last-child) .pick-role-card:nth-child(10) {
     grid-column: 5 / span 4 !important;
   }
 
   /* 13 cards: the final row has four equal-width cards. */
-  .app-shell .bazpors-pick-deck .pick-card-grid:has(.pick-role-card:nth-child(13):last-child) .pick-role-card:nth-child(n+10) {
+  .app-shell .pick-deck-section:not(.selected-role-detail-page) .pick-card-grid:has(.pick-role-card:nth-child(13):last-child) .pick-role-card:nth-child(n+10) {
     grid-column: span 3 !important;
   }
 
-  .app-shell .bazpors-pick-deck .pick-role-card > img {
+  .app-shell .pick-deck-section:not(.selected-role-detail-page) .pick-role-card > img {
     width: 100% !important;
     height: 100% !important;
     object-fit: cover !important;
