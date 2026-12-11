@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowRight, ClipboardList, Eye, EyeOff, LockKeyhole, Shield, Shuffle, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, ClipboardList, Eye, EyeOff, LockKeyhole, Shield, Shuffle, Volume2, VolumeX, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createAssignments, secureShuffle, type Assignment, type Player } from "@/lib/distribution";
@@ -12,6 +12,60 @@ type DistributionMode = "sequential" | "player-choice";
 
 const LAST_DEAL_PREFIX = "naghshyar.last-deal.v1.";
 const HOME_PRELOADED_ASSETS_KEY = "rb.preloaded-assets.v1";
+const NEGOTIATOR_GAME_KEY = "rb.negotiator-phase3-game.v1";
+const NEGOTIATOR_SOUND_KEY = "rb.negotiator-phase3-sound.v1";
+
+type NegotiatorSavedGame = {
+  version: 1;
+  scenarioId: "negotiator";
+  roleIds: string[];
+  distributionMode: DistributionMode;
+  revealOrder: number[];
+  currentIndex: number;
+  cardOrder: number[];
+  pickedCardIndexes: number[];
+  dealId: string;
+};
+
+function isIndexPermutation(value: unknown, length: number): value is number[] {
+  return Array.isArray(value) &&
+    value.length === length &&
+    value.every((item) => Number.isInteger(item) && item >= 0 && item < length) &&
+    new Set(value).size === length;
+}
+
+function isNegotiatorSavedGame(value: unknown, scenario: ScenarioConfig): value is NegotiatorSavedGame {
+  if (!value || typeof value !== "object") return false;
+  const saved = value as Partial<NegotiatorSavedGame>;
+  const count = scenario.deck.length;
+  if (
+    saved.version !== 1 ||
+    saved.scenarioId !== "negotiator" ||
+    !Array.isArray(saved.roleIds) ||
+    saved.roleIds.length !== count ||
+    !saved.roleIds.every((id) => typeof id === "string" && scenario.roles.some((role) => role.id === id)) ||
+    (saved.distributionMode !== "sequential" && saved.distributionMode !== "player-choice") ||
+    !isIndexPermutation(saved.revealOrder, count) ||
+    !Number.isInteger(saved.currentIndex) ||
+    (saved.currentIndex ?? -1) < 0 ||
+    (saved.currentIndex ?? count) >= count ||
+    !isIndexPermutation(saved.cardOrder, count) ||
+    !Array.isArray(saved.pickedCardIndexes) ||
+    !saved.pickedCardIndexes.every((index) => Number.isInteger(index) && index >= 0 && index < count) ||
+    new Set(saved.pickedCardIndexes).size !== saved.pickedCardIndexes.length ||
+    saved.pickedCardIndexes.length >= count ||
+    (saved.distributionMode === "sequential" && saved.pickedCardIndexes.length !== 0) ||
+    typeof saved.dealId !== "string" ||
+    saved.dealId.length < 8 ||
+    saved.dealId.length > 100
+  ) return false;
+
+  const expected = new Map<string, number>();
+  const actual = new Map<string, number>();
+  scenario.deck.forEach((id) => expected.set(id, (expected.get(id) ?? 0) + 1));
+  saved.roleIds.forEach((id) => actual.set(id, (actual.get(id) ?? 0) + 1));
+  return expected.size === actual.size && Array.from(expected.entries()).every(([id, amount]) => actual.get(id) === amount);
+}
 
 function createDefaultPlayers(count: number): Player[] {
   return Array.from({ length: count }, (_, index) => ({
@@ -46,6 +100,7 @@ export default function ScenarioGame({
   scenarioImage?: string;
 }) {
   const router = useRouter();
+  const isNegotiator = scenario.id === "negotiator";
   const deckOptions = getScenarioDeckOptions(scenario);
   const [selectedPlayerCount, setSelectedPlayerCount] = useState(scenario.deck.length);
   const [assetLoadCount, setAssetLoadCount] = useState(0);
@@ -61,6 +116,8 @@ export default function ScenarioGame({
   const [revealOrder, setRevealOrder] = useState<number[]>([]);
   const [roleVisible, setRoleVisible] = useState(false);
   const [imagesLoading, setImagesLoading] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const audioContextRef = useRef<AudioContext | null>(null);
   const [distributionMode, setDistributionMode] = useState<DistributionMode>("sequential");
   const [cardOrder, setCardOrder] = useState<number[]>([]);
   const [pickedCardIndexes, setPickedCardIndexes] = useState<number[]>([]);
@@ -187,6 +244,79 @@ export default function ScenarioGame({
     setHydrated(true);
   }, [scenario.id]);
 
+  /* Phase 3: restore an unfinished Negotiator deal without restoring an exposed role face. */
+  useEffect(() => {
+    if (!isNegotiator) return;
+    try {
+      const raw = window.sessionStorage.getItem(NEGOTIATOR_GAME_KEY);
+      if (!raw) return;
+      const parsed: unknown = JSON.parse(raw);
+      if (!isNegotiatorSavedGame(parsed, scenario)) {
+        window.sessionStorage.removeItem(NEGOTIATOR_GAME_KEY);
+        return;
+      }
+
+      const rolesById = new Map(scenario.roles.map((role) => [role.id, role]));
+      const restoredAssignments: Assignment[] = parsed.roleIds.map((roleId, index) => ({
+        playerId: `player-${index + 1}`,
+        playerName: "بازیکن",
+        role: rolesById.get(roleId)!,
+      }));
+
+      setSelectedPlayerCount(restoredAssignments.length);
+      setAssignments(restoredAssignments);
+      setDistributionMode(parsed.distributionMode);
+      setRevealOrder(parsed.revealOrder);
+      setCurrentIndex(parsed.currentIndex);
+      setCardOrder(parsed.cardOrder);
+      setPickedCardIndexes(parsed.pickedCardIndexes);
+      setActiveCardIndex(null);
+      setActivePickerIndex(null);
+      setRoleVisible(false);
+      setScreen("reveal");
+      historyDealIdRef.current = parsed.dealId;
+      setHistorySaveState("idle");
+      setHistorySaveError("");
+    } catch {
+      window.sessionStorage.removeItem(NEGOTIATOR_GAME_KEY);
+    }
+  }, [isNegotiator, scenario]);
+
+  /* Keep only the in-progress deal in this tab. An unconfirmed card pick is deliberately not persisted. */
+  useEffect(() => {
+    if (!hydrated || !isNegotiator) return;
+    if (screen !== "reveal" || !assignments || !historyDealIdRef.current) {
+      window.sessionStorage.removeItem(NEGOTIATOR_GAME_KEY);
+      return;
+    }
+
+    const saved: NegotiatorSavedGame = {
+      version: 1,
+      scenarioId: "negotiator",
+      roleIds: assignments.map((assignment) => assignment.role.id),
+      distributionMode,
+      revealOrder,
+      currentIndex,
+      cardOrder,
+      pickedCardIndexes,
+      dealId: historyDealIdRef.current,
+    };
+    try {
+      window.sessionStorage.setItem(NEGOTIATOR_GAME_KEY, JSON.stringify(saved));
+    } catch {
+      /* Storage may be disabled or full; the live game continues unaffected. */
+    }
+  }, [hydrated, isNegotiator, screen, assignments, distributionMode, revealOrder, currentIndex, cardOrder, pickedCardIndexes]);
+
+  useEffect(() => {
+    if (!isNegotiator) return;
+    try {
+      setSoundEnabled(window.localStorage.getItem(NEGOTIATOR_SOUND_KEY) === "1");
+    } catch {
+      setSoundEnabled(false);
+    }
+  }, [isNegotiator]);
+
   const currentPlayerIndex = distributionMode === "player-choice"
     ? activePickerIndex ?? undefined
     : revealOrder[currentIndex];
@@ -229,8 +359,70 @@ export default function ScenarioGame({
       ).filter((assignment): assignment is Assignment => Boolean(assignment))
     : [];
 
+  function playNegotiatorSound(kind: "select" | "reveal" | "complete" | "toggle", force = false) {
+    if (!isNegotiator || (!soundEnabled && !force)) return;
+    try {
+      const AudioContextConstructor = window.AudioContext;
+      if (!AudioContextConstructor) return;
+      const context = audioContextRef.current ?? new AudioContextConstructor();
+      audioContextRef.current = context;
+      if (context.state === "suspended") void context.resume().catch(() => undefined);
+
+      const frequencies = { select: 430, reveal: 640, complete: 790, toggle: 520 };
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const now = context.currentTime;
+      oscillator.type = kind === "complete" ? "triangle" : "sine";
+      oscillator.frequency.setValueAtTime(frequencies[kind], now);
+      oscillator.frequency.exponentialRampToValueAtTime(frequencies[kind] * 0.78, now + 0.13);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.026, now + 0.014);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.onended = () => {
+        oscillator.disconnect();
+        gain.disconnect();
+      };
+      oscillator.start(now);
+      oscillator.stop(now + 0.2);
+    } catch {
+      /* Sound is optional; unsupported browsers must keep all game actions working. */
+    }
+  }
+
+  function triggerNegotiatorHaptic(pattern: number | number[]) {
+    if (!isNegotiator || typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
+    try {
+      navigator.vibrate(pattern);
+    } catch {
+      /* Haptics are optional and platform-dependent. */
+    }
+  }
+
+  function toggleNegotiatorSound() {
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    try {
+      window.localStorage.setItem(NEGOTIATOR_SOUND_KEY, next ? "1" : "0");
+    } catch {
+      /* Keep the in-memory toggle usable when browser storage is blocked. */
+    }
+    if (next) {
+      playNegotiatorSound("toggle", true);
+      triggerNegotiatorHaptic(10);
+    }
+  }
+
+  function revealCurrentRole() {
+    setRoleVisible(true);
+    playNegotiatorSound("reveal");
+    triggerNegotiatorHaptic(22);
+  }
+
   function returnHome() {
     window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
+    if (isNegotiator) window.sessionStorage.removeItem(NEGOTIATOR_GAME_KEY);
     router.push("/");
   }
 
@@ -341,6 +533,8 @@ export default function ScenarioGame({
     setActiveCardIndex(cardIndex);
     setActivePickerIndex(pickedCardIndexes.length);
     setRoleVisible(true);
+    playNegotiatorSound("select");
+    triggerNegotiatorHaptic(14);
   }
 
   function hideAndContinue() {
@@ -348,6 +542,9 @@ export default function ScenarioGame({
       if (activeCardIndex === null || activePickerIndex === null || !currentAssignment) return;
 
       const selectedCardIndex = activeCardIndex;
+      const finalPick = pickedCardIndexes.length + 1 >= totalToReveal;
+      playNegotiatorSound(finalPick ? "complete" : "select");
+      triggerNegotiatorHaptic(finalPick ? [18, 42, 18] : 9);
       setRoleVisible(false);
       setPickedCardIndexes((current) =>
         current.includes(selectedCardIndex) ? current : [...current, selectedCardIndex],
@@ -368,6 +565,9 @@ export default function ScenarioGame({
       return;
     }
 
+    const finalSequentialReveal = currentIndex === totalToReveal - 1;
+    playNegotiatorSound(finalSequentialReveal ? "complete" : "select");
+    triggerNegotiatorHaptic(finalSequentialReveal ? [18, 42, 18] : 9);
     setRoleVisible(false);
     if (scenario.id === "target" && currentAssignment?.role.id === "godfather") {
       setScreen("choose-scenario");
@@ -393,6 +593,7 @@ export default function ScenarioGame({
   }
 
   function restart() {
+    if (isNegotiator) window.sessionStorage.removeItem(NEGOTIATOR_GAME_KEY);
     if (handoff) {
       window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
       router.push("/scenario/target");
@@ -455,7 +656,7 @@ export default function ScenarioGame({
   }
 
   return (
-      <div className={`app-shell ${scenario.id === "negotiator" ? "negotiator-phase1 negotiator-phase2" : ""} ${screen === "reveal" && roleVisible && currentAssignment ? currentAssignment.role.team === "independent" ? "role-reveal-active role-reveal-neutral" : currentAssignment.role.team === "mafia" ? "role-reveal-active role-reveal-mafia" : "role-reveal-active role-reveal-citizen" : ""}`}>
+      <div className={`app-shell ${scenario.id === "negotiator" ? "negotiator-phase1 negotiator-phase2 negotiator-phase3" : ""} ${screen === "reveal" && roleVisible && currentAssignment ? currentAssignment.role.team === "independent" ? "role-reveal-active role-reveal-neutral" : currentAssignment.role.team === "mafia" ? "role-reveal-active role-reveal-mafia" : "role-reveal-active role-reveal-citizen" : ""}`}>
       <header className={`topbar topbar-with-back ${screen === "reveal" || screen === "done" ? "topbar-with-shuffle" : ""}`}>
         <button className="brand" onClick={returnHome} aria-label="بازگشت به RB Rubazi club">
           <Image
@@ -470,6 +671,19 @@ export default function ScenarioGame({
             fetchPriority="auto"
           />
         </button>
+        {isNegotiator && (
+          <button
+            type="button"
+            className="text-button phase3-sound-toggle"
+            onClick={toggleNegotiatorSound}
+            aria-label={soundEnabled ? "خاموش کردن صدا" : "روشن کردن صدا"}
+            aria-pressed={soundEnabled}
+            title={soundEnabled ? "صدا روشن" : "صدا خاموش"}
+          >
+            {soundEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
+            <span>{soundEnabled ? "صدا روشن" : "صدا خاموش"}</span>
+          </button>
+        )}
         {screen === "reveal" && assignments && (
           <button
             type="button"
@@ -569,7 +783,7 @@ export default function ScenarioGame({
                 <button
                   type="button"
                   className={`role-card-tap-target sequential-role-card ${roleVisible ? "is-revealed" : "is-hidden"}`}
-                  onClick={roleVisible ? hideAndContinue : () => setRoleVisible(true)}
+                  onClick={roleVisible ? hideAndContinue : revealCurrentRole}
                   aria-label={roleVisible
                     ? scenario.id === "target" && currentAssignment.role.id === "godfather"
                       ? "پنهان کردن نقش و انتخاب سناریو"
@@ -623,7 +837,7 @@ export default function ScenarioGame({
                 </button>
               </div>
               {!roleVisible ? (
-                <button className="primary-button full-button reveal-action" onClick={() => setRoleVisible(true)}>نمایش نقش <Eye size={16} /></button>
+                <button className="primary-button full-button reveal-action" onClick={revealCurrentRole}>نمایش نقش <Eye size={16} /></button>
               ) : (
                 <button className="secondary-button full-button reveal-action" onClick={hideAndContinue}>
                   <EyeOff size={16} /> {scenario.id === "target" && currentAssignment.role.id === "godfather" ? "پنهان کردن و انتخاب سناریو" : currentIndex === totalToReveal - 1 ? "پنهان کردن و پایان" : "پنهان کردن و نفر بعد"}
@@ -699,7 +913,7 @@ export default function ScenarioGame({
                           : "بازیکن " + (pickedCardIndexes.length + 1) + " کارت " + (cardIndex + 1) + " را انتخاب کند"}
                       >
                         {isPicked ? (
-                          <span className="pick-card-status">انتخاب شد</span>
+                          <span className="pick-card-status"><CheckCircle2 size={21} strokeWidth={2.3} />انتخاب شد</span>
                         ) : (
                           <>
                             <Image
