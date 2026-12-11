@@ -5743,3 +5743,21 @@ body:has(.app-shell[data-game-theme="garnet"]) {
     transition-delay: 0ms !important;
   }
 }
+
+
+/* Negotiator: align player-picked role reveal with the sequential reveal layout. */
+.app-shell .selected-role-detail-page .selected-role-scenario-title {
+  margin: 18px 0 12px;
+  color: var(--text);
+  font-size: clamp(20px, 5vw, 25px);
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  letter-spacing: 0;
+}
+@media (max-width: 600px) {
+  .app-shell .selected-role-detail-page .selected-role-scenario-title {
+    margin: 14px 0 10px;
+    font-size: 21px;
+  }
+}
