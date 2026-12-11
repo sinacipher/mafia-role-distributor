@@ -1050,7 +1050,7 @@ export default function ScenarioGame({
                 <div className="progress-fill" style={{ width: `${progress}%` }} />
               </div>
               {scenario.id === "negotiator" && roleVisible && (
-                <h2 className="selected-role-scenario-title">{scenario.nameFa}</h2>
+                <h2 className="selected-role-scenario-title">سناریو {scenario.nameFa}</h2>
               )}
               <div className="sequential-card-stage">
                 <button
@@ -1109,9 +1109,6 @@ export default function ScenarioGame({
                   )}
                 </button>
               </div>
-              {scenario.id === "negotiator" && roleVisible && (
-                <h2 className="selected-role-scenario-title selected-role-scenario-title-bottom">{scenario.nameFa}</h2>
-              )}
               {!roleVisible ? (
                 <button className="primary-button full-button reveal-action" onClick={revealCurrentRole}>نمایش نقش <Eye size={16} /></button>
               ) : (
@@ -1142,7 +1139,7 @@ export default function ScenarioGame({
                     >
                       <div className="progress-fill" style={{ width: progress + "%" }} />
                     </div>
-                    <h2 className="selected-role-scenario-title">{scenario.nameFa}</h2>
+                    <h2 className="selected-role-scenario-title">سناریو {scenario.nameFa}</h2>
                   </>
                 )}
                 <div className="pick-role-reveal">
