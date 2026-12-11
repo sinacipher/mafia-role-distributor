@@ -50,6 +50,7 @@ export async function POST(request: Request) {
     typeof input.scenarioId !== "string" ||
     input.scenarioId.length < 1 ||
     input.scenarioId.length > 80 ||
+    typeof input.playerCount !== "number" ||
     !Number.isInteger(input.playerCount) ||
     (input.playerCount as number) < 10 ||
     (input.playerCount as number) > 20
@@ -78,7 +79,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "اطلاعات انتقال پدرخوانده معتبر نیست." }, { status: 400 });
   }
 
-  let config;
+  let config: Awaited<ReturnType<typeof readAppConfig>>;
   try {
     config = await readAppConfig();
   } catch {
