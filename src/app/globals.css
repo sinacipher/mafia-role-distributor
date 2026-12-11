@@ -5230,3 +5230,148 @@ body:has(.app-shell.negotiator-phase1.role-reveal-active.role-reveal-neutral)::a
     transition: none !important;
   }
 }
+
+
+/* PHASE 2 TEST — Negotiator (مذاکره‌کننده) only: ambient light, premium surfaces and refined controls. */
+
+/* Slow, barely perceptible ambient movement behind the revealed role. */
+body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
+  opacity: .48 !important;
+  transform-origin: 50% 45%;
+  animation: negotiator-ambient-drift 18s ease-in-out infinite alternate;
+}
+@keyframes negotiator-ambient-drift {
+  0% { transform: scale(1) translate3d(-.4%, 0, 0); filter: saturate(.92) brightness(.92); }
+  50% { transform: scale(1.045) translate3d(.35%, -.25%, 0); filter: saturate(1.12) brightness(1.05); }
+  100% { transform: scale(1.02) translate3d(0, .3%, 0); filter: saturate(1) brightness(.98); }
+}
+
+/* Refined glass treatment for secondary panels; image-led setup remains unchanged. */
+.app-shell.negotiator-phase2 .flow-panel,
+.app-shell.negotiator-phase2 .choose-panel,
+.app-shell.negotiator-phase2 .done-panel {
+  border-color: rgba(240, 218, 198, .16);
+  background:
+    linear-gradient(145deg, rgba(37, 39, 46, .82), rgba(13, 16, 22, .94));
+  box-shadow:
+    0 24px 75px rgba(0,0,0,.34),
+    inset 0 1px 0 rgba(255,255,255,.055);
+  backdrop-filter: blur(13px) saturate(1.08);
+}
+.app-shell.negotiator-phase2 .reveal-section:not(.pick-deck-section) {
+  border-radius: 24px;
+}
+
+/* Typography: improve hierarchy and legibility without changing role names or labels. */
+.app-shell.negotiator-phase2 .game-start-panel h1,
+.app-shell.negotiator-phase2 .flow-panel h1,
+.app-shell.negotiator-phase2 .choose-panel h1,
+.app-shell.negotiator-phase2 .done-panel h1 {
+  font-weight: 900;
+  letter-spacing: -.35px;
+  text-wrap: balance;
+  text-shadow: 0 2px 18px rgba(0,0,0,.24);
+}
+.app-shell.negotiator-phase2 .progress-header {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .1px;
+}
+.app-shell.negotiator-phase2 .pick-deck-hint {
+  color: rgba(238, 239, 244, .78);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.85;
+}
+.app-shell.negotiator-phase2 .revealed-role-details {
+  gap: 11px;
+}
+.app-shell.negotiator-phase2 .revealed-role-details > strong {
+  text-wrap: balance;
+  letter-spacing: -.25px;
+}
+
+/* More deliberate button feedback: lift on hover, crisp press on touch. */
+.app-shell.negotiator-phase2 .primary-button,
+.app-shell.negotiator-phase2 .secondary-button,
+.app-shell.negotiator-phase2 .text-button,
+.app-shell.negotiator-phase2 .distribution-mode-option,
+.app-shell.negotiator-phase2 .player-count-option {
+  transition:
+    transform .2s cubic-bezier(.2,.8,.2,1),
+    border-color .22s ease,
+    background-color .22s ease,
+    box-shadow .22s ease,
+    color .22s ease !important;
+}
+.app-shell.negotiator-phase2 .primary-button {
+  box-shadow:
+    0 10px 24px rgba(191, 91, 44, .16),
+    inset 0 1px 0 rgba(255,255,255,.28);
+}
+.app-shell.negotiator-phase2 .primary-button:active,
+.app-shell.negotiator-phase2 .secondary-button:active,
+.app-shell.negotiator-phase2 .text-button:active,
+.app-shell.negotiator-phase2 .distribution-mode-option:active,
+.app-shell.negotiator-phase2 .player-count-option:active {
+  transform: scale(.975) !important;
+}
+@media (hover: hover) {
+  .app-shell.negotiator-phase2 .primary-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow:
+      0 14px 30px rgba(191, 91, 44, .22),
+      inset 0 1px 0 rgba(255,255,255,.32);
+  }
+  .app-shell.negotiator-phase2 .secondary-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: rgba(239, 204, 177, .34);
+    background: rgba(255,255,255,.075);
+  }
+}
+
+/* Role artwork gets a small light/clarity treatment while preserving contain sizing. */
+.app-shell.negotiator-phase2 .sequential-role-card.is-revealed .role-portrait,
+.app-shell.negotiator-phase2 .selected-role-detail-page .role-portrait {
+  animation: negotiator-artwork-settle .72s .12s ease-out both;
+}
+@keyframes negotiator-artwork-settle {
+  from { filter: brightness(.78) saturate(.84); }
+  to { filter: brightness(1) saturate(1.04); }
+}
+.app-shell.negotiator-phase2 .pick-deck-section .pick-role-card > img {
+  transition: transform .3s cubic-bezier(.2,.8,.2,1), filter .3s ease;
+}
+@media (hover: hover) {
+  .app-shell.negotiator-phase2 .pick-deck-section .pick-role-card:not(:disabled):hover > img {
+    transform: scale(1.045);
+    filter: brightness(1.06) saturate(1.08);
+  }
+}
+.app-shell.negotiator-phase2 .pick-deck-section .pick-role-card.picked > img {
+  filter: grayscale(.7) brightness(.7);
+}
+
+@media (max-width: 600px) {
+  .app-shell.negotiator-phase2 .flow-panel,
+  .app-shell.negotiator-phase2 .choose-panel,
+  .app-shell.negotiator-phase2 .done-panel {
+    backdrop-filter: blur(8px);
+  }
+  .app-shell.negotiator-phase2 .pick-deck-hint {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
+    animation: none !important;
+  }
+  .app-shell.negotiator-phase2 .sequential-role-card.is-revealed .role-portrait,
+  .app-shell.negotiator-phase2 .selected-role-detail-page .role-portrait {
+    animation: none !important;
+  }
+  .app-shell.negotiator-phase2 .pick-deck-section .pick-role-card > img {
+    transition: none !important;
+  }
+}
