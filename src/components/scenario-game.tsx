@@ -190,6 +190,8 @@ export default function ScenarioGame({
   const [shuffleConfirmOpen, setShuffleConfirmOpen] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [error, setError] = useState("");
+  const [historySaving, setHistorySaving] = useState(false);
+  const [historySaved, setHistorySaved] = useState(false);
   const historyDealIdRef = useRef<string | null>(null);
 
   const targetOptions = scenarios.filter((item) =>
@@ -608,6 +610,11 @@ export default function ScenarioGame({
   }
 
   function returnHome() {
+    if (historySaving) return;
+    if (screen === "done" && !historySaved) {
+      setError("ذخیره سابقه بازی تأیید نشده است؛ تا ثبت موفق بازی در این صفحه بمانید.");
+      return;
+    }
     try { window.sessionStorage.removeItem(TARGET_HANDOFF_KEY); } catch { /* Storage is optional. */ }
     try { window.localStorage.removeItem(TARGET_HANDOFF_KEY); } catch { /* Storage is optional. */ }
     clearCurrentGameRecovery();
@@ -697,6 +704,7 @@ export default function ScenarioGame({
       }
 
       historyDealIdRef.current = dealId;
+      setHistorySaved(false);
       setAssignments(nextAssignments);
       setRevealOrder(secureShuffle(Array.from({ length: nextAssignments.length }, (_, index) => index)));
       setCardOrder(secureShuffle(Array.from({ length: nextAssignments.length }, (_, index) => index)));
@@ -716,9 +724,14 @@ export default function ScenarioGame({
     }
   }
 
-  async function saveCompletedDeal() {
-    if (!assignments || !historyDealIdRef.current) return;
+  async function saveCompletedDeal(): Promise<void> {
+    if (!assignments || !historyDealIdRef.current) {
+      throw new Error("شناسه یا اطلاعات این بازی برای ثبت سابقه موجود نیست.");
+    }
+    if (historySaved) return;
 
+    setHistorySaving(true);
+    setError("");
     try {
       const historyAssignments = distributionMode === "player-choice"
         ? [...pickedCardIndexes, ...(activeCardIndex === null ? [] : [activeCardIndex])]
@@ -744,7 +757,9 @@ export default function ScenarioGame({
             };
           });
 
-      if (historyAssignments.length !== assignments.length) return;
+      if (historyAssignments.length !== assignments.length) {
+        throw new Error("تعداد نقش‌های آماده‌شده با تعداد بازیکنان برابر نیست؛ سابقه ذخیره نشد.");
+      }
 
       const payload = {
         id: historyDealIdRef.current,
@@ -753,26 +768,40 @@ export default function ScenarioGame({
         assignments: historyAssignments,
       };
       const body = JSON.stringify(payload);
+      let lastError = "ذخیره سابقه بازی انجام نشد.";
 
-      // The deterministic deal ID makes a retry safe: the archive entry is overwritten, not duplicated.
-      for (let attempt = 0; attempt < 2; attempt += 1) {
+      // Retry transient failures. The same deal ID prevents duplicate history entries.
+      for (let attempt = 0; attempt < 3; attempt += 1) {
         try {
           const response = await fetch("/api/distribution-history", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body,
+            cache: "no-store",
           });
-          if (response.ok) return;
-          if (response.status < 500 && response.status !== 429) return;
+          if (response.ok) {
+            setHistorySaved(true);
+            return;
+          }
+          const result = await response.json().catch(() => null) as { error?: unknown } | null;
+          lastError = typeof result?.error === "string"
+            ? result.error
+            : `ذخیره سابقه بازی ناموفق بود (کد ${response.status}).`;
+          if (response.status < 500 && response.status !== 429) break;
         } catch {
-          if (attempt === 1) return;
+          lastError = "ارتباط با سرور هنگام ذخیره سابقه بازی قطع شد.";
         }
-        if (attempt === 0) {
-          await new Promise((resolve) => window.setTimeout(resolve, 650));
+        if (attempt < 2) {
+          await new Promise((resolve) => window.setTimeout(resolve, 700 * (attempt + 1)));
         }
       }
-    } catch {
-      // History is written quietly; saving it must never interrupt the role-distribution flow.
+      throw new Error(lastError);
+    } catch (caught) {
+      const message = caught instanceof Error ? caught.message : "ذخیره سابقه بازی انجام نشد.";
+      setError(message);
+      throw caught instanceof Error ? caught : new Error(message);
+    } finally {
+      setHistorySaving(false);
     }
   }
 
@@ -791,7 +820,7 @@ export default function ScenarioGame({
     triggerGameHaptic(14);
   }
 
-  function hideAndContinue() {
+  async function hideAndContinue() {
     if (distributionMode === "player-choice") {
       if (activeCardIndex === null || activePickerIndex === null || !currentAssignment) return;
 
@@ -809,8 +838,12 @@ export default function ScenarioGame({
         return;
       }
       if (pickedCardIndexes.length + 1 >= totalToReveal) {
-        void saveCompletedDeal();
-        setScreen("done");
+        try {
+          await saveCompletedDeal();
+          setScreen("done");
+        } catch {
+          // Keep the final reveal screen open so the save can be retried.
+        }
         return;
       }
 
@@ -828,8 +861,12 @@ export default function ScenarioGame({
       return;
     }
     if (currentIndex === totalToReveal - 1) {
-      void saveCompletedDeal();
-      setScreen("done");
+      try {
+        await saveCompletedDeal();
+        setScreen("done");
+      } catch {
+        // Keep the final reveal screen open so the save can be retried.
+      }
       return;
     }
     setCurrentIndex((index) => index + 1);
@@ -962,10 +999,15 @@ export default function ScenarioGame({
             <ClipboardList size={16} /> <span>خلاصه نقش‌ها</span>
           </button>
         )}
-        <button className="text-button" onClick={returnHome}>بازگشت</button>
+        <button className="text-button" onClick={returnHome} disabled={historySaving}>
+          {historySaving ? "در حال ثبت سابقه…" : "بازگشت"}
+        </button>
       </header>
 
       <main id="game-main" className="game-main" tabIndex={-1}>
+        {historySaving && <div className="game-history-save-status" role="status" aria-live="polite">در حال ثبت قطعی نتیجه بازی و نقش بازیکنان…</div>}
+        {screen === "done" && historySaved && <div className="game-history-save-success" role="status">نتیجه بازی و تمام نقش‌های بازیکنان با موفقیت در تاریخچه مدیریت ذخیره شد.</div>}
+        {error && <div className="game-history-save-error" role="alert">{error}</div>}
         <div className="game-screen-transition">
           {screen === "start" && (
             <section key="start" className="game-start-panel scenario-setup-panel">
