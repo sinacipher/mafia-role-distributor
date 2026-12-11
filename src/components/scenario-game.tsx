@@ -53,8 +53,8 @@ function isSavedGame(value: unknown, scenario: ScenarioConfig): value is SavedGa
 
   if (saved.version === 2) {
     if (
-      !Number.isFinite(saved.savedAt) ||
       typeof saved.savedAt !== "number" ||
+      !Number.isFinite(saved.savedAt) ||
       saved.savedAt > Date.now() + 60_000 ||
       Date.now() - saved.savedAt > RECOVERY_TTL_MS
     ) return false;
@@ -104,11 +104,13 @@ function isSavedGame(value: unknown, scenario: ScenarioConfig): value is SavedGa
       const activeCardIndex = saved.activeCardIndex;
       const activePickerIndex = saved.activePickerIndex;
       if (
+        typeof activeCardIndex !== "number" ||
         !Number.isInteger(activeCardIndex) ||
-        (activeCardIndex as number) < 0 ||
+        activeCardIndex < 0 ||
         (activeCardIndex as number) >= count ||
+        typeof activePickerIndex !== "number" ||
         !Number.isInteger(activePickerIndex) ||
-        (activePickerIndex as number) < 0 ||
+        activePickerIndex < 0 ||
         (activePickerIndex as number) >= count ||
         !(saved.pickedCardIndexes as number[]).includes(activeCardIndex as number)
       ) return false;
