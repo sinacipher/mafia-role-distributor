@@ -5462,8 +5462,9 @@ body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
     width: 20px;
     height: 20px;
   }
-  .app-shell.negotiator-phase3 .topbar-with-shuffle .phase3-sound-toggle {
+  .app-shell.negotiator-phase3 .topbar.topbar-with-back.topbar-with-shuffle > .phase3-sound-toggle {
     left: calc(16px + (2 * clamp(112px, 34vw, 136px))) !important;
+    right: auto !important;
   }
   .app-shell.negotiator-phase3 .pick-role-card.picked > .pick-card-status {
     gap: 6px;
@@ -5476,8 +5477,9 @@ body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
     width: 42px;
     min-width: 42px;
   }
-  .app-shell.negotiator-phase3 .topbar-with-shuffle .phase3-sound-toggle {
+  .app-shell.negotiator-phase3 .topbar.topbar-with-back.topbar-with-shuffle > .phase3-sound-toggle {
     left: 248px !important;
+    right: auto !important;
   }
 }
 
