@@ -25,7 +25,7 @@ export function defaultAppConfig(): AppContentConfig {
     roleImages: {},
     scenarioImages: {},
     disabledRoleImages: [],
-    experience: { theme: "obsidian", phase4ScenarioIds: ["negotiator"] },
+    experience: { theme: "obsidian", phase4ScenarioIds: SCENARIOS.map((scenario) => scenario.id) },
   };
 }
 
@@ -169,11 +169,16 @@ export function validateAppConfig(input: unknown): AppContentConfig {
   const theme = rawExperience?.theme === "midnight" || rawExperience?.theme === "garnet"
     ? rawExperience.theme
     : "obsidian";
-  const phase4ScenarioIds = Array.isArray(rawExperience?.phase4ScenarioIds)
+  const configuredPhase4Ids = Array.isArray(rawExperience?.phase4ScenarioIds)
     ? [...new Set(rawExperience.phase4ScenarioIds.filter(
         (id): id is string => typeof id === "string" && scenarioIds.has(id),
       ))]
-    : (scenarioIds.has("negotiator") ? ["negotiator"] : []);
+    : null;
+  // Upgrade the former one-scenario default once; explicit Admin selections remain respected.
+  const phase4ScenarioIds = configuredPhase4Ids === null ||
+    (configuredPhase4Ids.length === 1 && configuredPhase4Ids[0] === "negotiator")
+    ? scenarios.map((scenario) => scenario.id)
+    : configuredPhase4Ids;
 
   return {
     scenarios,
