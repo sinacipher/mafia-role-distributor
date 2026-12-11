@@ -5378,7 +5378,7 @@ body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
 
 
 /* PHASE 3 TEST — Negotiator only: optional sound, haptic-friendly feedback and stronger pick confirmation. */
-.app-shell.negotiator-phase3 .phase3-sound-toggle {
+.app-shell.negotiator-phase3 .topbar.topbar-with-back > .phase3-sound-toggle {
   position: absolute;
   top: 50%;
   left: auto !important;
@@ -5399,13 +5399,14 @@ body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
   transform: translateY(-50%);
   transition: border-color .2s ease, color .2s ease, background .2s ease, transform .2s ease;
 }
-.app-shell.negotiator-phase3 .phase3-sound-toggle[aria-pressed="true"] {
+.app-shell.negotiator-phase3 .topbar.topbar-with-back > .phase3-sound-toggle[aria-pressed="true"] {
   color: #f4d2ac;
   border-color: rgba(230, 166, 111, .48);
   background: rgba(230, 143, 79, .12);
   box-shadow: 0 0 18px rgba(230, 143, 79, .09), inset 0 1px 0 rgba(255,255,255,.06);
 }
-.app-shell.negotiator-phase3 .phase3-sound-toggle svg {
+.app-shell.negotiator-phase3 .topbar.topbar-with-back > .phase3-sound-toggle span { display: none; }
+.app-shell.negotiator-phase3 .topbar.topbar-with-back > .phase3-sound-toggle svg {
   width: 21px;
   height: 21px;
 }
@@ -5442,10 +5443,10 @@ body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
 }
 
 @media (max-width: 600px) {
-  .app-shell.negotiator-phase3 .phase3-sound-toggle {
+  .app-shell.negotiator-phase3 .topbar.topbar-with-back > .phase3-sound-toggle {
     top: auto;
-    left: 8px !important;
-    right: auto;
+    left: auto !important;
+    right: 8px;
     bottom: 7px;
     width: 48px;
     min-width: 48px;
@@ -5454,10 +5455,10 @@ body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
     border-radius: 14px;
     transform: none;
   }
-  .app-shell.negotiator-phase3 .phase3-sound-toggle span {
+  .app-shell.negotiator-phase3 .topbar.topbar-with-back > .phase3-sound-toggle span {
     display: none;
   }
-  .app-shell.negotiator-phase3 .phase3-sound-toggle svg {
+  .app-shell.negotiator-phase3 .topbar.topbar-with-back > .phase3-sound-toggle svg {
     width: 20px;
     height: 20px;
   }
@@ -5471,7 +5472,7 @@ body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
 }
 
 @media (max-width: 380px) {
-  .app-shell.negotiator-phase3 .phase3-sound-toggle {
+  .app-shell.negotiator-phase3 .topbar.topbar-with-back > .phase3-sound-toggle {
     width: 42px;
     min-width: 42px;
   }
@@ -5481,7 +5482,7 @@ body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-shell.negotiator-phase3 .phase3-sound-toggle {
+  .app-shell.negotiator-phase3 .topbar.topbar-with-back > .phase3-sound-toggle {
     transition: none !important;
   }
 }
