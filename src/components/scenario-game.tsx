@@ -561,40 +561,7 @@ export default function ScenarioGame({
             </section>
           )}
 
-          {screen === "reveal" && distributionMode === "sequential" && currentAssignment && currentPlayerIndex !== undefined && (
-            roleVisible && currentAssignment.role.id === "hacker" ? (
-              <section key="hacker-fullscreen-reveal" className="role-fullscreen-reveal role-fullscreen-reveal-mafia" aria-label="نقش هکر">
-                <button
-                  type="button"
-                  className="role-fullscreen-card"
-                  onClick={hideAndContinue}
-                  aria-label="پنهان کردن نقش هکر و رفتن به نفر بعد"
-                >
-                  {currentRoleImage ? (
-                    <Image
-                      className="role-fullscreen-image"
-                      src={currentRoleImage}
-                      alt={currentAssignment.role.nameFa}
-                      fill
-                      sizes="100vw"
-                      quality={70}
-                      loading="eager"
-                      fetchPriority="high"
-                    />
-                  ) : (
-                    <span className="role-fullscreen-image-fallback" aria-hidden="true">
-                      <Eye size={54} strokeWidth={1.4} />
-                    </span>
-                  )}
-                  <span className="role-fullscreen-scrim" aria-hidden="true" />
-                  <span className="role-fullscreen-details">
-                    <strong>{currentAssignment.role.nameFa}</strong>
-                    <span className="role-fullscreen-team">مافیا</span>
-                    <small>برای پنهان کردن نقش و رفتن به نفر بعد لمس کنید</small>
-                  </span>
-                </button>
-              </section>
-            ) : (
+          {screen === "reveal" && distributionMode === "sequential" && currentAssignment && currentPlayerIndex !== undefined && !(roleVisible && currentAssignment.role.id === "hacker") && (
             <section key="sequential-reveal" className="reveal-section">
               <div className="progress-header"><span>پخش نقش‌ها</span><strong>{completedCount} / {totalToReveal}</strong></div>
               <div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div>
@@ -663,7 +630,6 @@ export default function ScenarioGame({
                 </button>
               )}
             </section>
-            )
           )}
 
           {screen === "reveal" && distributionMode === "player-choice" && assignments && (
@@ -796,6 +762,40 @@ export default function ScenarioGame({
           )}
         </div>
       </main>
+
+      {screen === "reveal" && roleVisible && currentAssignment?.role.id === "hacker" && (
+        <section key="hacker-fullscreen-reveal" className="role-fullscreen-reveal role-fullscreen-reveal-mafia" aria-label="نقش هکر">
+          <button
+            type="button"
+            className="role-fullscreen-card"
+            onClick={hideAndContinue}
+            aria-label="پنهان کردن نقش هکر و رفتن به نفر بعد"
+          >
+            {currentRoleImage ? (
+              <Image
+                className="role-fullscreen-image"
+                src={currentRoleImage}
+                alt={currentAssignment.role.nameFa}
+                fill
+                sizes="100vw"
+                quality={70}
+                loading="eager"
+                fetchPriority="high"
+              />
+            ) : (
+              <span className="role-fullscreen-image-fallback" aria-hidden="true">
+                <Eye size={54} strokeWidth={1.4} />
+              </span>
+            )}
+            <span className="role-fullscreen-scrim" aria-hidden="true" />
+            <span className="role-fullscreen-details">
+              <strong>{currentAssignment.role.nameFa}</strong>
+              <span className="role-fullscreen-team">مافیا</span>
+              <small>برای پنهان کردن نقش و رفتن به نفر بعد لمس کنید</small>
+            </span>
+          </button>
+        </section>
+      )}
 
       <>
         {shuffleConfirmOpen && (
