@@ -724,7 +724,7 @@ export default function ScenarioGame({
     }
   }
 
-  async function saveCompletedDeal(): Promise<void> {
+  async function saveCompletedDeal(targetPlayerNumber?: number): Promise<void> {
     if (!assignments || !historyDealIdRef.current) {
       throw new Error("شناسه یا اطلاعات این بازی برای ثبت سابقه موجود نیست.");
     }
@@ -733,29 +733,41 @@ export default function ScenarioGame({
     setHistorySaving(true);
     setError("");
     try {
-      const historyAssignments = distributionMode === "player-choice"
-        ? [...pickedCardIndexes, ...(activeCardIndex === null ? [] : [activeCardIndex])]
-            .map((cardIndex, index) => {
-              const assignmentIndex = cardOrder[cardIndex];
-              const assignment = assignmentIndex === undefined ? undefined : assignments[assignmentIndex];
-              if (!assignment) return null;
-              return {
-                playerNumber: index + 1,
-                playerName: `بازیکن ${index + 1}`,
-                roleId: assignment.role.id,
-              };
-            })
-            .filter((item): item is { playerNumber: number; playerName: string; roleId: string } => item !== null)
-        : assignments.map((assignment, index) => {
-            const playerNumber = Number(assignment.playerId.split("-").pop()) || index + 1;
+      const historyAssignments = scenario.id === "target" && targetPlayerNumber
+        ? assignments.map((assignment, index) => {
+            const playerNumber = index + 1;
+            const roleId = playerNumber === targetPlayerNumber
+              ? "godfather"
+              : scenario.roles.find((role) => role.id !== "godfather" && role.team === "citizen")?.id ?? assignment.role.id;
             return {
               playerNumber,
-              playerName: assignment.playerName === "بازیکن"
-                ? `بازیکن ${playerNumber}`
-                : assignment.playerName,
-              roleId: assignment.role.id,
+              playerName: `بازیکن ${playerNumber}`,
+              roleId,
             };
-          });
+          })
+        : distributionMode === "player-choice"
+          ? [...pickedCardIndexes, ...(activeCardIndex === null ? [] : [activeCardIndex])]
+              .map((cardIndex, index) => {
+                const assignmentIndex = cardOrder[cardIndex];
+                const assignment = assignmentIndex === undefined ? undefined : assignments[assignmentIndex];
+                if (!assignment) return null;
+                return {
+                  playerNumber: index + 1,
+                  playerName: `بازیکن ${index + 1}`,
+                  roleId: assignment.role.id,
+                };
+              })
+              .filter((item): item is { playerNumber: number; playerName: string; roleId: string } => item !== null)
+          : assignments.map((assignment, index) => {
+              const playerNumber = Number(assignment.playerId.split("-").pop()) || index + 1;
+              return {
+                playerNumber,
+                playerName: assignment.playerName === "بازیکن"
+                  ? `بازیکن ${playerNumber}`
+                  : assignment.playerName,
+                roleId: assignment.role.id,
+              };
+            });
 
       if (historyAssignments.length !== assignments.length) {
         throw new Error("تعداد نقش‌های آماده‌شده با تعداد بازیکنان برابر نیست؛ سابقه ذخیره نشد.");
@@ -834,7 +846,12 @@ export default function ScenarioGame({
       );
 
       if (scenario.id === "target" && currentAssignment.role.id === "godfather") {
-        setScreen("choose-scenario");
+        try {
+          await saveCompletedDeal(activePickerIndex + 1);
+          setScreen("choose-scenario");
+        } catch {
+          // Keep the reveal screen open so the history save can be retried.
+        }
         return;
       }
       if (pickedCardIndexes.length + 1 >= totalToReveal) {
@@ -857,7 +874,13 @@ export default function ScenarioGame({
     triggerGameHaptic(finalSequentialReveal ? [18, 42, 18] : 9);
     setRoleVisible(false);
     if (scenario.id === "target" && currentAssignment?.role.id === "godfather") {
-      setScreen("choose-scenario");
+      const targetPlayerNumber = Number(currentAssignment.playerId.split("-").pop()) || (currentPlayerIndex ?? 0) + 1;
+      try {
+        await saveCompletedDeal(targetPlayerNumber);
+        setScreen("choose-scenario");
+      } catch {
+        // Keep the reveal screen open so the history save can be retried.
+      }
       return;
     }
     if (currentIndex === totalToReveal - 1) {
