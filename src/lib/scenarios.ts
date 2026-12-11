@@ -149,7 +149,7 @@ export const SCENARIOS: ScenarioConfig[] = [
     roles: [
       role("godfather", "هانیبال", "mafia"),
       role("shadow-mafia", "مافیای سایه", "mafia"),
-      role("fan", "طرفدار", "mafia"),
+      role("fan", "طرفدار", "independent"),
       role("detective", "کارآگاه", "citizen"),
       role("avenger", "انتقام جو", "citizen"),
       role("hero", "قهرمان", "citizen"),
