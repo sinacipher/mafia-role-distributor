@@ -5080,8 +5080,8 @@ body:has(.app-shell.role-reveal-active.role-reveal-neutral)::before {
 }
 
  
-/* PHASE 1 TEST — Negotiator (مذاکره‌کننده) only. */
-.app-shell.negotiator-phase1 {
+/* PHASE 1 — shared by every scenario. */
+.app-shell.phase1-active {
   position: relative;
   z-index: 1;
 }
@@ -5100,31 +5100,31 @@ body::after {
     opacity .42s ease,
     background-color .72s cubic-bezier(.2,.75,.25,1);
 }
-body:has(.app-shell.negotiator-phase1.role-reveal-active)::before {
+body:has(.app-shell.phase1-active.role-reveal-active)::before {
   opacity: 0 !important;
 }
-body:has(.app-shell.negotiator-phase1.role-reveal-active.role-reveal-mafia),
-body:has(.app-shell.negotiator-phase1.role-reveal-active.role-reveal-citizen),
-body:has(.app-shell.negotiator-phase1.role-reveal-active.role-reveal-neutral) {
+body:has(.app-shell.phase1-active.role-reveal-active.role-reveal-mafia),
+body:has(.app-shell.phase1-active.role-reveal-active.role-reveal-citizen),
+body:has(.app-shell.phase1-active.role-reveal-active.role-reveal-neutral) {
   background: linear-gradient(145deg, #0b0d11 0%, #08090c 58%, #101116 100%) !important;
 }
-body:has(.app-shell.negotiator-phase1.role-reveal-active)::after {
+body:has(.app-shell.phase1-active.role-reveal-active)::after {
   opacity: .62;
 }
-body:has(.app-shell.negotiator-phase1.role-reveal-active.role-reveal-mafia)::after {
+body:has(.app-shell.phase1-active.role-reveal-active.role-reveal-mafia)::after {
   background-color: rgba(202, 23, 52, .25);
 }
-body:has(.app-shell.negotiator-phase1.role-reveal-active.role-reveal-citizen)::after {
+body:has(.app-shell.phase1-active.role-reveal-active.role-reveal-citizen)::after {
   background-color: rgba(30, 112, 220, .24);
 }
-body:has(.app-shell.negotiator-phase1.role-reveal-active.role-reveal-neutral)::after {
+body:has(.app-shell.phase1-active.role-reveal-active.role-reveal-neutral)::after {
   background-color: rgba(220, 228, 241, .17);
 }
 
 /* Screen-to-screen movement: short, smooth and consistent on mobile and desktop. */
-.app-shell.negotiator-phase1 .game-screen-transition > .game-start-panel,
-.app-shell.negotiator-phase1 .game-screen-transition > .reveal-section,
-.app-shell.negotiator-phase1 .game-screen-transition > .flow-panel {
+.app-shell.phase1-active .game-screen-transition > .game-start-panel,
+.app-shell.phase1-active .game-screen-transition > .reveal-section,
+.app-shell.phase1-active .game-screen-transition > .flow-panel {
   animation: negotiator-screen-enter .44s cubic-bezier(.2,.8,.2,1) both;
   transform-origin: 50% 50%;
 }
@@ -5134,11 +5134,11 @@ body:has(.app-shell.negotiator-phase1.role-reveal-active.role-reveal-neutral)::a
 }
 
 /* Actual 3D Y-axis flip when the role face replaces the hidden card. */
-.app-shell.negotiator-phase1 .sequential-card-stage {
+.app-shell.phase1-active .sequential-card-stage {
   perspective: 1200px;
 }
-.app-shell.negotiator-phase1 .sequential-role-card.is-revealed,
-.app-shell.negotiator-phase1 .selected-role-detail-page .sequential-role-card.revealed-role {
+.app-shell.phase1-active .sequential-role-card.is-revealed,
+.app-shell.phase1-active .selected-role-detail-page .sequential-role-card.revealed-role {
   transform-origin: 50% 50%;
   transform-style: preserve-3d;
   backface-visibility: hidden;
@@ -5153,7 +5153,7 @@ body:has(.app-shell.negotiator-phase1.role-reveal-active.role-reveal-neutral)::a
 }
 
 /* Player-choice cards: subtle lift, tactile press and a clear picked state. */
-.app-shell.negotiator-phase1 .pick-deck-section .pick-role-card {
+.app-shell.phase1-active .pick-deck-section .pick-role-card {
   transform-origin: center;
   transition:
     transform .2s cubic-bezier(.2,.8,.2,1),
@@ -5162,16 +5162,16 @@ body:has(.app-shell.negotiator-phase1.role-reveal-active.role-reveal-neutral)::a
     opacity .2s ease,
     filter .2s ease !important;
 }
-.app-shell.negotiator-phase1 .pick-deck-section .pick-role-card:not(:disabled):hover {
+.app-shell.phase1-active .pick-deck-section .pick-role-card:not(:disabled):hover {
   transform: translateY(-4px) scale(1.025) !important;
   border-color: rgba(255,255,255,.68);
   box-shadow: 0 13px 30px rgba(0,0,0,.3), 0 0 0 1px rgba(255,255,255,.12);
 }
-.app-shell.negotiator-phase1 .pick-deck-section .pick-role-card:not(:disabled):active {
+.app-shell.phase1-active .pick-deck-section .pick-role-card:not(:disabled):active {
   transform: scale(.955) !important;
   box-shadow: 0 3px 10px rgba(0,0,0,.28);
 }
-.app-shell.negotiator-phase1 .pick-deck-section .pick-role-card.picked {
+.app-shell.phase1-active .pick-deck-section .pick-role-card.picked {
   opacity: .62;
   filter: grayscale(.72) brightness(.72);
   border-color: rgba(255,255,255,.34);
@@ -5179,31 +5179,31 @@ body:has(.app-shell.negotiator-phase1.role-reveal-active.role-reveal-neutral)::a
 }
 
 /* Cards arrive in a quick stagger when the chooser opens or returns to the grid. */
-.app-shell.negotiator-phase1 .pick-deck-section:not(.selected-role-detail-page) .pick-role-card {
+.app-shell.phase1-active .pick-deck-section:not(.selected-role-detail-page) .pick-role-card {
   animation: negotiator-card-arrive .38s cubic-bezier(.2,.8,.2,1) both;
 }
-.app-shell.negotiator-phase1 .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(2) { animation-delay: 35ms; }
-.app-shell.negotiator-phase1 .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(3) { animation-delay: 70ms; }
-.app-shell.negotiator-phase1 .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(4) { animation-delay: 105ms; }
-.app-shell.negotiator-phase1 .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(5) { animation-delay: 140ms; }
-.app-shell.negotiator-phase1 .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(6) { animation-delay: 175ms; }
-.app-shell.negotiator-phase1 .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(7) { animation-delay: 210ms; }
-.app-shell.negotiator-phase1 .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(8) { animation-delay: 245ms; }
-.app-shell.negotiator-phase1 .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(9) { animation-delay: 280ms; }
-.app-shell.negotiator-phase1 .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(10) { animation-delay: 315ms; }
-.app-shell.negotiator-phase1 .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(11) { animation-delay: 350ms; }
-.app-shell.negotiator-phase1 .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(12) { animation-delay: 385ms; }
-.app-shell.negotiator-phase1 .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(13) { animation-delay: 420ms; }
+.app-shell.phase1-active .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(2) { animation-delay: 35ms; }
+.app-shell.phase1-active .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(3) { animation-delay: 70ms; }
+.app-shell.phase1-active .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(4) { animation-delay: 105ms; }
+.app-shell.phase1-active .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(5) { animation-delay: 140ms; }
+.app-shell.phase1-active .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(6) { animation-delay: 175ms; }
+.app-shell.phase1-active .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(7) { animation-delay: 210ms; }
+.app-shell.phase1-active .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(8) { animation-delay: 245ms; }
+.app-shell.phase1-active .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(9) { animation-delay: 280ms; }
+.app-shell.phase1-active .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(10) { animation-delay: 315ms; }
+.app-shell.phase1-active .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(11) { animation-delay: 350ms; }
+.app-shell.phase1-active .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(12) { animation-delay: 385ms; }
+.app-shell.phase1-active .pick-deck-section:not(.selected-role-detail-page) .pick-role-card:nth-child(13) { animation-delay: 420ms; }
 @keyframes negotiator-card-arrive {
   from { opacity: 0; transform: translate3d(0, 13px, 0) scale(.96); }
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 /* Progress advances smoothly and the changing number gets a small confirmation pulse. */
-.app-shell.negotiator-phase1 .progress-fill {
+.app-shell.phase1-active .progress-fill {
   transition: width .72s cubic-bezier(.2,.8,.2,1) !important;
 }
-.app-shell.negotiator-phase1 .progress-header strong {
+.app-shell.phase1-active .progress-header strong {
   display: inline-block;
   animation: negotiator-progress-count .34s cubic-bezier(.2,.8,.2,1) both;
 }
@@ -5214,28 +5214,28 @@ body:has(.app-shell.negotiator-phase1.role-reveal-active.role-reveal-neutral)::a
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-shell.negotiator-phase1 .game-screen-transition > .game-start-panel,
-  .app-shell.negotiator-phase1 .game-screen-transition > .reveal-section,
-  .app-shell.negotiator-phase1 .game-screen-transition > .flow-panel,
-  .app-shell.negotiator-phase1 .sequential-role-card.is-revealed,
-  .app-shell.negotiator-phase1 .selected-role-detail-page .sequential-role-card.revealed-role,
-  .app-shell.negotiator-phase1 .pick-deck-section .pick-role-card,
-  .app-shell.negotiator-phase1 .progress-header strong {
+  .app-shell.phase1-active .game-screen-transition > .game-start-panel,
+  .app-shell.phase1-active .game-screen-transition > .reveal-section,
+  .app-shell.phase1-active .game-screen-transition > .flow-panel,
+  .app-shell.phase1-active .sequential-role-card.is-revealed,
+  .app-shell.phase1-active .selected-role-detail-page .sequential-role-card.revealed-role,
+  .app-shell.phase1-active .pick-deck-section .pick-role-card,
+  .app-shell.phase1-active .progress-header strong {
     animation: none !important;
   }
   body::after {
     transition: none !important;
   }
-  .app-shell.negotiator-phase1 .pick-deck-section .pick-role-card {
+  .app-shell.phase1-active .pick-deck-section .pick-role-card {
     transition: none !important;
   }
 }
 
 
-/* PHASE 2 TEST — Negotiator (مذاکره‌کننده) only: ambient light, premium surfaces and refined controls. */
+/* PHASE 2 — shared ambient light, premium surfaces and refined controls. */
 
 /* Slow, barely perceptible ambient movement behind the revealed role. */
-body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
+body:has(.app-shell.phase2-active.role-reveal-active)::before {
   opacity: .48 !important;
   transform-origin: 50% 45%;
   animation: negotiator-ambient-drift 18s ease-in-out infinite alternate;
@@ -5247,9 +5247,9 @@ body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
 }
 
 /* Refined glass treatment for secondary panels; image-led setup remains unchanged. */
-.app-shell.negotiator-phase2 .flow-panel,
-.app-shell.negotiator-phase2 .choose-panel,
-.app-shell.negotiator-phase2 .done-panel {
+.app-shell.phase2-active .flow-panel,
+.app-shell.phase2-active .choose-panel,
+.app-shell.phase2-active .done-panel {
   border-color: rgba(240, 218, 198, .16);
   background:
     linear-gradient(145deg, rgba(37, 39, 46, .82), rgba(13, 16, 22, .94));
@@ -5258,45 +5258,45 @@ body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
     inset 0 1px 0 rgba(255,255,255,.055);
   backdrop-filter: blur(13px) saturate(1.08);
 }
-.app-shell.negotiator-phase2 .reveal-section:not(.pick-deck-section) {
+.app-shell.phase2-active .reveal-section:not(.pick-deck-section) {
   border-radius: 24px;
 }
 
 /* Typography: improve hierarchy and legibility without changing role names or labels. */
-.app-shell.negotiator-phase2 .game-start-panel h1,
-.app-shell.negotiator-phase2 .flow-panel h1,
-.app-shell.negotiator-phase2 .choose-panel h1,
-.app-shell.negotiator-phase2 .done-panel h1 {
+.app-shell.phase2-active .game-start-panel h1,
+.app-shell.phase2-active .flow-panel h1,
+.app-shell.phase2-active .choose-panel h1,
+.app-shell.phase2-active .done-panel h1 {
   font-weight: 900;
   letter-spacing: -.35px;
   text-wrap: balance;
   text-shadow: 0 2px 18px rgba(0,0,0,.24);
 }
-.app-shell.negotiator-phase2 .progress-header {
+.app-shell.phase2-active .progress-header {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .1px;
 }
-.app-shell.negotiator-phase2 .pick-deck-hint {
+.app-shell.phase2-active .pick-deck-hint {
   color: rgba(238, 239, 244, .78);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.85;
 }
-.app-shell.negotiator-phase2 .revealed-role-details {
+.app-shell.phase2-active .revealed-role-details {
   gap: 11px;
 }
-.app-shell.negotiator-phase2 .revealed-role-details > strong {
+.app-shell.phase2-active .revealed-role-details > strong {
   text-wrap: balance;
   letter-spacing: -.25px;
 }
 
 /* More deliberate button feedback: lift on hover, crisp press on touch. */
-.app-shell.negotiator-phase2 .primary-button,
-.app-shell.negotiator-phase2 .secondary-button,
-.app-shell.negotiator-phase2 .text-button,
-.app-shell.negotiator-phase2 .distribution-mode-option,
-.app-shell.negotiator-phase2 .player-count-option {
+.app-shell.phase2-active .primary-button,
+.app-shell.phase2-active .secondary-button,
+.app-shell.phase2-active .text-button,
+.app-shell.phase2-active .distribution-mode-option,
+.app-shell.phase2-active .player-count-option {
   transition:
     transform .2s cubic-bezier(.2,.8,.2,1),
     border-color .22s ease,
@@ -5304,26 +5304,26 @@ body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
     box-shadow .22s ease,
     color .22s ease !important;
 }
-.app-shell.negotiator-phase2 .primary-button {
+.app-shell.phase2-active .primary-button {
   box-shadow:
     0 10px 24px rgba(191, 91, 44, .16),
     inset 0 1px 0 rgba(255,255,255,.28);
 }
-.app-shell.negotiator-phase2 .primary-button:active,
-.app-shell.negotiator-phase2 .secondary-button:active,
-.app-shell.negotiator-phase2 .text-button:active,
-.app-shell.negotiator-phase2 .distribution-mode-option:active,
-.app-shell.negotiator-phase2 .player-count-option:active {
+.app-shell.phase2-active .primary-button:active,
+.app-shell.phase2-active .secondary-button:active,
+.app-shell.phase2-active .text-button:active,
+.app-shell.phase2-active .distribution-mode-option:active,
+.app-shell.phase2-active .player-count-option:active {
   transform: scale(.975) !important;
 }
 @media (hover: hover) {
-  .app-shell.negotiator-phase2 .primary-button:hover:not(:disabled) {
+  .app-shell.phase2-active .primary-button:hover:not(:disabled) {
     transform: translateY(-2px);
     box-shadow:
       0 14px 30px rgba(191, 91, 44, .22),
       inset 0 1px 0 rgba(255,255,255,.32);
   }
-  .app-shell.negotiator-phase2 .secondary-button:hover:not(:disabled) {
+  .app-shell.phase2-active .secondary-button:hover:not(:disabled) {
     transform: translateY(-2px);
     border-color: rgba(239, 204, 177, .34);
     background: rgba(255,255,255,.075);
@@ -5331,54 +5331,54 @@ body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
 }
 
 /* Role artwork gets a small light/clarity treatment while preserving contain sizing. */
-.app-shell.negotiator-phase2 .sequential-role-card.is-revealed .role-portrait,
-.app-shell.negotiator-phase2 .selected-role-detail-page .role-portrait {
+.app-shell.phase2-active .sequential-role-card.is-revealed .role-portrait,
+.app-shell.phase2-active .selected-role-detail-page .role-portrait {
   animation: negotiator-artwork-settle .72s .12s ease-out both;
 }
 @keyframes negotiator-artwork-settle {
   from { filter: brightness(.78) saturate(.84); }
   to { filter: brightness(1) saturate(1.04); }
 }
-.app-shell.negotiator-phase2 .pick-deck-section .pick-role-card > img {
+.app-shell.phase2-active .pick-deck-section .pick-role-card > img {
   transition: transform .3s cubic-bezier(.2,.8,.2,1), filter .3s ease;
 }
 @media (hover: hover) {
-  .app-shell.negotiator-phase2 .pick-deck-section .pick-role-card:not(:disabled):hover > img {
+  .app-shell.phase2-active .pick-deck-section .pick-role-card:not(:disabled):hover > img {
     transform: scale(1.045);
     filter: brightness(1.06) saturate(1.08);
   }
 }
-.app-shell.negotiator-phase2 .pick-deck-section .pick-role-card.picked > img {
+.app-shell.phase2-active .pick-deck-section .pick-role-card.picked > img {
   filter: grayscale(.7) brightness(.7);
 }
 
 @media (max-width: 600px) {
-  .app-shell.negotiator-phase2 .flow-panel,
-  .app-shell.negotiator-phase2 .choose-panel,
-  .app-shell.negotiator-phase2 .done-panel {
+  .app-shell.phase2-active .flow-panel,
+  .app-shell.phase2-active .choose-panel,
+  .app-shell.phase2-active .done-panel {
     backdrop-filter: blur(8px);
   }
-  .app-shell.negotiator-phase2 .pick-deck-hint {
+  .app-shell.phase2-active .pick-deck-hint {
     font-size: 11px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
+  body:has(.app-shell.phase2-active.role-reveal-active)::before {
     animation: none !important;
   }
-  .app-shell.negotiator-phase2 .sequential-role-card.is-revealed .role-portrait,
-  .app-shell.negotiator-phase2 .selected-role-detail-page .role-portrait {
+  .app-shell.phase2-active .sequential-role-card.is-revealed .role-portrait,
+  .app-shell.phase2-active .selected-role-detail-page .role-portrait {
     animation: none !important;
   }
-  .app-shell.negotiator-phase2 .pick-deck-section .pick-role-card > img {
+  .app-shell.phase2-active .pick-deck-section .pick-role-card > img {
     transition: none !important;
   }
 }
 
 
-/* PHASE 3 TEST — Negotiator only: optional sound, haptic-friendly feedback and stronger pick confirmation. */
-.app-shell.negotiator-phase3 .topbar.topbar-with-back > .phase3-sound-toggle {
+/* PHASE 3 — shared optional sound, haptics and stronger pick confirmation. */
+.app-shell.phase3-active .topbar.topbar-with-back > .phase3-sound-toggle {
   position: absolute;
   top: 50%;
   left: auto !important;
@@ -5399,30 +5399,30 @@ body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
   transform: translateY(-50%);
   transition: border-color .2s ease, color .2s ease, background .2s ease, transform .2s ease;
 }
-.app-shell.negotiator-phase3 .topbar.topbar-with-back > .phase3-sound-toggle[aria-pressed="true"] {
+.app-shell.phase3-active .topbar.topbar-with-back > .phase3-sound-toggle[aria-pressed="true"] {
   color: #f4d2ac;
   border-color: rgba(230, 166, 111, .48);
   background: rgba(230, 143, 79, .12);
   box-shadow: 0 0 18px rgba(230, 143, 79, .09), inset 0 1px 0 rgba(255,255,255,.06);
 }
-.app-shell.negotiator-phase3 .topbar.topbar-with-back > .phase3-sound-toggle span { display: none; }
-.app-shell.negotiator-phase3 .topbar.topbar-with-back > .phase3-sound-toggle svg {
+.app-shell.phase3-active .topbar.topbar-with-back > .phase3-sound-toggle span { display: none; }
+.app-shell.phase3-active .topbar.topbar-with-back > .phase3-sound-toggle svg {
   width: 21px;
   height: 21px;
 }
-.app-shell.negotiator-phase3 .pick-role-card.picked {
+.app-shell.phase3-active .pick-role-card.picked {
   opacity: 1;
   filter: none;
   border-color: rgba(226, 235, 247, .3);
   box-shadow: 0 8px 22px rgba(0,0,0,.24), inset 0 0 0 1px rgba(255,255,255,.045);
 }
-.app-shell.negotiator-phase3 .pick-role-card.picked::after {
+.app-shell.phase3-active .pick-role-card.picked::after {
   inset: 0;
   background:
     radial-gradient(ellipse at 50% 48%, rgba(25, 31, 41, .34), rgba(7, 9, 13, .78)),
     linear-gradient(180deg, rgba(8,8,8,.12), rgba(8,8,8,.52));
 }
-.app-shell.negotiator-phase3 .pick-role-card.picked > .pick-card-status {
+.app-shell.phase3-active .pick-role-card.picked > .pick-card-status {
   display: flex !important;
   flex-direction: column;
   align-items: center;
@@ -5435,7 +5435,7 @@ body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
   letter-spacing: .1px;
   text-shadow: 0 2px 12px rgba(0,0,0,.85);
 }
-.app-shell.negotiator-phase3 .pick-role-card.picked > .pick-card-status svg {
+.app-shell.phase3-active .pick-role-card.picked > .pick-card-status svg {
   width: clamp(22px, 3vw, 29px);
   height: clamp(22px, 3vw, 29px);
   color: #dce8f7;
@@ -5443,7 +5443,7 @@ body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
 }
 
 @media (max-width: 600px) {
-  .app-shell.negotiator-phase3 .topbar.topbar-with-back > .phase3-sound-toggle {
+  .app-shell.phase3-active .topbar.topbar-with-back > .phase3-sound-toggle {
     top: auto;
     left: auto !important;
     right: 8px;
@@ -5455,36 +5455,36 @@ body:has(.app-shell.negotiator-phase2.role-reveal-active)::before {
     border-radius: 14px;
     transform: none;
   }
-  .app-shell.negotiator-phase3 .topbar.topbar-with-back > .phase3-sound-toggle span {
+  .app-shell.phase3-active .topbar.topbar-with-back > .phase3-sound-toggle span {
     display: none;
   }
-  .app-shell.negotiator-phase3 .topbar.topbar-with-back > .phase3-sound-toggle svg {
+  .app-shell.phase3-active .topbar.topbar-with-back > .phase3-sound-toggle svg {
     width: 20px;
     height: 20px;
   }
-  .app-shell.negotiator-phase3 .topbar.topbar-with-back.topbar-with-shuffle > .phase3-sound-toggle {
+  .app-shell.phase3-active .topbar.topbar-with-back.topbar-with-shuffle > .phase3-sound-toggle {
     left: calc(16px + (2 * clamp(112px, 34vw, 136px))) !important;
     right: auto !important;
   }
-  .app-shell.negotiator-phase3 .pick-role-card.picked > .pick-card-status {
+  .app-shell.phase3-active .pick-role-card.picked > .pick-card-status {
     gap: 6px;
     font-size: 11px;
   }
 }
 
 @media (max-width: 380px) {
-  .app-shell.negotiator-phase3 .topbar.topbar-with-back > .phase3-sound-toggle {
+  .app-shell.phase3-active .topbar.topbar-with-back > .phase3-sound-toggle {
     width: 42px;
     min-width: 42px;
   }
-  .app-shell.negotiator-phase3 .topbar.topbar-with-back.topbar-with-shuffle > .phase3-sound-toggle {
+  .app-shell.phase3-active .topbar.topbar-with-back.topbar-with-shuffle > .phase3-sound-toggle {
     left: 248px !important;
     right: auto !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-shell.negotiator-phase3 .topbar.topbar-with-back > .phase3-sound-toggle {
+  .app-shell.phase3-active .topbar.topbar-with-back > .phase3-sound-toggle {
     transition: none !important;
   }
 }
