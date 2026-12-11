@@ -6084,3 +6084,33 @@ body:has(.app-shell[data-game-theme="garnet"]) {
 }
 .game-history-save-success { border-color: rgba(83,190,135,.45); }
 .game-history-save-error { border-color: rgba(220,95,95,.55); color: #ffd6d6; }
+
+/* Keep game history directly accessible in the admin header on every screen. */
+.admin-history-shortcut {
+  min-height: 42px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #f0c09e;
+  border: 1px solid rgba(235,145,95,.32);
+  border-radius: 12px;
+  background: rgba(235,145,95,.09);
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.admin-history-shortcut:hover {
+  border-color: rgba(235,145,95,.58);
+  background: rgba(235,145,95,.15);
+}
+@media (max-width: 800px) {
+  .admin-nav {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  .admin-nav button {
+    flex: 0 0 auto;
+  }
+}
