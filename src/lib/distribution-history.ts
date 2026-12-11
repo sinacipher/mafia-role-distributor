@@ -58,9 +58,6 @@ export function validateDistributionHistorySubmission(
   if (typeof source.scenarioId !== "string" || !/^[a-z0-9][a-z0-9-]{1,39}$/.test(source.scenarioId)) {
     throw new Error("سناریوی بازی معتبر نیست.");
   }
-  if (source.scenarioId === "target") {
-    throw new Error("مرحله تارگت به‌تنهایی یک توزیع کامل نیست.");
-  }
   if (source.distributionMode !== "sequential" && source.distributionMode !== "player-choice") {
     throw new Error("روش پخش نقش‌ها معتبر نیست.");
   }
