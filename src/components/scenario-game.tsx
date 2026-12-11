@@ -12,12 +12,14 @@ type DistributionMode = "sequential" | "player-choice";
 
 const LAST_DEAL_PREFIX = "naghshyar.last-deal.v1.";
 const HOME_PRELOADED_ASSETS_KEY = "rb.preloaded-assets.v1";
-const NEGOTIATOR_GAME_KEY = "rb.negotiator-phase3-game.v1";
-const NEGOTIATOR_SOUND_KEY = "rb.negotiator-phase3-sound.v1";
+const GAME_STATE_KEY_PREFIX = "rb.game-state.v2.";
+const SOUND_PREFERENCE_KEY_PREFIX = "rb.game-sound.v1.";
+const LEGACY_NEGOTIATOR_GAME_KEY = "rb.negotiator-phase3-game.v1";
+const LEGACY_NEGOTIATOR_SOUND_KEY = "rb.negotiator-phase3-sound.v1";
 
-type NegotiatorSavedGame = {
+type SavedGame = {
   version: 1;
-  scenarioId: "negotiator";
+  scenarioId: string;
   roleIds: string[];
   distributionMode: DistributionMode;
   revealOrder: number[];
@@ -34,15 +36,20 @@ function isIndexPermutation(value: unknown, length: number): value is number[] {
     new Set(value).size === length;
 }
 
-function isNegotiatorSavedGame(value: unknown, scenario: ScenarioConfig): value is NegotiatorSavedGame {
+function isSavedGame(value: unknown, scenario: ScenarioConfig): value is SavedGame {
   if (!value || typeof value !== "object") return false;
-  const saved = value as Partial<NegotiatorSavedGame>;
-  const count = scenario.deck.length;
+  const saved = value as Partial<SavedGame>;
   if (
     saved.version !== 1 ||
-    saved.scenarioId !== "negotiator" ||
-    !Array.isArray(saved.roleIds) ||
-    saved.roleIds.length !== count ||
+    saved.scenarioId !== scenario.id ||
+    !Array.isArray(saved.roleIds)
+  ) return false;
+
+  // Bazpors supports multiple deck sizes; validate against the exact saved deck size.
+  const count = saved.roleIds.length;
+  const expectedDeck = getScenarioDeckOptions(scenario).find((option) => option.playerCount === count)?.deck;
+  if (
+    !expectedDeck ||
     !saved.roleIds.every((id) => typeof id === "string" && scenario.roles.some((role) => role.id === id)) ||
     (saved.distributionMode !== "sequential" && saved.distributionMode !== "player-choice") ||
     !isIndexPermutation(saved.revealOrder, count) ||
@@ -62,7 +69,7 @@ function isNegotiatorSavedGame(value: unknown, scenario: ScenarioConfig): value 
 
   const expected = new Map<string, number>();
   const actual = new Map<string, number>();
-  scenario.deck.forEach((id) => expected.set(id, (expected.get(id) ?? 0) + 1));
+  expectedDeck.forEach((id) => expected.set(id, (expected.get(id) ?? 0) + 1));
   saved.roleIds.forEach((id) => actual.set(id, (actual.get(id) ?? 0) + 1));
   return expected.size === actual.size && Array.from(expected.entries()).every(([id, amount]) => actual.get(id) === amount);
 }
@@ -102,10 +109,11 @@ export default function ScenarioGame({
   experience?: GameExperienceConfig;
 }) {
   const router = useRouter();
-  const isNegotiator = scenario.id === "negotiator";
+  const gameStorageKey = GAME_STATE_KEY_PREFIX + scenario.id;
+  const soundPreferenceKey = SOUND_PREFERENCE_KEY_PREFIX + scenario.id;
   const phase4Active = experience
     ? experience.phase4ScenarioIds.includes(scenario.id)
-    : isNegotiator;
+    : true;
   const gameTheme = experience?.theme ?? "obsidian";
   const deckOptions = getScenarioDeckOptions(scenario);
   const [selectedPlayerCount, setSelectedPlayerCount] = useState(scenario.deck.length);
@@ -248,15 +256,18 @@ export default function ScenarioGame({
     setHydrated(true);
   }, [scenario.id]);
 
-  /* Phase 3: restore an unfinished Negotiator deal without restoring an exposed role face. */
+  /* Restore an unfinished deal in every scenario without restoring an exposed role face. */
   useEffect(() => {
-    if (!isNegotiator) return;
     try {
-      const raw = window.sessionStorage.getItem(NEGOTIATOR_GAME_KEY);
+      const legacyRaw = scenario.id === "negotiator"
+        ? window.sessionStorage.getItem(LEGACY_NEGOTIATOR_GAME_KEY)
+        : null;
+      const raw = window.sessionStorage.getItem(gameStorageKey) ?? legacyRaw;
       if (!raw) return;
       const parsed: unknown = JSON.parse(raw);
-      if (!isNegotiatorSavedGame(parsed, scenario)) {
-        window.sessionStorage.removeItem(NEGOTIATOR_GAME_KEY);
+      if (!isSavedGame(parsed, scenario)) {
+        window.sessionStorage.removeItem(gameStorageKey);
+        if (scenario.id === "negotiator") window.sessionStorage.removeItem(LEGACY_NEGOTIATOR_GAME_KEY);
         return;
       }
 
@@ -279,30 +290,32 @@ export default function ScenarioGame({
       setRoleVisible(false);
       setScreen("reveal");
       historyDealIdRef.current = parsed.dealId;
+      if (scenario.id === "negotiator") window.sessionStorage.removeItem(LEGACY_NEGOTIATOR_GAME_KEY);
     } catch {
       try {
-        window.sessionStorage.removeItem(NEGOTIATOR_GAME_KEY);
+        window.sessionStorage.removeItem(gameStorageKey);
+        if (scenario.id === "negotiator") window.sessionStorage.removeItem(LEGACY_NEGOTIATOR_GAME_KEY);
       } catch {
         /* Session storage may be blocked; continue with a fresh game. */
       }
     }
-  }, [isNegotiator, scenario]);
+  }, [scenario.id, scenario, gameStorageKey]);
 
-  /* Keep only the in-progress deal in this tab. An unconfirmed card pick is deliberately not persisted. */
+  /* Keep only the in-progress deal for the current scenario in this tab. */
   useEffect(() => {
-    if (!hydrated || !isNegotiator) return;
+    if (!hydrated) return;
     if (screen !== "reveal" || !assignments || !historyDealIdRef.current) {
       try {
-        window.sessionStorage.removeItem(NEGOTIATOR_GAME_KEY);
+        window.sessionStorage.removeItem(gameStorageKey);
       } catch {
         /* Storage is optional; clear attempts must never interrupt the game. */
       }
       return;
     }
 
-    const saved: NegotiatorSavedGame = {
+    const saved: SavedGame = {
       version: 1,
-      scenarioId: "negotiator",
+      scenarioId: scenario.id,
       roleIds: assignments.map((assignment) => assignment.role.id),
       distributionMode,
       revealOrder,
@@ -312,20 +325,27 @@ export default function ScenarioGame({
       dealId: historyDealIdRef.current,
     };
     try {
-      window.sessionStorage.setItem(NEGOTIATOR_GAME_KEY, JSON.stringify(saved));
+      window.sessionStorage.setItem(gameStorageKey, JSON.stringify(saved));
     } catch {
       /* Storage may be disabled or full; the live game continues unaffected. */
     }
-  }, [hydrated, isNegotiator, screen, assignments, distributionMode, revealOrder, currentIndex, cardOrder, pickedCardIndexes]);
+  }, [hydrated, gameStorageKey, scenario.id, screen, assignments, distributionMode, revealOrder, currentIndex, cardOrder, pickedCardIndexes]);
 
   useEffect(() => {
-    if (!isNegotiator) return;
     try {
-      setSoundEnabled(window.localStorage.getItem(NEGOTIATOR_SOUND_KEY) === "1");
+      let savedPreference = window.localStorage.getItem(soundPreferenceKey);
+      if (savedPreference === null && scenario.id === "negotiator") {
+        savedPreference = window.localStorage.getItem(LEGACY_NEGOTIATOR_SOUND_KEY);
+        if (savedPreference !== null) {
+          window.localStorage.setItem(soundPreferenceKey, savedPreference);
+          window.localStorage.removeItem(LEGACY_NEGOTIATOR_SOUND_KEY);
+        }
+      }
+      setSoundEnabled(savedPreference === "1");
     } catch {
       setSoundEnabled(false);
     }
-  }, [isNegotiator]);
+  }, [scenario.id, soundPreferenceKey]);
 
   /* Phase 5: custom dialogs stay keyboard-contained and close with Escape. */
   useEffect(() => {
@@ -416,8 +436,8 @@ export default function ScenarioGame({
       ).filter((assignment): assignment is Assignment => Boolean(assignment))
     : [];
 
-  function playNegotiatorSound(kind: "select" | "reveal" | "complete" | "toggle", force = false) {
-    if (!isNegotiator || (!soundEnabled && !force)) return;
+  function playGameSound(kind: "select" | "reveal" | "complete" | "toggle", force = false) {
+    if (!soundEnabled && !force) return;
     try {
       const AudioContextConstructor = window.AudioContext;
       if (!AudioContextConstructor) return;
@@ -448,8 +468,8 @@ export default function ScenarioGame({
     }
   }
 
-  function triggerNegotiatorHaptic(pattern: number | number[]) {
-    if (!isNegotiator || typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
+  function triggerGameHaptic(pattern: number | number[]) {
+    if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
     try {
       navigator.vibrate(pattern);
     } catch {
@@ -457,29 +477,29 @@ export default function ScenarioGame({
     }
   }
 
-  function toggleNegotiatorSound() {
+  function toggleGameSound() {
     const next = !soundEnabled;
     setSoundEnabled(next);
     try {
-      window.localStorage.setItem(NEGOTIATOR_SOUND_KEY, next ? "1" : "0");
+      window.localStorage.setItem(soundPreferenceKey, next ? "1" : "0");
     } catch {
       /* Keep the in-memory toggle usable when browser storage is blocked. */
     }
     if (next) {
-      playNegotiatorSound("toggle", true);
-      triggerNegotiatorHaptic(10);
+      playGameSound("toggle", true);
+      triggerGameHaptic(10);
     }
   }
 
   function revealCurrentRole() {
     setRoleVisible(true);
-    playNegotiatorSound("reveal");
-    triggerNegotiatorHaptic(22);
+    playGameSound("reveal");
+    triggerGameHaptic(22);
   }
 
   function returnHome() {
     window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
-    if (isNegotiator) window.sessionStorage.removeItem(NEGOTIATOR_GAME_KEY);
+    window.sessionStorage.removeItem(gameStorageKey);
     router.push("/");
   }
 
@@ -598,8 +618,8 @@ export default function ScenarioGame({
     setActiveCardIndex(cardIndex);
     setActivePickerIndex(pickedCardIndexes.length);
     setRoleVisible(true);
-    playNegotiatorSound("select");
-    triggerNegotiatorHaptic(14);
+    playGameSound("select");
+    triggerGameHaptic(14);
   }
 
   function hideAndContinue() {
@@ -608,8 +628,8 @@ export default function ScenarioGame({
 
       const selectedCardIndex = activeCardIndex;
       const finalPick = pickedCardIndexes.length + 1 >= totalToReveal;
-      playNegotiatorSound(finalPick ? "complete" : "select");
-      triggerNegotiatorHaptic(finalPick ? [18, 42, 18] : 9);
+      playGameSound(finalPick ? "complete" : "select");
+      triggerGameHaptic(finalPick ? [18, 42, 18] : 9);
       setRoleVisible(false);
       setPickedCardIndexes((current) =>
         current.includes(selectedCardIndex) ? current : [...current, selectedCardIndex],
@@ -631,8 +651,8 @@ export default function ScenarioGame({
     }
 
     const finalSequentialReveal = currentIndex === totalToReveal - 1;
-    playNegotiatorSound(finalSequentialReveal ? "complete" : "select");
-    triggerNegotiatorHaptic(finalSequentialReveal ? [18, 42, 18] : 9);
+    playGameSound(finalSequentialReveal ? "complete" : "select");
+    triggerGameHaptic(finalSequentialReveal ? [18, 42, 18] : 9);
     setRoleVisible(false);
     if (scenario.id === "target" && currentAssignment?.role.id === "godfather") {
       setScreen("choose-scenario");
@@ -658,7 +678,7 @@ export default function ScenarioGame({
   }
 
   function restart() {
-    if (isNegotiator) window.sessionStorage.removeItem(NEGOTIATOR_GAME_KEY);
+    window.sessionStorage.removeItem(gameStorageKey);
     if (handoff) {
       window.sessionStorage.removeItem(TARGET_HANDOFF_KEY);
       router.push("/scenario/target");
@@ -719,7 +739,7 @@ export default function ScenarioGame({
   }
 
   return (
-      <div className={`app-shell ${scenario.id === "negotiator" ? "negotiator-phase1 negotiator-phase2 negotiator-phase3" : ""} ${phase4Active ? "phase4-active" : ""} ${screen === "reveal" && roleVisible && currentAssignment ? currentAssignment.role.team === "independent" ? "role-reveal-active role-reveal-neutral" : currentAssignment.role.team === "mafia" ? "role-reveal-active role-reveal-mafia" : "role-reveal-active role-reveal-citizen" : ""}`} data-game-theme={gameTheme}>
+      <div className={`app-shell phase1-active phase2-active phase3-active ${phase4Active ? "phase4-active" : ""} ${screen === "reveal" && roleVisible && currentAssignment ? currentAssignment.role.team === "independent" ? "role-reveal-active role-reveal-neutral" : currentAssignment.role.team === "mafia" ? "role-reveal-active role-reveal-mafia" : "role-reveal-active role-reveal-citizen" : ""}`} data-game-theme={gameTheme}>
       <a className="skip-to-content" href="#game-main">رفتن به محتوای بازی</a>
       <header className={`topbar topbar-with-back ${screen === "reveal" || screen === "done" ? "topbar-with-shuffle" : ""}`}>
         <button className="brand" onClick={returnHome} aria-label="بازگشت به RB Rubazi club">
@@ -735,11 +755,11 @@ export default function ScenarioGame({
             fetchPriority="auto"
           />
         </button>
-        {isNegotiator && screen !== "done" && (
+        {screen !== "done" && (
           <button
             type="button"
             className="text-button phase3-sound-toggle"
-            onClick={toggleNegotiatorSound}
+            onClick={toggleGameSound}
             aria-label={soundEnabled ? "خاموش کردن صدا" : "روشن کردن صدا"}
             aria-pressed={soundEnabled}
             title={soundEnabled ? "صدا روشن" : "صدا خاموش"}
@@ -843,7 +863,7 @@ export default function ScenarioGame({
             <section key="sequential-reveal" className="reveal-section">
               <div className="progress-header">
                 <span>پخش نقش‌ها</span>
-                <strong dir="ltr" aria-live="polite" aria-atomic="true" key={scenario.id === "negotiator" ? completedCount : "stable"}>{completedCount} / {totalToReveal}</strong>
+                <strong dir="ltr" aria-live="polite" aria-atomic="true" key={completedCount}>{completedCount} / {totalToReveal}</strong>
               </div>
               <div
                 className="progress-track"
@@ -967,7 +987,7 @@ export default function ScenarioGame({
               <section key="player-choice" className={`reveal-section pick-deck-section ${scenario.id === "bazpors" ? "bazpors-pick-deck" : ""}`}>
                 <div className="progress-header">
                   <span>انتخاب کارت توسط بازیکنان</span>
-                  <strong dir="ltr" aria-live="polite" aria-atomic="true" key={scenario.id === "negotiator" ? completedCount : "stable"}>{completedCount} / {totalToReveal}</strong>
+                  <strong dir="ltr" aria-live="polite" aria-atomic="true" key={completedCount}>{completedCount} / {totalToReveal}</strong>
                 </div>
                 <div
                   className="progress-track"
