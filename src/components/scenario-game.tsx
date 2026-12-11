@@ -333,11 +333,12 @@ export default function ScenarioGame({
 
     const dialog = document.querySelector<HTMLElement>(".shuffle-confirm-backdrop [role='dialog']");
     if (!dialog) return;
+    const activeDialog: HTMLElement = dialog;
 
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const focusableSelector = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-    const focusable = () => Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector));
-    (focusable()[0] ?? dialog).focus();
+    const focusable = () => Array.from(activeDialog.querySelectorAll<HTMLElement>(focusableSelector));
+    (focusable()[0] ?? activeDialog).focus();
 
     function handleDialogKeydown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -351,16 +352,16 @@ export default function ScenarioGame({
       const controls = focusable();
       if (controls.length === 0) {
         event.preventDefault();
-        dialog.focus();
+        activeDialog.focus();
         return;
       }
 
       const first = controls[0]!;
       const last = controls[controls.length - 1]!;
-      if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+      if (event.shiftKey && (document.activeElement === first || !activeDialog.contains(document.activeElement))) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+      } else if (!event.shiftKey && (document.activeElement === last || !activeDialog.contains(document.activeElement))) {
         event.preventDefault();
         first.focus();
       }
