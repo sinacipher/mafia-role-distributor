@@ -5015,3 +5015,66 @@ body:has(.app-shell.role-reveal-active.role-reveal-neutral)::before {
     object-position: center center !important;
   }
 }
+
+
+/* Bazpors player-choice grid: centered, viewport-width layout (mobile only). */
+@media (max-width: 600px) {
+  .app-shell .bazpors-pick-deck {
+    width: 100% !important;
+    max-width: none !important;
+    position: static !important;
+    left: auto !important;
+    transform: none !important;
+    margin: 0 !important;
+    padding-inline: 0 !important;
+    overflow: visible !important;
+  }
+
+  .app-shell .bazpors-pick-deck .pick-card-grid.pick-card-grid-mobile {
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    display: grid !important;
+    direction: ltr !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    grid-auto-rows: auto !important;
+    grid-auto-flow: row !important;
+    align-content: start !important;
+    align-items: stretch !important;
+    justify-items: stretch !important;
+    gap: 5px !important;
+    margin: 14px 0 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .app-shell .bazpors-pick-deck .pick-role-card {
+    grid-column: span 4 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    aspect-ratio: 4 / 5 !important;
+    border-radius: 12px !important;
+    direction: rtl !important;
+  }
+
+  /* 10 cards: the tenth card sits alone in the exact center. */
+  .app-shell .bazpors-pick-deck .pick-card-grid:has(.pick-role-card:nth-child(10):last-child) .pick-role-card:nth-child(10) {
+    grid-column: 5 / span 4 !important;
+  }
+
+  /* 13 cards: the final row has four equal-width cards. */
+  .app-shell .bazpors-pick-deck .pick-card-grid:has(.pick-role-card:nth-child(13):last-child) .pick-role-card:nth-child(n+10) {
+    grid-column: span 3 !important;
+  }
+
+  .app-shell .bazpors-pick-deck .pick-role-card > img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+  }
+}
