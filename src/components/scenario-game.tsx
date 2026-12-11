@@ -733,41 +733,32 @@ export default function ScenarioGame({
     setHistorySaving(true);
     setError("");
     try {
+      // History order must match the order players actually received/revealed the roles.
+      // Sequential mode follows the randomized reveal queue; card mode follows tap order.
+      const orderedAssignments = distributionMode === "player-choice"
+        ? [...pickedCardIndexes, ...(activeCardIndex !== null && !pickedCardIndexes.includes(activeCardIndex) ? [activeCardIndex] : [])]
+            .map((cardIndex) => {
+              const assignmentIndex = cardOrder[cardIndex];
+              return assignmentIndex === undefined ? undefined : assignments[assignmentIndex];
+            })
+            .filter((assignment): assignment is Assignment => Boolean(assignment))
+        : revealOrder
+            .map((assignmentIndex) => assignments[assignmentIndex])
+            .filter((assignment): assignment is Assignment => Boolean(assignment));
+
       const historyAssignments = scenario.id === "target" && targetPlayerNumber
         ? assignments.map((assignment, index) => {
             const playerNumber = index + 1;
             const roleId = playerNumber === targetPlayerNumber
               ? "godfather"
               : scenario.roles.find((role) => role.id !== "godfather" && role.team === "citizen")?.id ?? assignment.role.id;
-            return {
-              playerNumber,
-              playerName: `بازیکن ${playerNumber}`,
-              roleId,
-            };
+            return { playerNumber, playerName: `بازیکن ${playerNumber}`, roleId };
           })
-        : distributionMode === "player-choice"
-          ? [...new Set([...pickedCardIndexes, ...(activeCardIndex === null ? [] : [activeCardIndex])])]
-              .map((cardIndex, index) => {
-                const assignmentIndex = cardOrder[cardIndex];
-                const assignment = assignmentIndex === undefined ? undefined : assignments[assignmentIndex];
-                if (!assignment) return null;
-                return {
-                  playerNumber: index + 1,
-                  playerName: `بازیکن ${index + 1}`,
-                  roleId: assignment.role.id,
-                };
-              })
-              .filter((item): item is { playerNumber: number; playerName: string; roleId: string } => item !== null)
-          : assignments.map((assignment, index) => {
-              const playerNumber = Number(assignment.playerId.split("-").pop()) || index + 1;
-              return {
-                playerNumber,
-                playerName: assignment.playerName === "بازیکن"
-                  ? `بازیکن ${playerNumber}`
-                  : assignment.playerName,
-                roleId: assignment.role.id,
-              };
-            });
+        : orderedAssignments.map((assignment, index) => ({
+            playerNumber: index + 1,
+            playerName: `بازیکن ${index + 1}`,
+            roleId: assignment.role.id,
+          }));
 
       if (historyAssignments.length !== assignments.length) {
         throw new Error("تعداد نقش‌های آماده‌شده با تعداد بازیکنان برابر نیست؛ سابقه ذخیره نشد.");
