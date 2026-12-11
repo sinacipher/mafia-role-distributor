@@ -1000,13 +1000,11 @@ export default function ScenarioGame({
           </button>
         )}
         <button className="text-button" onClick={returnHome} disabled={historySaving}>
-          {historySaving ? "در حال ثبت سابقه…" : "بازگشت"}
+          بازگشت
         </button>
       </header>
 
       <main id="game-main" className="game-main" tabIndex={-1}>
-        {historySaving && <div className="game-history-save-status" role="status" aria-live="polite">در حال ثبت قطعی نتیجه بازی و نقش بازیکنان…</div>}
-        {screen === "done" && historySaved && <div className="game-history-save-success" role="status">نتیجه بازی و تمام نقش‌های بازیکنان با موفقیت در تاریخچه مدیریت ذخیره شد.</div>}
         {error && <div className="game-history-save-error" role="alert">{error}</div>}
         <div className="game-screen-transition">
           {screen === "start" && (
