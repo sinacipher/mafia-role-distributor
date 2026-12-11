@@ -728,7 +728,7 @@ export default function AdminPanel() {
                 <div>
                   <span className="admin-kicker">COMPLETED DEALS</span>
                   <h2>آرشیو پخش نقش‌ها</h2>
-                  <p>خلاصه بازی‌های اخیر و تمام نقش‌های هر بازی، بدون باز کردن کارت یا پیمایش صفحه.</p>
+                  <p>۱۰ بازی آخر؛ برای دیدن تمام سوابق داخل این فهرست پیمایش کنید.</p>
                 </div>
                 <button className="admin-outline-button" onClick={() => void loadHistory(false)} disabled={historyLoading}>
                   <RefreshCw size={15} className={historyLoading ? "admin-history-spin" : ""} />
@@ -748,7 +748,7 @@ export default function AdminPanel() {
                 </div>
               ) : (
                 <div className="admin-history-overview">
-                  {historyRecords.slice(0, 3).map((record) => (
+                  {historyRecords.slice(0, 10).map((record) => (
                     <article className="admin-history-overview-card" key={record.id}>
                       <div className="admin-history-overview-head">
                         <span className="admin-history-mark"><Swords size={16} /></span>
@@ -773,8 +773,8 @@ export default function AdminPanel() {
                 </div>
               )}
 
-              {historyRecords.length > 3 && (
-                <p className="admin-history-overview-note">۳ بازی اخیر از {historyRecords.length} بازی بارگذاری‌شده نمایش داده می‌شود.</p>
+              {historyRecords.length > 10 && (
+                <p className="admin-history-overview-note">۱۰ بازی اخیر از {historyRecords.length} بازی بارگذاری‌شده نمایش داده می‌شود.</p>
               )}
               {historyNextCursor && (
                 <div className="admin-history-overview-footer">

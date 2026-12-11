@@ -1033,7 +1033,7 @@ export default function ScenarioGame({
           )}
 
           {screen === "reveal" && distributionMode === "sequential" && currentAssignment && currentPlayerIndex !== undefined && (
-            <section key="sequential-reveal" className="reveal-section">
+            <section key="sequential-reveal" className={`reveal-section ${roleVisible ? "shared-role-reveal-layout" : ""}`}>
               <div className="progress-header">
                 <span>پخش نقش‌ها</span>
                 <strong dir="ltr" aria-live="polite" aria-atomic="true" key={completedCount}>{completedCount} / {totalToReveal}</strong>
@@ -1049,6 +1049,9 @@ export default function ScenarioGame({
               >
                 <div className="progress-fill" style={{ width: `${progress}%` }} />
               </div>
+              {roleVisible && (
+                <h2 className="selected-role-scenario-title">سناریو {scenario.nameFa}</h2>
+              )}
               <div className="sequential-card-stage">
                 <button
                   type="button"
@@ -1118,7 +1121,23 @@ export default function ScenarioGame({
 
           {screen === "reveal" && distributionMode === "player-choice" && assignments && (
             roleVisible && currentAssignment && activeCardIndex !== null ? (
-              <section key="selected-role-detail" className="reveal-section pick-deck-section selected-role-detail-page">
+              <section key="selected-role-detail" className="reveal-section pick-deck-section selected-role-detail-page shared-role-reveal-layout">
+                    <div className="progress-header">
+                      <span>پخش نقش‌ها</span>
+                      <strong dir="ltr" aria-live="polite" aria-atomic="true">{completedCount} / {totalToReveal}</strong>
+                    </div>
+                    <div
+                      className="progress-track"
+                      role="progressbar"
+                      aria-label="پیشرفت پخش نقش‌ها"
+                      aria-valuemin={0}
+                      aria-valuemax={totalToReveal}
+                      aria-valuenow={completedCount}
+                      aria-valuetext={`${completedCount} از ${totalToReveal} نقش`}
+                    >
+                      <div className="progress-fill" style={{ width: progress + "%" }} />
+                    </div>
+                    <h2 className="selected-role-scenario-title">سناریو {scenario.nameFa}</h2>
                 <div className="pick-role-reveal">
                   <div className="sequential-card-stage pick-role-reveal-stage" style={detailCardStyle}>
                     <button
