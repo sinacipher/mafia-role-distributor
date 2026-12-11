@@ -755,20 +755,16 @@ export default function AdminPanel() {
                         </div>
                         <div className="admin-history-details">
                           <div className="admin-history-details-heading">
-                            <strong>صندلی‌ها و نقش‌ها</strong>
+                            <strong>ترتیب نمایش نقش‌ها</strong>
                             <span>{assignments.length} از {record.playerCount} بازیکن</span>
                           </div>
                           {assignments.length > 0 ? (
-                            <div className="admin-history-details-list">
+                            <div className="admin-history-sequence" aria-label="ترتیب نقش‌های نمایش‌داده‌شده">
                               {assignments.map((assignment) => (
-                                <div className="admin-history-detail-row" key={assignment.playerNumber}>
-                                  <span className="admin-history-detail-number">{assignment.playerNumber}</span>
-                                  <strong className="admin-history-detail-player">{assignment.playerName || `بازیکن ${assignment.playerNumber}`}</strong>
-                                  <span className="admin-history-detail-role">{assignment.roleNameFa}</span>
-                                  <span className={`admin-history-detail-team ${assignment.team}`}>
-                                    {assignment.team === "mafia" ? "مافیا" : assignment.team === "independent" ? "مستقل" : "شهروند"}
-                                  </span>
-                                </div>
+                                <span className={`admin-history-sequence-item ${assignment.team}`} key={assignment.playerNumber}>
+                                  <span className="admin-history-sequence-number">{assignment.playerNumber}.</span>
+                                  <strong>{assignment.roleNameFa}</strong>
+                                </span>
                               ))}
                             </div>
                           ) : (
